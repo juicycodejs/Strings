@@ -20,7 +20,7 @@ export function Yours() {
   return (
     <section className="column">
       <h1>Yours, and only here.</h1>
-      <p>Check-ins, letters, names and chats are stored in this browser. There's no account and no tracking. Only messages to Twine leave your device.</p>
+      <p>Check-ins, letters, names and chats are stored in this browser. There's no account and no tracking. Only messages to Twine leave your device, along with your survey answers so it knows what helps.</p>
       {rows.length > 0 && (
         <>
           <h2>What's been helping</h2>
@@ -29,6 +29,9 @@ export function Yours() {
           </ul>
         </>
       )}
+      <h2>Your answers</h2>
+      <p>They decide what comes first, which small thing you get each day, and how Twine talks to you.</p>
+      <a className="button quiet" href="#survey">Change my answers</a>
       <h2>Take it with you</h2>
       <button className="quiet" onClick={copy}>Copy everything</button>
       <p role="status">{copied === "yes" && "Copied. Paste it somewhere private."}{copied === "no" && "This browser didn't allow copying."}</p>
@@ -44,6 +47,7 @@ export function Yours() {
       ) : (
         <button className="quiet" onClick={() => setSure(true)}>Delete everything</button>
       )}
+      <p><a href="#about">What Strings is</a></p>
     </section>
   );
 }

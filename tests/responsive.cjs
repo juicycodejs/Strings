@@ -9,7 +9,7 @@ const SIZES = [[320, 568], [360, 740], [375, 812], [430, 932], [568, 320], [600,
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const now = Date.now();
 const STATE = {
-  v: 1, profile: { endedOn: day(12), startedOn: day(11), weights: ["job"], country: "GB" },
+  v: 1, profile: { answers: { since: "weeks", hard: ["night"], triggers: ["profile"], helps: ["people"] }, startedOn: day(11), weights: ["job"], country: "GB" },
   checkIns: [[11, 1], [9, 2], [6, 3], [2, 4]].map(([n, mood]) => ({ date: day(n), mood, note: "Walked to the lake with an old friend from work" })),
   pages: [{ id: "a", kind: "them", text: "word ".repeat(80), at: now }, { id: "b", kind: "me", text: "W".repeat(90), at: now }],
   outcomes: [{ tool: "calm", felt: "lighter", at: now }], waves: [{ kind: "text", rode: true, at: now }], stepsDone: [1, 2],
@@ -19,7 +19,7 @@ const STATE = {
 const click = (t) => async (p) => p.click(t);
 const VIEWS = {
   home: [], pause: [], "pause+running": [click("text=Start ten minutes")], talk: [], "talk+help": [async (p) => { await p.fill("#say", "he keeps threatening to post my pictures"); await p.click("text=Send"); await p.waitForSelector(".support"); }],
-  calm: [], "calm+breathe": [click("text=Breathe with the string")], untangle: [], write: [], journey: [], help: [], yours: [], night: [],
+  calm: [], "calm+breathe": [click("text=Breathe with the string")], untangle: [], write: [], journey: [], help: [], yours: [], about: [], night: [],
   "night+dream": [click("text=A bad dream")], "night+word": [click("text=My head"), click("text=Skip this")], people: [], "setoff+all": [click("text=Something online"), click("text=Will I always")],
 };
 
@@ -79,7 +79,17 @@ const inspect = () => {
     await context.close();
     const plain = await (await browser.newContext({ viewport: { width, height } })).newPage();
     await plain.goto(URL);
-    await check(plain, "welcome");
+    await check(plain, "landing");
+    await plain.goto(URL + "#survey");
+    await check(plain, "survey");
+    await plain.check("#adult");
+    await plain.click('button:has-text("Start")');
+    for (const q of ["since", "hard", "triggers", "helps", "else"]) {
+      await plain.click(".answers button >> nth=-1");
+      if (q !== "hard" && q !== "helps") await check(plain, `survey+${q}`);
+      await plain.click('button:has-text("Next")');
+    }
+    await check(plain, "survey+done");
     await plain.context().close();
   };
   const queue = [...SIZES];

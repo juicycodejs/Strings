@@ -1,6 +1,6 @@
 # Strings: product brief
 
-Version 0.2, December 2026
+Version 0.3, December 2026
 
 ## Problem
 
@@ -19,6 +19,10 @@ Get through the next ten minutes, then the next thirty days.
 | Decision | Reason |
 |---|---|
 | Open with "What do you need right now?" | Nobody browses features in a bad moment |
+| A landing page, then five questions that can all be skipped | People should know what this is before answering anything personal, and someone in a bad moment can go straight in |
+| Every question changes something people can see | Asking and not using the answer costs trust |
+| Answers change the order, never what's available | Someone's worst night may not match what they told us |
+| New answers don't change past days | Otherwise steps would show as done that weren't |
 | Nights get their own first option | Lying awake is when memories replay and nobody is around |
 | Night worries come back in daylight, never before | Nothing gets solved at 3am, and writing down tasks at bedtime helped people fall asleep sooner in one study |
 | No rating question on the night screen | The right ending there is putting the phone down |
@@ -55,5 +59,7 @@ Time in the app is deliberately not a goal. **Ratings are stored on the device o
 1. People will open an app in the hard moment.
 2. They'll trust it with something private.
 3. It gives them something ChatGPT or a friend doesn't.
+
+4. The survey's order suits people better than a fixed one. The weights in `src/lib/personal.ts` are our own guesses.
 
 None of these has been tested with users. Version 0.2 drew on one person's account of what was hard and what helped, which is a start and not evidence. The plan is to give it to ten people who recently broke up and look at which button they press first, and when.

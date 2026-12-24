@@ -12,6 +12,10 @@ const Body = z.object({
   mode: z.enum(["listen", "think", "laugh"]),
   day: z.number().int().min(1).max(10_000),
   weights: z.array(z.enum(["job", "home", "friends", "afraid", "family"])).max(5),
+  since: z.enum(["days", "weeks", "months", "longer"]).nullable().default(null),
+  hard: z.array(z.enum(["morning", "day", "evening", "night"])).max(4).default([]),
+  triggers: z.array(z.enum(["couples", "songs", "profile", "alone", "work"])).max(5).default([]),
+  helps: z.array(z.enum(["people", "writing", "busy", "quiet", "laughing"])).max(5).default([]),
   late: z.boolean().default(false),
   hasPeople: z.boolean().default(false),
   messages: z

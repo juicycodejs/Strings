@@ -28,6 +28,7 @@ The first row is the honest guide to how patterns do on messages they haven't se
 
 - Letters, pauses, night notes and check-ins get the pattern check only, because they never leave the device.
 - If the AI check fails during a chat, only the patterns are protecting that message.
+- Survey answers, including "I was sometimes afraid of them", are sent to the AI provider with chat messages. The chat screen says so.
 - The 18+ question relies on people being honest.
 - In the claude.ai preview, chat has the pattern check only.
 

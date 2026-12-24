@@ -4,6 +4,7 @@ import { Support } from "../components/Support.tsx";
 import { askTwine, CompanionError, inPreview, type Failure } from "../lib/companion.ts";
 import { useDraft } from "../lib/nav.ts";
 import { isNight } from "../lib/night.ts";
+import { answersOf } from "../lib/personal.ts";
 import { MODES, type Mode } from "../lib/prompt.ts";
 import { checkRisk, moreSerious, type Risk } from "../lib/safety.ts";
 import { journeyDay, update, useStore, type ChatTurn } from "../lib/store.ts";
@@ -25,7 +26,7 @@ export function recent(chat: ChatTurn[], max = 40): ChatTurn[] {
 
 export function Talk() {
   const { chat, profile, people } = useStore();
-  const [mode, setMode] = useState<Mode>("listen");
+  const [mode, setMode] = useState<Mode>(answersOf(profile!).helps.includes("laughing") ? "laugh" : "listen");
   const [draft, setDraft] = useDraft("say");
   const [reply, setReply] = useState<string | null>(null);
   const [failed, setFailed] = useState<Failure | null>(null);
@@ -65,7 +66,7 @@ export function Talk() {
     let got = "";
     try {
       await askTwine(
-        { messages: recent(turns), mode, day: journeyDay(profile!), weights: profile!.weights, late: isNight(), hasPeople: people.length > 0, signal: abort.signal },
+        { messages: recent(turns), mode, day: journeyDay(profile!), weights: profile!.weights, ...answersOf(profile!), late: isNight(), hasPeople: people.length > 0, signal: abort.signal },
         (ev) => {
           if (ev.type === "text") setReply((got += ev.text));
           if (ev.type === "risk") setRisk((r) => moreSerious(r, ev.risk));
@@ -95,7 +96,7 @@ export function Talk() {
     <section className="column chat">
       <h1>Talk to Twine</h1>
       <p className="small">
-        Twine is an AI, not a person or a therapist. What you type here goes to {inPreview() ? "Claude through your own account" : "Anthropic, the company behind the AI, which may keep it for up to 30 days"}. Leave out full names and numbers.
+        Twine is an AI, not a person or a therapist. What you type here, along with your survey answers, goes to {inPreview() ? "Claude through your own account" : "Anthropic, the company behind the AI, which may keep it for up to 30 days"}. Leave out full names and numbers.
       </p>
       <div className="row" role="group" aria-label="What kind of talk">
         {(Object.keys(MODES) as Mode[]).map((m) => (

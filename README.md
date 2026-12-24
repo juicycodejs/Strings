@@ -15,7 +15,7 @@ Strings is a web app for adults in the first weeks after a breakup. It opens wit
 | "Take my mind off it" | A puzzle about untangling knots |
 | "I need to get this out" | Unsent letters you can keep or let unravel |
 
-The first screen changes with the clock, because nights and days hurt differently. A daily check-in and one small task a day run underneath. People who are also out of work get a version that covers that.
+New people see a landing page, then five questions they can skip. The answers, the time of day and what has left them lighter decide what comes first, which small task they get each day, and what Twine knows about them. A daily check-in and one small task a day run underneath. People who are also out of work get a version that covers that.
 
 **Strings is not therapy or an emergency service.** It hasn't been reviewed by a clinician yet. See [docs/SAFETY.md](docs/SAFETY.md) for what has to happen before a public launch.
 
@@ -46,7 +46,8 @@ The repository is laid out for Vercel, though it hasn't been deployed there yet:
 
 - React and TypeScript in `src/`
 - One small endpoint in `server/chat.ts`, shared by local development, `npm start` and Vercel
-- No database and no accounts. Entries stay in the browser, and only messages to Twine leave the device
+- No database and no accounts. Entries stay in the browser, and only messages to Twine, with the survey answers, leave the device
+- What each person sees first is decided in `src/lib/personal.ts`
 - Prompts in `src/lib/prompt.ts`, on-device safety patterns in `src/lib/safety.ts`
 
 ## Read more

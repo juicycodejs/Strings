@@ -1,7 +1,8 @@
+import { slotAt } from "./personal.ts";
 import type { Parked } from "./store.ts";
 
 /** Ten at night until five in the morning. */
-export const isNight = (d = new Date()): boolean => d.getHours() >= 22 || d.getHours() < 5;
+export const isNight = (d = new Date()): boolean => slotAt(d) === "night";
 
 /** Things parked during the night come back once it's morning, never before. */
 export function dueThisMorning(parked: Parked[], now = new Date()): Parked[] {

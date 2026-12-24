@@ -4,7 +4,7 @@
  */
 const { chromium } = require("playwright");
 const URL = process.env.STRINGS_URL || "http://localhost:3000/";
-const profile = { endedOn: "2026-12-20", startedOn: "2026-12-20", weights: [], country: "IN" };
+const profile = { startedOn: "2026-12-20", weights: [], country: "IN" };
 let failed = 0;
 const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pass) failed++; };
 
@@ -18,10 +18,49 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   const see = (text) => page.waitForSelector(`text=${text}`).then(() => true, () => false);
 
   await page.goto(URL);
-  ok("no Back on the welcome screen", (await page.locator(".back").count()) === 0);
+  ok("no Back on the landing page", (await page.locator(".back").count()) === 0);
   await page.click("text=Get help");
   await back();
-  ok("help goes back to welcome", await see("one big knot"));
+  ok("help goes back to the landing page", await see("one big knot"));
+
+  // The survey, answered by someone who is helped by quiet and set off by couples.
+  await page.click("text=Make it yours >> nth=0");
+  await page.click('button:has-text("Start")');
+  ok("can't go on without the 18+ tick", (await page.locator("text=Question 1").count()) === 0);
+  await page.check("#adult");
+  await page.click('button:has-text("Start")');
+  await page.click("text=In the last few weeks");
+  await page.click('button:has-text("Next")');
+  await page.click("text=Skip this one");
+  await page.click("text=Couples and romantic films");
+  await page.click('button:has-text("Next")');
+  await page.click("text=Quiet and breathing");
+  await page.click("text=Get help");
+  await back();
+  ok("answers survive a trip to Get help", (await page.locator('[aria-pressed="true"]').innerText()) === "Quiet and breathing");
+  await back();
+  ok("Back goes to the question before", await see("Question 3 of 5"));
+  await page.click('button:has-text("Next")');
+  await page.click('button:has-text("Next")');
+  await page.click("text=Skip this one");
+  ok("shows what they'll get", await see("Here's how yours starts."));
+  const promised = await page.locator(".plain-needs b").allInnerTexts();
+  await page.click('button:has-text("Open Strings")');
+  await see("What do you need right now?");
+  const got = await page.locator(".home .needs b").allInnerTexts();
+  ok("and then gives exactly that", promised.length === 4 && promised.join() === got.join());
+  ok("their answers changed the order", got.slice(0, 3).includes("Calm me down"));
+  await page.click("text=Change your answers");
+  await page.click('button:has-text("Start")');
+  ok("answers are filled in when they come back", (await page.locator('[aria-pressed="true"]').innerText()) === "In the last few weeks");
+
+  // Straight in, for someone who can't face questions.
+  const quick = await (await browser.newContext()).newPage();
+  await quick.goto(URL + "#survey");
+  await quick.check("#adult");
+  await quick.click("text=I need it now");
+  await quick.click('button:has-text("Open Strings")');
+  ok("can skip every question", await quick.waitForSelector("text=Answer five quick questions").then(() => true, () => false));
 
   await page.evaluate((p) => localStorage.setItem("strings.v1", JSON.stringify({ v: 1, profile: p })), profile);
   await page.goto(URL + "?a#home");

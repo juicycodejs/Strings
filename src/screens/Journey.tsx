@@ -1,6 +1,6 @@
 import { MOODS } from "../components/CheckInForm.tsx";
 import { MoodThread } from "../components/MoodThread.tsx";
-import { stepFor } from "../lib/journey.ts";
+import { planFor } from "../lib/journey.ts";
 import { daysBetween, journeyDay, useStore } from "../lib/store.ts";
 
 export function Journey() {
@@ -9,6 +9,7 @@ export function Journey() {
   const day = journeyDay(p);
   const rode = waves.filter((w) => w.rode).length;
   const shown = Math.min(day, 30);
+  const plan = planFor(p);
 
   return (
     <section className="column full">
@@ -41,7 +42,7 @@ export function Journey() {
       <h2>One small thing a day</h2>
       <ol className="steps">
         {Array.from({ length: shown }, (_, i) => shown - i).map((d) => {
-          const s = stepFor(d, p.weights);
+          const s = plan[d - 1]!;
           return (
             <li key={d} value={d} className={stepsDone.includes(d) ? "did" : ""}>
               <b>{s.title}</b> {stepsDone.includes(d) && <span className="tag">Done</span>}

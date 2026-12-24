@@ -51,7 +51,7 @@ main:focus { outline: none; }
   .split { grid-template-columns: 1fr 1fr; gap: 64px; }
 }
 .back { max-width: 720px; margin: auto; padding: 12px clamp(16px, 4vw, 40px) 0; }
-.journey .back { max-width: 1120px; }
+:is(.journey, .survey, .landing) .back { max-width: 1120px; }
 .back + .column { padding-top: 12px; }
 .back button { gap: 6px; margin-left: -6px; padding-right: 12px; text-decoration: none; }
 .back button:hover { text-decoration: underline; }
@@ -153,6 +153,32 @@ summary { cursor: pointer; padding: 12px 0; min-height: 48px; }
 .steps p { color: var(--soft); }
 .tag { color: var(--loose); margin-left: 6px; }
 
+h3 { font-size: 21px; font-weight: 900; line-height: 1.2; margin: 0; }
+.landing-hero h1 { font-size: clamp(38px, 7vw, 72px); max-width: 14ch; }
+.landing-hero p { font-size: clamp(19px, 2.2vw, 24px); }
+.landing > .column { padding-top: clamp(32px, 6vw, 72px); }
+.landing .part > h2, .landing > .column > h2 { font-size: clamp(27px, 3.6vw, 38px); }
+.moments ul { width: 100%; }
+.moments li { display: grid; grid-template-columns: 9rem 1fr; gap: 24px; align-items: baseline; padding: 24px 0; border-top: var(--stitch); }
+.moments h3 { font-size: 25px; margin-bottom: 4px; }
+.moments p { color: var(--soft); }
+.time { font-size: 44px; font-weight: 900; line-height: 1; color: var(--thread); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.time small { font-size: 19px; margin-left: 4px; }
+@media (max-width: 560px) { .moments li { grid-template-columns: 1fr; gap: 10px; } }
+@media (min-width: 900px) { .moments ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; } }
+.band.flush { margin-bottom: 0; padding-bottom: clamp(32px, 6vw, 72px); }
+.tryit legend { font-size: 21px; }
+.plain-needs { width: 100%; }
+.plain-needs li { display: grid; gap: 2px; padding: 16px 0; }
+.ending { padding-top: 24px; }
+.ending .hero { padding-top: 0; justify-items: start; }
+.survey .thread { height: clamp(110px, 18vh, 180px); }
+.survey-step.column { padding-top: 8px; }
+.survey-step > .part { width: 100%; max-width: 640px; }
+.answers { display: flex; flex-wrap: wrap; gap: 12px; max-width: 760px; }
+.answers .choice { min-height: 56px; font-size: 20px; }
+@media (max-width: 480px) { .answers { width: 100%; display: grid; } }
+
 /* Darker and dimmer, for someone reading this in bed. */
 body:has(.night) { background: #0d1628; color: #cfd8e8; }
 body:has(.night) .top { background: #0a1120; }
@@ -178,7 +204,7 @@ body:has(.night) .top { background: #0a1120; }
   .needs :is(a, button), button, .button { font-size: 21px; }
   .small { font-size: 18px; }
   .column, .back { max-width: 840px; }
-  .hero, .column.full, .journey .back, .pair { max-width: 1360px; }
+  .hero, .column.full, :is(.journey, .survey, .landing) .back, .pair { max-width: 1360px; }
 }
 /* Short screens, mostly phones held sideways. */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -192,6 +218,7 @@ body:has(.night) .top { background: #0a1120; }
   .column { gap: 16px; }
   h1 { font-size: 28px; max-width: none; }
   .thread { height: 150px; }
+  .survey .thread { height: 70px; }
   .breath { height: calc(100vh - 230px); min-height: 80px; }
   .count { font-size: 64px; }
   .say textarea { height: 48px; resize: none; }

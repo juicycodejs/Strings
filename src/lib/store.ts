@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { Country } from "./helplines.ts";
+import type { Answers } from "./personal.ts";
 import { clearDrafts } from "./nav.ts";
 
 /** Everything here lives in this browser only. Nothing is uploaded. */
@@ -8,7 +9,10 @@ export type Felt = "lighter" | "same" | "heavier";
 export type Tool = "pause" | "talk" | "calm" | "untangle" | "write" | "people" | "setoff";
 
 export interface Profile {
-  endedOn: string; // yyyy-mm-dd, local
+  /** Missing for people who started before there was a survey. */
+  answers?: Answers;
+  /** Steps for days already lived, so new answers never rewrite the past. */
+  kept?: string[];
   startedOn: string; // first day in Strings
   weights: Weight[];
   country: Country;

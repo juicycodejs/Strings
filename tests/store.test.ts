@@ -1,20 +1,51 @@
 import { expect, test } from "vitest";
-import { STEPS, stepFor } from "../src/lib/journey.ts";
+import { STEPS, planFor, stepFor } from "../src/lib/journey.ts";
 import { WORDS, dueThisMorning, isNight } from "../src/lib/night.ts";
+import { NO_ANSWERS } from "../src/lib/personal.ts";
 import { recent } from "../src/screens/Talk.tsx";
-import { daysBetween, journeyDay, localDate, shouldSuggestFacts, type Page } from "../src/lib/store.ts";
+import { daysBetween, journeyDay, localDate, shouldSuggestFacts, type Page, type Profile, type Weight } from "../src/lib/store.ts";
+
+const person = (p: Partial<Profile>): Profile => ({ startedOn: "2026-12-24", weights: [], country: "IN", ...p });
 
 test("dates are local and survive clock changes", () => {
   expect(localDate(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
   expect(daysBetween("2026-03-28", "2026-03-30")).toBe(2);
-  expect(journeyDay({ endedOn: "2026-01-01", startedOn: "2026-12-24", weights: [], country: "IN" }, "2026-12-25")).toBe(2);
+  expect(journeyDay(person({ startedOn: "2026-12-24" }), "2026-12-25")).toBe(2);
 });
 
-test("there is a step for every day, before and after the thirty", () => {
-  expect(STEPS).toHaveLength(30);
-  for (const d of [0, 1, 30, 400]) expect(stepFor(d, []).title).toBeTruthy();
-  expect(stepFor(17, ["job"]).title).toBe("Send one application");
-  expect(stepFor(11, ["afraid"]).title).toBe("Tighten your privacy");
+const titles = (p: Profile) => planFor(p).map((s) => s.title);
+
+test("everyone gets thirty different steps, with milestones on their day", () => {
+  const people = [
+    person({}), person({ weights: ["job", "afraid", "home"] }),
+    person({ answers: { since: "days", hard: ["night"], triggers: ["couples", "profile"], helps: ["people", "busy"] }, weights: ["job"] }),
+  ];
+  for (const p of people) {
+    const t = titles(p);
+    expect(new Set(t).size).toBe(STEPS.length);
+    expect([t[0], t[6], t[13], t[29]]).toEqual(["Drink a glass of water", "One week", "Two weeks", "Thirty days"]);
+  }
+  for (const d of [0, 1, 30, 400]) expect(stepFor(d, person({})).title).toBeTruthy();
+});
+
+test("steps that fit someone come sooner", () => {
+  const at = (p: Profile, t: string) => titles(p).indexOf(t);
+  const couples = person({ answers: { ...NO_ANSWERS, triggers: ["couples"] } });
+  expect(at(couples, "Pick three things with no love story")).toBe(1);
+  expect(at(person({ weights: ["afraid"] }), "Tighten your privacy")).toBe(1);
+  expect(titles(person({ weights: ["afraid"] }))).not.toContain("Box up their things");
+  expect(titles(person({ weights: ["job"] }))).toContain("Send one application");
+});
+
+test("new answers never rewrite days already lived", () => {
+  const before = titles(person({}));
+  for (const weights of [[], ["job", "afraid"]] as Weight[][]) {
+    const after = titles(person({ weights, kept: before.slice(0, 9), answers: { since: null, hard: ["evening"], triggers: ["couples"], helps: ["busy"] } }));
+    expect(after.slice(0, 9)).toEqual(before.slice(0, 9));
+    expect(after).toHaveLength(30);
+    expect(new Set(after).size).toBe(30);
+    expect(after.every(Boolean)).toBe(true);
+  }
 });
 
 test("suggests plain facts after three letters to them in a week", () => {

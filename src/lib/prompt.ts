@@ -1,3 +1,4 @@
+import type { Answers, Help, Since, Trigger } from "./personal.ts";
 import type { Weight } from "./store.ts";
 
 export type Mode = "listen" | "think" | "laugh";
@@ -51,7 +52,7 @@ When it's serious
 - If they talk about hurting someone else, stay calm, don't help with it, encourage distance from that person right now, and suggest talking to someone immediately.
 - If they say they're under 18, tell them kindly that Strings is for adults and encourage them to talk to an adult they trust or a helpline for young people.`;
 
-export interface Context { mode: Mode; day: number; weights: Weight[]; late: boolean; hasPeople: boolean }
+export interface Context extends Answers { mode: Mode; day: number; weights: Weight[]; late: boolean; hasPeople: boolean }
 
 const WEIGHT_TEXT: Record<Weight, string> = {
   job: "they are also out of work",
@@ -61,14 +62,39 @@ const WEIGHT_TEXT: Record<Weight, string> = {
   family: "things are difficult with family",
 };
 
-export function contextFor({ mode, day, weights, late, hasPeople }: Context): string {
+const SINCE_TEXT: Record<Since, string> = {
+  days: "it ended in the last few days",
+  weeks: "it ended in the last few weeks",
+  months: "it ended a few months ago",
+  longer: "it ended a long while ago, and they may feel they should be over it",
+};
+const TRIGGER_TEXT: Record<Trigger, string> = {
+  couples: "seeing couples or romantic films",
+  songs: "certain songs or places",
+  profile: "looking at their ex's profile",
+  alone: "being alone with nothing to do",
+  work: "bad news about work",
+};
+const HELP_TEXT: Record<Help, string> = {
+  people: "talking to people they love",
+  writing: "writing things down",
+  busy: "keeping busy",
+  quiet: "quiet and slow breathing",
+  laughing: "laughing",
+};
+
+export function contextFor({ mode, day, weights, late, hasPeople, since, hard, triggers, helps }: Context): string {
   const about = weights.map((w) => WEIGHT_TEXT[w]);
+  if (since) about.push(SINCE_TEXT[since]);
+  if (hard.length) about.push(`the hardest time is ${hard.map((h) => (h === "day" ? "daytime" : h)).join(" and ")}`);
+  if (triggers.length) about.push(`these set them off: ${triggers.map((t) => TRIGGER_TEXT[t]).join(", ")}`);
+  if (helps.length) about.push(`these have helped a little: ${helps.map((h) => HELP_TEXT[h]).join(", ")}`);
   return [
     `Mode: ${MODES[mode].label}. ${MODES[mode].prompt}`,
     `This is day ${day} of their time in Strings.`,
     late ? "It's the middle of the night where they are." : "",
     hasPeople ? "They've saved people they trust in the app, under “I need my people”." : "",
-    about.length ? `They told the app that ${about.join("; ")}. Don't recite this back to them.` : "",
+    about.length ? `They told the app that ${about.join("; ")}. Use it to choose what to suggest. Don't recite it back to them.` : "",
   ].filter(Boolean).join("\n");
 }
 

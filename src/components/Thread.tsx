@@ -9,6 +9,7 @@ const bump = (u: number) => Math.sin(Math.PI * u) ** 2;
  */
 export function Thread({ tangle, label }: { tangle: number; label: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const last = useRef<number | null>(null);
 
   useEffect(() => {
     const canvas = ref.current!;
@@ -20,7 +21,7 @@ export function Thread({ tangle, label }: { tangle: number; label: string }) {
     let w = 0;
     let h = 0;
     let frame = 0;
-    let shown = still ? tangle : Math.min(1, tangle + 0.25);
+    let shown = still ? tangle : (last.current ?? Math.min(1, tangle + 0.25));
     const pull = { x: 0, y: 0, tx: 0, ty: 0, at: 0.5, vx: 0, vy: 0 };
     let from: { x: number; y: number } | null = null;
 
@@ -67,6 +68,7 @@ export function Thread({ tangle, label }: { tangle: number; label: string }) {
 
     const tick = (time: number) => {
       shown += (tangle - shown) * 0.02;
+      last.current = shown;
       pull.vx = (pull.vx + (pull.tx - pull.x) * 0.12) * 0.82;
       pull.vy = (pull.vy + (pull.ty - pull.y) * 0.12) * 0.82;
       pull.x += pull.vx;
@@ -119,5 +121,5 @@ export function Thread({ tangle, label }: { tangle: number; label: string }) {
     };
   }, [tangle]);
 
-  return <canvas ref={ref} className="thread" role="img" aria-label={label} />;
+  return <canvas ref={ref} className="thread" {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} />;
 }

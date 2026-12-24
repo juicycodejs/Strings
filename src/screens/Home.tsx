@@ -2,11 +2,11 @@ import { CheckInForm } from "../components/CheckInForm.tsx";
 import { Morning } from "../components/Morning.tsx";
 import { Thread } from "../components/Thread.tsx";
 import { stepFor } from "../lib/journey.ts";
-import { isNight } from "../lib/night.ts";
+import { answered, answersOf, headline, rankNeeds, slotAt, type Need } from "../lib/personal.ts";
 import { journeyDay, update, useStore } from "../lib/store.ts";
 import { useNow } from "../lib/useNow.ts";
 
-const NEEDS = {
+export const NEEDS: Record<Need, { to: string; title: string; body: string }> = {
   night: { to: "night", title: "I can't sleep", body: "For a loud head, a bad dream, or lying there for ages." },
   people: { to: "people", title: "I need my people", body: "Message a friend or family. The words are already written." },
   setoff: { to: "setoff", title: "Something set me off", body: "A couple, a film, a song, and now it's “why me?”" },
@@ -14,18 +14,8 @@ const NEEDS = {
   talk: { to: "talk", title: "I need to talk", body: "Twine is an AI that listens, helps you think, or makes you laugh." },
   calm: { to: "calm", title: "Calm me down", body: "Breathe along with a string for a minute." },
   untangle: { to: "untangle", title: "Take my mind off it", body: "A small puzzle about undoing knots." },
+  write: { to: "write", title: "Get it out of my head", body: "A letter you'll never send, or just what happened today." },
 };
-type Need = keyof typeof NEEDS;
-// Nights and days hurt differently, so the first screen changes with the clock.
-const AT_NIGHT: { first: Need[]; more: Need[] } = { first: ["night", "people", "pause", "talk"], more: ["calm", "untangle", "setoff"] };
-const BY_DAY: { first: Need[]; more: Need[] } = { first: ["pause", "setoff", "people", "talk"], more: ["calm", "untangle", "night"] };
-
-const line = (day: number) =>
-  day <= 3 ? "All knots. Just get through today."
-  : day <= 10 ? "Still tangled, and that's normal."
-  : day <= 20 ? "There's some slack in it now."
-  : day < 30 ? "Look how much has come loose."
-  : "Mostly thread now, hardly any knot.";
 
 export function clock(ms: number): string {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -33,12 +23,13 @@ export function clock(ms: number): string {
 }
 
 export function Home() {
-  const { profile, pause, stepsDone } = useStore();
+  const { profile, pause, stepsDone, outcomes } = useStore();
   const now = useNow(pause !== null);
-  const late = isNight();
-  const { first, more } = late ? AT_NIGHT : BY_DAY;
+  const answers = answersOf(profile!);
+  const slot = slotAt();
+  const { first, more } = rankNeeds(answers, slot, outcomes);
   const day = journeyDay(profile!);
-  const step = stepFor(day, profile!.weights);
+  const step = stepFor(day, profile!);
   const stepId = Math.min(day, 30);
   const done = stepsDone.includes(stepId);
   const tangle = Math.max(0.04, 1 - (day - 1) / 29);
@@ -46,7 +37,7 @@ export function Home() {
   return (
     <>
       <div className="hero">
-        <h1>{late ? `Night ${day}. It's louder in the dark.` : `Day ${day}. ${line(day)}`}</h1>
+        <h1>{slot === "night" ? "Night" : "Day"} {day}. {headline(answers, slot, day)}</h1>
       </div>
       <Thread tangle={tangle} label={`A red thread, ${Math.round(tangle * 100)} percent tangled`} />
       <Morning />
@@ -68,6 +59,11 @@ export function Home() {
         </ul>
         <p className="row while">
           {more.map((k) => <a key={k} href={`#${NEEDS[k].to}`}>{NEEDS[k].title}</a>)}
+        </p>
+        <p className="small">
+          {answered(answers)
+            ? <>In this order because of what you told us and what's helped so far. <a href="#survey">Change your answers</a></>
+            : <>This is the same order everyone gets. <a href="#survey">Answer five quick questions</a> to make it yours.</>}
         </p>
       </section>
       <div className="band">
