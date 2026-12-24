@@ -41,9 +41,17 @@ main:focus { outline: none; }
 .column { display: grid; gap: 24px; justify-items: start; max-width: 720px; margin: auto; padding: clamp(24px, 5vw, 48px) clamp(16px, 4vw, 40px) 0; }
 .hero ~ .column { padding-top: 12px; }
 .column > :is(fieldset, .field, .add, .needs, .support, .lines, .kept, .steps, .log, .say, .chart, .breath, .burn, details) { width: 100%; }
-.column.wide { max-width: 860px; }
+.column.full { max-width: 1120px; }
+.part { display: grid; gap: 24px; justify-items: start; align-content: start; }
+.part > :is(.chart, .steps, details) { width: 100%; }
+.split { display: grid; gap: 40px; width: 100%; }
+@media (min-width: 900px) {
+  .home .needs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; border-top: 0; }
+  .home .needs li { border-bottom: 0; border-top: var(--stitch); }
+  .split { grid-template-columns: 1fr 1fr; gap: 64px; }
+}
 .back { max-width: 720px; margin: auto; padding: 12px clamp(16px, 4vw, 40px) 0; }
-.journey .back { max-width: 860px; }
+.journey .back { max-width: 1120px; }
 .back + .column { padding-top: 12px; }
 .back button { gap: 6px; margin-left: -6px; padding-right: 12px; text-decoration: none; }
 .back button:hover { text-decoration: underline; }
@@ -132,7 +140,7 @@ summary { cursor: pointer; padding: 12px 0; min-height: 48px; }
 .note { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .chart { position: relative; }
-.chart svg { display: block; overflow: visible; }
+.chart svg { display: block; overflow: visible; max-width: 100%; }
 .chart text { fill: var(--soft); font-size: 14px; }
 .chart .grid { stroke: #3a5183; }
 .chart .mood { fill: none; stroke: var(--thread); stroke-width: 2.5; stroke-linejoin: round; }
@@ -161,6 +169,34 @@ body:has(.night) .top { background: #0a1120; }
   .top nav { order: 3; width: 100%; justify-content: space-between; margin: 0; }
   .top nav + .help-link { margin-left: auto; }
   .top > :last-child:nth-child(2) { padding-bottom: 14px; }
+}
+/* Very large screens, usually read from further away. */
+@media (min-width: 1800px) {
+  body { font-size: 22px; }
+  h1 { font-size: 60px; }
+  h2, .needs b { font-size: 30px; }
+  .needs :is(a, button), button, .button { font-size: 21px; }
+  .small { font-size: 18px; }
+  .column, .back { max-width: 840px; }
+  .hero, .column.full, .journey .back, .pair { max-width: 1360px; }
+}
+/* Short screens, mostly phones held sideways. */
+@media (max-height: 500px) and (orientation: landscape) {
+  html { scroll-padding-top: 64px; }
+  .top { flex-wrap: nowrap; padding-block: 0; gap: 8px 16px; }
+  .top nav { order: 0; width: auto; margin-inline: auto; }
+  .top .mark { font-size: 22px; }
+  .top > * { padding-block: 0; }
+  .top > .help-link { padding-block: 10px; }
+  .top > :last-child:nth-child(2) { padding-bottom: 10px; }
+  .column { gap: 16px; }
+  h1 { font-size: 28px; max-width: none; }
+  .thread { height: 150px; }
+  .breath { height: calc(100vh - 230px); min-height: 80px; }
+  .count { font-size: 64px; }
+  .say textarea { height: 48px; resize: none; }
+  .game { grid-template-columns: 1fr auto; column-gap: 24px; align-items: start; }
+  .game svg { grid-column: 2; grid-row: 1 / span 2; width: auto; max-width: none; height: calc(100vh - 76px); margin-top: -52px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; animation-duration: .01s !important; animation-iteration-count: 1 !important; }

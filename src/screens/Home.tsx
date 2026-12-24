@@ -50,7 +50,7 @@ export function Home() {
       </div>
       <Thread tangle={tangle} label={`A red thread, ${Math.round(tangle * 100)} percent tangled`} />
       <Morning />
-      <section className="column">
+      <section className="column full">
         <h2>What do you need right now?</h2>
         <ul className="needs">
           {first.map((k) => NEEDS[k]).map((n) => (

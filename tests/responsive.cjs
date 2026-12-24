@@ -1,0 +1,91 @@
+/**
+ * Opens every screen at many sizes and looks for anything that doesn't fit.
+ * Start the app first, then run `node tests/responsive.cjs`.
+ * Set SHOTS to a folder to save pictures.
+ */
+const { chromium } = require("playwright");
+const URL = process.env.STRINGS_URL || "http://localhost:3000/";
+const SIZES = [[320, 568], [360, 740], [375, 812], [430, 932], [568, 320], [600, 960], [641, 900], [768, 1024], [844, 390], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440]];
+const day = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const now = Date.now();
+const STATE = {
+  v: 1, profile: { endedOn: day(12), startedOn: day(11), weights: ["job"], country: "GB" },
+  checkIns: [[11, 1], [9, 2], [6, 3], [2, 4]].map(([n, mood]) => ({ date: day(n), mood, note: "Walked to the lake with an old friend from work" })),
+  pages: [{ id: "a", kind: "them", text: "word ".repeat(80), at: now }, { id: "b", kind: "me", text: "W".repeat(90), at: now }],
+  outcomes: [{ tool: "calm", felt: "lighter", at: now }], waves: [{ kind: "text", rode: true, at: now }], stepsDone: [1, 2],
+  chat: [{ role: "user", content: "Averylongwordwithoutanyspaces".repeat(4) }, { role: "assistant", content: "What happened today, before the message? ".repeat(3) }],
+  people: ["Mum", "Alexandria-Josephine", "Sam", "Priyanka", "Uncle Bartholomew"], parked: [], pause: null,
+};
+const click = (t) => async (p) => p.click(t);
+const VIEWS = {
+  home: [], pause: [], "pause+running": [click("text=Start ten minutes")], talk: [], "talk+help": [async (p) => { await p.fill("#say", "he keeps threatening to post my pictures"); await p.click("text=Send"); await p.waitForSelector(".support"); }],
+  calm: [], "calm+breathe": [click("text=Breathe with the string")], untangle: [], write: [], journey: [], help: [], yours: [], night: [],
+  "night+dream": [click("text=A bad dream")], "night+word": [click("text=My head"), click("text=Skip this")], people: [], "setoff+all": [click("text=Something online"), click("text=Will I always")],
+};
+
+const inspect = () => {
+  const out = [];
+  const w = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth > w) out.push(`scrolls sideways by ${document.documentElement.scrollWidth - w}`);
+  for (const el of document.querySelectorAll("main *, header *")) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height || el.closest(".hidden, svg, .moods input")) continue;
+    const name = `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 20)} "${(el.textContent || "").trim().slice(0, 24)}"`;
+    if (r.right > w + 1 || r.left < -1) out.push(`off the edge: ${name}`);
+    if (el.matches("button, .button, nav a, .needs a, select, .while a") && r.height < 43.5) out.push(`small target ${Math.round(r.height)}px: ${name}`);
+    if (el.matches("button, .button, h1, h2, nav a") && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline") out.push(`text spills: ${name}`);
+  }
+  const top = document.querySelector(".top").getBoundingClientRect().height;
+  if (top > innerHeight * 0.25) out.push(`header takes ${Math.round((top / innerHeight) * 100)}% of the height`);
+  const say = document.querySelector(".say");
+  if (say && (say.getBoundingClientRect().height + top) > innerHeight * 0.6) out.push("header and message box leave too little room to read");
+  const game = document.querySelector(".game svg");
+  if (game) {
+    const g = game.getBoundingClientRect();
+    if (g.height + top > innerHeight) out.push("puzzle is taller than the space for it");
+    // Dragging inside the puzzle can't scroll, so on short screens it must all be visible.
+    if (innerHeight < 500 && (g.bottom > innerHeight || g.top < top)) out.push("puzzle is cut off");
+    if (Math.abs(g.width - g.height) > 2) out.push("puzzle isn't square, so beads miss the finger");
+    if (g.width < 220) out.push("puzzle is too small to use");
+  }
+  const string = document.querySelector(".breath");
+  if (string && string.getBoundingClientRect().bottom > innerHeight) out.push("breathing string is cut off");
+  return out;
+};
+
+(async () => {
+  const browser = await chromium.launch();
+  const found = new Map();
+  let checked = 0;
+  const run = async ([width, height]) => {
+    const context = await browser.newContext({ viewport: { width, height } });
+    await context.addInitScript((s) => { if (!sessionStorage.seen) { sessionStorage.seen = 1; if (s) localStorage.setItem("strings.v1", JSON.stringify(s)); } }, STATE);
+    const check = async (page, name) => {
+      checked++;
+      for (const issue of await page.evaluate(inspect)) found.set(`${name}: ${issue}`, [...(found.get(`${name}: ${issue}`) || []), `${width}x${height}`]);
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name.replace("+", "-")}-${width}x${height}.png` });
+    };
+    for (const [name, steps] of Object.entries(VIEWS)) {
+      const page = await context.newPage();
+      page.setDefaultTimeout(5000);
+      await page.goto(`${URL}#${name.split("+")[0]}`);
+      const early = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (early > 0) found.set(`${name}: jumps sideways while loading`, [...(found.get(`${name}: jumps sideways while loading`) || []), `${width}x${height}`]);
+      for (const step of steps) await step(page);
+      await page.waitForTimeout(120);
+      await check(page, name);
+      await page.close();
+    }
+    await context.close();
+    const plain = await (await browser.newContext({ viewport: { width, height } })).newPage();
+    await plain.goto(URL);
+    await check(plain, "welcome");
+    await plain.context().close();
+  };
+  const queue = [...SIZES];
+  await Promise.all([1, 2, 3, 4, 5, 6].map(async () => { for (let s = queue.shift(); s; s = queue.shift()) await run(s); }));
+  for (const [issue, sizes] of found) console.log(`${issue}  [${sizes.join(", ")}]`);
+  console.log(`${checked} layouts checked, ${found.size} kinds of problem`);
+  await browser.close();
+  process.exit(found.size ? 1 : 0);
+})();

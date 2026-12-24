@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { daysBetween, type CheckIn } from "../lib/store.ts";
 import { MOODS } from "./CheckInForm.tsx";
 
@@ -7,9 +7,11 @@ const PAD = { l: 84, r: 16, t: 16, b: 32 };
 
 export function MoodThread({ checkIns, startedOn, day }: { checkIns: CheckIn[]; startedOn: string; day: number }) {
   const box = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(640);
+  const [w, setW] = useState(280);
   const [on, setOn] = useState<number | null>(null);
-  useEffect(() => {
+  // Measured before the first paint, so the chart never appears at the wrong width.
+  useLayoutEffect(() => {
+    setW(box.current!.clientWidth);
     const ro = new ResizeObserver(([e]) => setW(e!.contentRect.width));
     ro.observe(box.current!);
     return () => ro.disconnect();

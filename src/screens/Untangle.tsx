@@ -46,8 +46,10 @@ export function Untangle() {
 
   return (
     <section className="column game">
+      <div className="part">
       <h1>{won ? "Undone. Nicely." : "Drag the beads until no strings cross."}</h1>
       <p role="status">{won ? `That was knot ${level}.` : `Knot ${level}. ${bad.size} strings still caught.`}</p>
+      </div>
       <svg
         ref={svg}
         viewBox={`0 0 ${S} ${S}`}

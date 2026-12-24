@@ -40,7 +40,7 @@ export function Morning() {
   const item = due[0];
   if (!item) return null;
   return (
-    <section className="column morning">
+    <section className="column full morning">
       <h2>{item.kind === "dream" ? "You had a bad dream" : "You left this here in the night"}</h2>
       {item.kind === "dream" ? <Dream key={item.id} dream={item} /> : (
         <>

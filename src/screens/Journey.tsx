@@ -11,13 +11,15 @@ export function Journey() {
   const shown = Math.min(day, 30);
 
   return (
-    <section className="column wide">
+    <section className="column full">
       <h1>{day > 30 ? "Your thirty days, and then some." : `Day ${day} of thirty.`}</h1>
       <p>
         {rode > 0 && `You've let ${rode} ${rode === 1 ? "urge" : "urges"} to text or look go by. `}
         {stepsDone.length > 0 && `You've done ${stepsDone.length} small ${stepsDone.length === 1 ? "thing" : "things"} for yourself. `}
         Missed days don't undo anything.
       </p>
+      <div className="split">
+      <div className="part">
       {checkIns.length === 0 ? (
         <p className="nudge">Your first check-in starts the thread. <a href="#home">Check in for today</a></p>
       ) : (
@@ -34,6 +36,8 @@ export function Journey() {
           </details>
         </>
       )}
+      </div>
+      <div className="part">
       <h2>One small thing a day</h2>
       <ol className="steps">
         {Array.from({ length: shown }, (_, i) => shown - i).map((d) => {
@@ -47,6 +51,8 @@ export function Journey() {
         })}
       </ol>
       {shown < 30 && <p className="small">Tomorrow's shows up tomorrow. No reading ahead.</p>}
+      </div>
+      </div>
       <p><a href="#yours">Your data and settings</a></p>
     </section>
   );
