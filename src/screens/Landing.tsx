@@ -4,6 +4,7 @@ import { slotAt, type Slot } from "../lib/personal.ts";
 import { setSky, skyFor } from "../lib/sky.ts";
 import { useStore } from "../lib/store.ts";
 import { drawThread, fit, lessMotion, springy } from "../lib/thread.ts";
+import { clock } from "./Home.tsx";
 
 interface Scene { sky: Slot; tangle: number; title: string; body: string }
 
@@ -22,6 +23,35 @@ const BUBBLE = "rounded-[1.375rem] px-5 py-3 text-lg shadow-float short:px-3.5 s
 const MINE = `${BUBBLE} rounded-br-md bg-raw text-weft`;
 const THEIRS = `${BUBBLE} rounded-bl-md bg-weft text-raw`;
 
+const FADED_IN = 4600;
+const RUN = 6500;
+
+/**
+ * Ten minutes going by in a few seconds. It ticks like a real clock at first,
+ * hurries through the middle, and slows again to land on 00:00.
+ */
+function Countdown() {
+  const [left, setLeft] = useState(600);
+  useEffect(() => {
+    if (lessMotion()) return;
+    const from = performance.now() + FADED_IN;
+    let frame = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, Math.max(0, (now - from) / RUN));
+      const gone = p < 0.5 ? 4 * p ** 3 : 1 - 4 * (1 - p) ** 3;
+      setLeft(Math.round(600 * (1 - gone)));
+      if (p < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return (
+    <p data-testid="countdown" className="col-start-1 row-start-1 animate-[arrive_1.4s_4s_both] self-center text-[clamp(3.5rem,11vw,6.5rem)] leading-none font-bold tabular-nums short:text-[3.25rem]">
+      {clock(left * 1000).padStart(5, "0")}
+    </p>
+  );
+}
+
 /** The little moment that plays over the thread in the middle scenes. */
 function Vignette({ i }: { i: number }) {
   if (i === 1) {
@@ -32,7 +62,7 @@ function Vignette({ i }: { i: number }) {
             <span key={k} className="inline-block animate-type opacity-0" style={{ animationDelay: `${0.5 + k * 0.11}s, ${2.6 + k * 0.08}s` }}>{c === " " ? "\u00a0" : c}</span>
           ))}
         </p>
-        <p className="col-start-1 row-start-1 animate-[arrive_1.4s_4s_both] self-center text-[clamp(3.5rem,11vw,6.5rem)] leading-none font-bold tabular-nums short:text-[3.25rem]">10:00</p>
+        <Countdown />
       </>
     );
   }

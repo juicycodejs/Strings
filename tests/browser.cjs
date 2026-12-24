@@ -66,6 +66,18 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   await page.click('button:has-text("Start")');
   ok("answers are filled in when they come back", (await page.locator('[aria-pressed="true"]').innerText()) === "In the last few weeks");
 
+  // The landing page's ten minutes. The clock is moved by hand, so this takes no time.
+  const wait = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage();
+  await wait.clock.install();
+  await wait.goto(URL);
+  await wait.evaluate(() => scrollTo(0, innerHeight));
+  await wait.clock.runFor(200);
+  const left = () => wait.getByTestId("countdown").innerText();
+  const seen = [await left()];
+  for (let i = 0; i < 13; i++) { await wait.clock.runFor(1000); seen.push(await left()); }
+  ok("the ten minutes start at 10:00 and run down to 00:00", seen[0] === "10:00" && seen.at(-1) === "00:00");
+  ok("and never go back up", seen.every((t, i) => i === 0 || t <= seen[i - 1]) && new Set(seen).size > 5);
+
   // Straight in, for someone who can't face questions.
   const quick = await (await browser.newContext()).newPage();
   await quick.goto(URL + "#survey");
