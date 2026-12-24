@@ -1,0 +1,29 @@
+import react from "@vitejs/plugin-react";
+import { defineConfig, loadEnv, type Plugin } from "vite";
+import { viteSingleFile } from "vite-plugin-singlefile";
+
+/** Serves /api/chat during `npm run dev`, so there is only one thing to start. */
+function api(): Plugin {
+  return {
+    name: "strings-api",
+    async configureServer(server) {
+      Object.assign(process.env, loadEnv("development", process.cwd(), ["ANTHROPIC_", "STRINGS_"]));
+      const { nodeChat } = await import("./server/node.ts");
+      server.middlewares.use("/api/chat", (req, res, next) => {
+        nodeChat(req, res).catch(next);
+      });
+    },
+  };
+}
+
+/** The preview is a single page, so drop links to files that won't be there. */
+const oneFile: Plugin = {
+  name: "strings-one-file",
+  transformIndexHtml: (html) => html.replace(/\s*<link rel="(icon|manifest)"[^>]*>/g, ""),
+};
+
+// `--mode preview` makes one self-contained page with no server.
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), api(), ...(mode === "preview" ? [viteSingleFile(), oneFile] : [])],
+  build: mode === "preview" ? { outDir: "dist-preview" } : {},
+}));

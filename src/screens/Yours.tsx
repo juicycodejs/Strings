@@ -1,0 +1,49 @@
+import { useState } from "react";
+import { useStore, wipe, type Tool } from "../lib/store.ts";
+
+const NAMES: Record<Tool, string> = { pause: "Pausing", talk: "Talking to Twine", calm: "Calming down", untangle: "Untangling", write: "Writing" };
+
+export function Yours() {
+  const s = useStore();
+  const [sure, setSure] = useState(false);
+  const [copied, setCopied] = useState<"yes" | "no" | null>(null);
+  const rows = (Object.keys(NAMES) as Tool[])
+    .map((t) => {
+      const all = s.outcomes.filter((o) => o.tool === t);
+      return { t, n: all.length, lighter: all.filter((o) => o.felt === "lighter").length };
+    })
+    .filter((r) => r.n > 0);
+
+  const copy = () =>
+    navigator.clipboard.writeText(JSON.stringify(s, null, 2)).then(() => setCopied("yes"), () => setCopied("no"));
+
+  return (
+    <section className="column">
+      <h1>Yours, and only here.</h1>
+      <p>Check-ins, letters and chats are stored in this browser. There's no account and no tracking. Only messages to Twine leave your device.</p>
+      {rows.length > 0 && (
+        <>
+          <h2>What's been helping</h2>
+          <ul className="plainlist">
+            {rows.map((r) => <li key={r.t}><b>{NAMES[r.t]}</b> left you lighter {r.lighter} of {r.n} {r.n === 1 ? "time" : "times"}.</li>)}
+          </ul>
+        </>
+      )}
+      <h2>Take it with you</h2>
+      <button className="quiet" onClick={copy}>Copy everything</button>
+      <p role="status">{copied === "yes" && "Copied. Paste it somewhere private."}{copied === "no" && "This browser didn't allow copying."}</p>
+      <h2>Start over</h2>
+      {sure ? (
+        <>
+          <p>This deletes every check-in, letter and chat. It can't be undone.</p>
+          <p className="row">
+            <button onClick={() => { wipe(); location.hash = "home"; }}>Delete everything</button>
+            <button className="quiet" onClick={() => setSure(false)}>Keep it</button>
+          </p>
+        </>
+      ) : (
+        <button className="quiet" onClick={() => setSure(true)}>Delete everything</button>
+      )}
+    </section>
+  );
+}

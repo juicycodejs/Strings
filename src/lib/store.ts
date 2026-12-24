@@ -1,0 +1,105 @@
+import { useSyncExternalStore } from "react";
+import type { Country } from "./helplines.ts";
+
+/** Everything here lives in this browser only. Nothing is uploaded. */
+export type Weight = "job" | "home" | "friends" | "afraid" | "family";
+export type Felt = "lighter" | "same" | "heavier";
+export type Tool = "pause" | "talk" | "calm" | "untangle" | "write";
+
+export interface Profile {
+  endedOn: string; // yyyy-mm-dd, local
+  startedOn: string; // first day in Strings
+  weights: Weight[];
+  country: Country;
+}
+export interface CheckIn { date: string; mood: number; note: string }
+export interface Page { id: string; kind: "them" | "me" | "facts"; text: string; at: number }
+export interface Outcome { tool: Tool; felt: Felt; at: number }
+export interface Wave { kind: "text" | "look"; rode: boolean; at: number }
+export interface ChatTurn { role: "user" | "assistant"; content: string }
+
+export interface State {
+  v: 1;
+  profile: Profile | null;
+  checkIns: CheckIn[];
+  pages: Page[];
+  outcomes: Outcome[];
+  waves: Wave[];
+  stepsDone: number[];
+  chat: ChatTurn[];
+  /** A pause in progress, kept here so it survives leaving the screen. */
+  pause: { kind: Wave["kind"]; until: number } | null;
+}
+
+export const EMPTY: State = {
+  v: 1, profile: null, checkIns: [], pages: [], outcomes: [], waves: [], stepsDone: [], chat: [], pause: null,
+};
+const KEY = "strings.v1";
+
+function load(): State {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return { ...EMPTY, ...(JSON.parse(raw) as State) };
+  } catch {
+    // Storage blocked or damaged: carry on in memory.
+  }
+  return EMPTY;
+}
+
+let state: State = load();
+const listeners = new Set<() => void>();
+
+export function update(fn: (s: State) => State): void {
+  state = fn(state);
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {
+    // Private mode or full storage: the session still works.
+  }
+  listeners.forEach((l) => l());
+}
+
+export function wipe(): void {
+  state = EMPTY;
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Nothing was stored.
+  }
+  listeners.forEach((l) => l());
+}
+
+export function useStore(): State {
+  return useSyncExternalStore(
+    (l) => { listeners.add(l); return () => listeners.delete(l); },
+    () => state,
+  );
+}
+
+/** Local calendar date. toISOString() would be a day out for much of the world. */
+export function localDate(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+export function daysBetween(from: string, to: string): number {
+  const at = (s: string) => {
+    const [y, m, d] = s.split("-").map(Number);
+    return Date.UTC(y!, m! - 1, d!);
+  };
+  return Math.round((at(to) - at(from)) / 86_400_000);
+}
+
+/** Day 1 is the day they opened Strings, however long ago the breakup was. */
+export function journeyDay(p: Profile, today = localDate()): number {
+  return Math.max(1, daysBetween(p.startedOn, today) + 1);
+}
+
+/**
+ * Research on people who ruminate found that repeatedly writing about the
+ * feelings of a separation went worse for them than writing plain facts about
+ * the day. After three letters to an ex within a week, offer the plainer kind.
+ */
+export function shouldSuggestFacts(pages: Page[], now = Date.now()): boolean {
+  const week = now - 7 * 86_400_000;
+  return pages.filter((p) => p.kind === "them" && p.at > week).length >= 3;
+}

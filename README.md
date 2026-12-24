@@ -1,1 +1,52 @@
 # Strings
+
+Get through the next ten minutes, then the next thirty days.
+
+Strings is a web app for adults in the first weeks after a breakup. It opens with one question, "What do you need right now?", and gives you one thing to do about it.
+
+| When you're thinking | Strings gives you |
+|---|---|
+| "I'm about to text them" | A ten-minute pause, with somewhere to type it instead |
+| "I need to talk" | Twine, an AI that listens, helps you think, or makes you laugh |
+| "Calm me down" | A string to breathe with, or five prompts to come back to the room |
+| "Take my mind off it" | A puzzle about untangling knots |
+| "I need to get this out" | Unsent letters you can keep or let unravel |
+
+A daily check-in and one small task a day run underneath. People who are also out of work get a version that covers that.
+
+**Strings is not therapy or an emergency service.** It hasn't been reviewed by a clinician yet. See [docs/SAFETY.md](docs/SAFETY.md) for what has to happen before a public launch.
+
+## Run it
+
+You need Node 22.9 or newer.
+
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Add an Anthropic API key to `.env` to turn on Twine. Everything else works without one.
+
+| Command | What it does |
+|---|---|
+| `npm test` | Runs the tests. No key needed |
+| `npm run build` then `npm start` | Runs the production version |
+| `npm run eval:safety` | Measures the AI safety check on 100 messages. Needs a key and costs a little |
+
+## Put it online
+
+The repository is laid out for Vercel, though it hasn't been deployed there yet: import it, add `ANTHROPIC_API_KEY` as an environment variable, and deploy. Any host that runs Node also works, with `npm run build` and `npm start`. Set a monthly spend limit on the key first. The built-in rate limit is only a first line of defence.
+
+## How it's built
+
+- React and TypeScript in `src/`
+- One small endpoint in `server/chat.ts`, shared by local development, `npm start` and Vercel
+- No database and no accounts. Entries stay in the browser, and only messages to Twine leave the device
+- Prompts in `src/lib/prompt.ts`, on-device safety patterns in `src/lib/safety.ts`
+
+## Read more
+
+- [Product brief](docs/PRD.md): who it's for, what's in, what's out, how we'll know
+- [Research](docs/RESEARCH.md): what shaped it, and the gaps
+- [Safety](docs/SAFETY.md): how risk is handled, test results, launch checklist

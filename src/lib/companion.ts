@@ -1,0 +1,88 @@
+import type { ChatEvent } from "../../server/chat.ts";
+import { COMPANION_PROMPT, contextFor, type Mode } from "./prompt.ts";
+import type { ChatTurn, Weight } from "./store.ts";
+
+export type Failure = "not_configured" | "busy" | "declined" | "unavailable" | "offline";
+export interface Ask { messages: ChatTurn[]; mode: Mode; day: number; weights: Weight[]; signal: AbortSignal }
+type Emit = (e: Exclude<ChatEvent, { type: "error" }>) => void;
+
+export class CompanionError extends Error {
+  constructor(readonly code: Failure) {
+    super(code);
+  }
+}
+
+type Sample = (
+  input: ChatTurn[],
+  opts: { onText: (t: { text: string }) => void; signal: AbortSignal; cache: false },
+) => Promise<{ text: string }>;
+declare global {
+  interface Window {
+    claude?: { use?: (name: string) => Promise<unknown> };
+  }
+}
+
+/** Inside a claude.ai preview there is no server, so ask Claude through the page. */
+async function viaPreview(ask: Ask, emit: Emit): Promise<void> {
+  const sample = (await window.claude!.use!("sample")) as Sample | null;
+  if (!sample) throw new CompanionError("not_configured");
+  const [first, ...rest] = ask.messages;
+  const setup = `${COMPANION_PROMPT}\n\n${contextFor(ask.mode, ask.day, ask.weights)}\n\nReply only as Twine. Their first message:\n\n${first!.content}`;
+  let sent = 0;
+  try {
+    const { text } = await sample([{ role: "user", content: setup }, ...rest], {
+      signal: ask.signal,
+      cache: false,
+      onText: ({ text }) => {
+        if (text.length > sent) emit({ type: "text", text: text.slice(sent) });
+        sent = Math.max(sent, text.length);
+      },
+    });
+    if (text.length > sent) emit({ type: "text", text: text.slice(sent) });
+    emit({ type: "done" });
+  } catch (err) {
+    const code = (err as { code?: string }).code;
+    throw new CompanionError(code === "rate_limited" ? "busy" : code === "not_granted" ? "not_configured" : "unavailable");
+  }
+}
+
+async function viaServer(ask: Ask, emit: Emit): Promise<void> {
+  const { signal, ...body } = ask;
+  let res: Response;
+  try {
+    res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch {
+    throw new CompanionError("offline");
+  }
+  if (res.status === 503) throw new CompanionError("not_configured");
+  if (res.status === 429) throw new CompanionError("busy");
+  if (!res.ok || !res.body) throw new CompanionError("unavailable");
+
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  for (;;) {
+    const { done, value } = await reader.read().catch(() => {
+      throw new CompanionError("offline");
+    });
+    if (done) throw new CompanionError("offline"); // ended without a "done" event
+    buffer += value;
+    const lines = buffer.split("\n");
+    buffer = lines.pop()!;
+    for (const line of lines) {
+      if (!line) continue;
+      const e = JSON.parse(line) as ChatEvent;
+      if (e.type === "error") throw new CompanionError(e.code);
+      emit(e);
+      if (e.type === "done") return;
+    }
+  }
+}
+
+export const inPreview = () => typeof window.claude?.use === "function";
+
+export const askTwine = (ask: Ask, emit: Emit) => (inPreview() ? viaPreview : viaServer)(ask, emit);

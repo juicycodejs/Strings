@@ -1,0 +1,54 @@
+# Strings: product brief
+
+Version 0.1, December 2026
+
+## Problem
+
+After a breakup, the worst moments are short and badly timed. Someone is about to text their ex, or is looking at their profile, and friends are asleep or have heard it all before.
+
+## Who it's for
+
+Adults of 18 to 30 in their first weeks after a breakup. The second group is people who lost a job around the same time, because they lose their daily structure as well.
+
+## Promise
+
+Get through the next ten minutes, then the next thirty days.
+
+## What's in version 0.1, and why
+
+| Decision | Reason |
+|---|---|
+| Open with "What do you need right now?" | Nobody browses features in a bad moment |
+| A pause for checking profiles as well as texting | Monitoring an ex online is linked to more distress and less growth |
+| No streaks. The count of urges ridden out only goes up | Losing a streak at a low point adds shame |
+| A "Just today" diary, offered after three letters to the ex in a week | For people who ruminate, plain notes did better than emotional writing in one trial |
+| A puzzle on the first screen | Distraction improved mood in a small lab study |
+| Job-loss steps | Losing a job around the same time takes away daily structure too, and no tracker we found covers both |
+| Entries stay on the device | People won't write honestly if they don't trust where it goes |
+
+## What's out, and why
+
+- **Volunteer listeners.** Potentially the strongest feature, and the riskiest. It needs vetting, training and round-the-clock cover.
+- **Anonymous channels, group chats and voice rooms.** An empty community feels worse than none, and live voice is very hard to moderate.
+- **Accounts and sync.** Later, if people ask for them.
+
+## How we'll know
+
+These targets are starting guesses, not benchmarks.
+
+| Measure | Target |
+|---|---|
+| Rated sessions that end "lighter" | 60% |
+| People who come back in week two | 30% |
+| People who reach day 30 | 20% |
+| Self-harm messages missed by both checks in testing | 0 |
+
+Time in the app is deliberately not a goal. **Ratings are stored on the device only, so nobody can measure these yet.** Opt-in, anonymous measurement is the next product decision.
+
+## Riskiest guesses
+
+1. People will open an app in the hard moment.
+2. They'll trust it with something private.
+3. It gives them something ChatGPT or a friend doesn't.
+
+None of these has been tested with users. The plan is to give it to ten people who recently broke up and look at which button they press first, and when.
