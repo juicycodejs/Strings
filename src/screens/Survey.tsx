@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
+import { Icon } from "../components/Icon.tsx";
 import { Thread } from "../components/Thread.tsx";
 import { HELP, guessCountry, type Country } from "../lib/helplines.ts";
 import { planFor, stepFor } from "../lib/journey.ts";
@@ -7,11 +8,11 @@ import { NO_ANSWERS, answersOf, rankNeeds, slotAt, type Answers, type Help, type
 import { journeyDay, localDate, update, useStore, type Profile, type Weight } from "../lib/store.ts";
 import { NEEDS } from "./Home.tsx";
 
-export const HARD: [Slot, string][] = [["morning", "Morning"], ["day", "Daytime"], ["evening", "Evening"], ["night", "Night"]];
-export const TRIGGERS: [Trigger, string][] = [
+const HARD: [Slot, string][] = [["morning", "Morning"], ["day", "Daytime"], ["evening", "Evening"], ["night", "Night"]];
+const TRIGGERS: [Trigger, string][] = [
   ["couples", "Couples and romantic films"], ["songs", "Songs or places"], ["profile", "Their profile"], ["alone", "Empty time alone"], ["work", "Bad news about work"],
 ];
-export const HELPS: [Help, string][] = [
+const HELPS: [Help, string][] = [
   ["people", "Talking to people I love"], ["writing", "Writing it down"], ["busy", "Keeping busy"], ["quiet", "Quiet and breathing"], ["laughing", "Laughing"],
 ];
 const SINCE: [Since, string][] = [["days", "In the last few days"], ["weeks", "In the last few weeks"], ["months", "A few months ago"], ["longer", "Longer ago than that"]];
@@ -22,11 +23,6 @@ const WEIGHTS: [Weight, string][] = [
 interface Draft extends Answers { weights: Weight[]; country: Country; adult: boolean }
 /** Survives a detour to Get help and back. Cleared once it's saved. */
 let draft: Draft | null = null;
-let seed: Answers | null = null;
-export const seedSurvey = (a: Answers): void => {
-  seed = a;
-  draft = null;
-};
 
 const STEPS = ["start", "since", "hard", "triggers", "helps", "else", "done"];
 
@@ -34,7 +30,7 @@ export function Survey() {
   const { profile } = useStore();
   const [step, setStep] = useStep("start");
   const [d, setD] = useState<Draft>(() => draft ?? {
-    ...NO_ANSWERS, ...(profile ? answersOf(profile) : {}), ...(seed ?? {}),
+    ...NO_ANSWERS, ...(profile ? answersOf(profile) : {}),
     weights: profile?.weights ?? [], country: profile?.country ?? guessCountry(), adult: profile !== null,
   });
   const set = (part: Partial<Draft>) => {
@@ -67,6 +63,7 @@ export function Survey() {
             <input id="adult" type="checkbox" required checked={d.adult} onChange={(e) => set({ adult: e.target.checked })} />
             I'm 18 or older, and I understand Strings isn't therapy or an emergency service.
           </label>
+          <p className="small">Your answers stay in this browser. If you talk to Twine, the AI, they're sent along so it knows what helps.</p>
           <div className="row">
             <button type="submit">Start</button>
             {!profile && <button type="button" className="plain" disabled={!d.adult} onClick={() => setStep("done")}>I need it now, skip the questions</button>}
@@ -87,7 +84,7 @@ export function Survey() {
           <div className="part">
             <h2>First on your screen {slot === "night" ? "tonight" : "right now"}</h2>
             <ol className="needs plain-needs">
-              {first.map((n) => <li key={n}><b>{NEEDS[n].title}</b><span>{NEEDS[n].body}</span></li>)}
+              {first.map((n) => <li key={n}><Icon of={n} /><b>{NEEDS[n].title}</b><span>{NEEDS[n].body}</span></li>)}
             </ol>
           </div>
           <div className="part">
@@ -99,7 +96,7 @@ export function Survey() {
             <button
               onClick={() => {
                 update((s) => ({ ...s, profile: made }));
-                draft = seed = null;
+                draft = null;
                 location.replace("#home");
               }}
             >

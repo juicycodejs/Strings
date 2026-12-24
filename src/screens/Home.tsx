@@ -1,4 +1,5 @@
 import { CheckInForm } from "../components/CheckInForm.tsx";
+import { Icon } from "../components/Icon.tsx";
 import { Morning } from "../components/Morning.tsx";
 import { Thread } from "../components/Thread.tsx";
 import { stepFor } from "../lib/journey.ts";
@@ -44,9 +45,10 @@ export function Home() {
       <section className="column full">
         <h2>What do you need right now?</h2>
         <ul className="needs">
-          {first.map((k) => NEEDS[k]).map((n) => (
+          {first.map((k) => ({ k, ...NEEDS[k] })).map((n) => (
             <li key={n.to}>
               <a href={`#${n.to}`}>
+                <Icon of={n.k} />
                 <b>{n.title}</b>
                 <span>
                   {n.to === "pause" && pause

@@ -24,7 +24,15 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   ok("help goes back to the landing page", await see("one big knot"));
 
   // The survey, answered by someone who is helped by quiet and set off by couples.
-  await page.click("text=Make it yours >> nth=0");
+  await page.click("text=Keep going");
+  await page.waitForFunction(() => document.querySelector(".words.on h2")?.textContent.includes("about to text"));
+  ok("the button moves the story on", true);
+  await page.mouse.click(180, 300);
+  ok("so does a tap", await page.waitForFunction(() => document.querySelector(".words.on h2")?.textContent.includes("nights that go on")).then(() => true, () => false));
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  ok("scrolling to the end reaches the survey", await page.waitForSelector(".words.on >> text=Take the survey").then(() => true, () => false));
+  await page.waitForTimeout(1300);
+  await page.click("text=Take the survey");
   await page.click('button:has-text("Start")');
   ok("can't go on without the 18+ tick", (await page.locator("text=Question 1").count()) === 0);
   await page.check("#adult");

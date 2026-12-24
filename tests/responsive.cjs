@@ -48,6 +48,12 @@ const inspect = () => {
     if (Math.abs(g.width - g.height) > 2) out.push("puzzle isn't square, so beads miss the finger");
     if (g.width < 220) out.push("puzzle is too small to use");
   }
+  const words = document.querySelector(".words.on");
+  if (words) {
+    const r = words.getBoundingClientRect();
+    if (r.bottom > innerHeight) out.push(`landing words are cut off by ${Math.round(r.bottom - innerHeight)}`);
+    if (document.querySelector(".scene-art").getBoundingClientRect().height < 90) out.push("no room left for the landing picture");
+  }
   const string = document.querySelector(".breath");
   if (string && string.getBoundingClientRect().bottom > innerHeight) out.push("breathing string is cut off");
   return out;
@@ -79,7 +85,12 @@ const inspect = () => {
     await context.close();
     const plain = await (await browser.newContext({ viewport: { width, height } })).newPage();
     await plain.goto(URL);
-    await check(plain, "landing");
+    for (let i = 0; i < 6; i++) {
+      await plain.evaluate((k) => scrollTo(0, k * innerHeight), i);
+      await plain.waitForFunction((k) => [...document.querySelectorAll(".words")].findIndex((x) => x.classList.contains("on")) === k, i);
+      await plain.waitForTimeout(1300);
+      await check(plain, `landing+${i}`);
+    }
     await plain.goto(URL + "#survey");
     await check(plain, "survey");
     await plain.check("#adult");

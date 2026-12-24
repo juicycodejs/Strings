@@ -1,6 +1,6 @@
 # Strings: product brief
 
-Version 0.3, December 2026
+Version 0.4, December 2026
 
 ## Problem
 
@@ -20,6 +20,8 @@ Get through the next ten minutes, then the next thirty days.
 |---|---|
 | Open with "What do you need right now?" | Nobody browses features in a bad moment |
 | A landing page, then five questions that can all be skipped | People should know what this is before answering anything personal, and someone in a bad moment can go straight in |
+| The landing page is a short story from night to morning | It shows what the app is for in six short lines, without a wall of text |
+| Colours follow the time of day, and stay dim at night | People use this in bed. A bright screen at 2am is unkind |
 | Every question changes something people can see | Asking and not using the answer costs trust |
 | Answers change the order, never what's available | Someone's worst night may not match what they told us |
 | New answers don't change past days | Otherwise steps would show as done that weren't |

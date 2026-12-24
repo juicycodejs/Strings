@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Felt } from "../components/Felt.tsx";
 import { Support } from "../components/Support.tsx";
 import { useDraft } from "../lib/nav.ts";
+import { Thread } from "../components/Thread.tsx";
 import { checkRisk } from "../lib/safety.ts";
 import { update, useStore, type Wave } from "../lib/store.ts";
 import { useNow } from "../lib/useNow.ts";
@@ -43,7 +44,7 @@ export function Pause() {
       <section className="column">
         <h1>{over ? "That's ten minutes. Still want to?" : "Let the wave go past."}</h1>
         {!over && <p className="count" role="timer" aria-live="off">{clock(left)}</p>}
-        <div className="burn" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, (left / TEN) * 100))}%` }} /></div>
+        <Thread tangle={Math.max(0.03, Math.min(1, left / TEN))} label="A knotted thread that loosens as the ten minutes pass" />
         <p>{over ? "Either answer is allowed. It's your call, and now it's a slower one." : "You can leave this screen. The clock keeps going."}</p>
         <p className="row">
           <button onClick={() => finish(true)}>{pause.kind === "text" ? "I didn't send it" : "I didn't look"}</button>

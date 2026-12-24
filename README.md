@@ -47,6 +47,8 @@ The repository is laid out for Vercel, though it hasn't been deployed there yet:
 - React and TypeScript in `src/`
 - One small endpoint in `server/chat.ts`, shared by local development, `npm start` and Vercel
 - No database and no accounts. Entries stay in the browser, and only messages to Twine, with the survey answers, leave the device
+- Colours follow the time of day: four palettes at the top of `src/styles.css`, chosen in `src/lib/sky.ts`. A test keeps text readable in all of them
+- The thread is drawn in `src/lib/thread.ts`, and animation is reduced for people who ask their device for less motion
 - What each person sees first is decided in `src/lib/personal.ts`
 - Prompts in `src/lib/prompt.ts`, on-device safety patterns in `src/lib/safety.ts`
 

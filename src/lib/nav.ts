@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { settle } from "./sky.ts";
 
 /**
  * Every screen, and every step inside a screen, is a real history entry. So the
@@ -54,6 +55,7 @@ export function useStep(first: string): [string, (next: string, opts?: { replace
     else history.pushState({ step: next, depth: ++depth }, "");
     setStep(next);
     scrollTo(0, 0);
+    settle();
     document.querySelector("main")?.focus({ preventScroll: true });
   };
   return [step, go];

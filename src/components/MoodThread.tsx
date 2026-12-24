@@ -44,7 +44,7 @@ export function MoodThread({ checkIns, startedOn, day }: { checkIns: CheckIn[]; 
         })}
         <text x={PAD.l} y={H - 6}>Day 1</text>
         <text x={w - PAD.r} y={H - 6} textAnchor="end">Day {last}</text>
-        <polyline points={pts.map((p) => `${p.x},${p.y}`).join(" ")} className="mood" />
+        <polyline points={pts.map((p) => `${p.x},${p.y}`).join(" ")} className="mood" pathLength={1} />
         {pts.map((p, i) => (
           <g key={p.date} onPointerEnter={() => setOn(i)} onPointerLeave={() => setOn(null)}>
             <circle cx={p.x} cy={p.y} r={14} className="grab" />

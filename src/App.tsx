@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { goBack, restart, startTracking } from "./lib/nav.ts";
+import { setSky, settle, skyFor } from "./lib/sky.ts";
 import { useStore } from "./lib/store.ts";
 import { Calm } from "./screens/Calm.tsx";
 import { Help } from "./screens/Help.tsx";
@@ -44,12 +45,22 @@ export function App() {
   const landing = screen === "about" || (!profile && screen !== "help" && screen !== "survey");
   const Screen = landing ? Landing : SCREENS[screen];
 
+  // The landing page paints its own sky as you scroll.
+  useEffect(() => {
+    if (landing) return;
+    const paint = () => setSky(skyFor());
+    paint();
+    const t = setInterval(paint, 60_000);
+    return () => clearInterval(t);
+  }, [landing]);
+
   useEffect(() => {
     if (first.current) {
       first.current = false;
       return;
     }
     scrollTo(0, 0);
+    settle();
     main.current?.focus({ preventScroll: true });
   }, [screen, landing]);
 
