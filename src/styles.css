@@ -207,7 +207,6 @@ h3 { font-size: 21px; font-weight: 700; line-height: 1.2; margin: 0; }
 /* The landing story: one screen that stays put while the scroll moves time. */
 html:has(.story) .top { position: fixed; inset-inline: 0; background: none; backdrop-filter: none; }
 .landing { padding-bottom: 0; }
-.landing > .back { position: fixed; z-index: 6; top: 62px; left: 0; }
 .story { position: relative; }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; --gut: clamp(16px, 4vw, 40px); grid-template-rows: minmax(0, 1fr) auto; padding: 24px var(--gut) clamp(20px, 5vh, 56px); cursor: pointer; }
 .scene-art { position: relative; margin-inline: calc(-1 * var(--gut)); }
@@ -288,7 +287,6 @@ html:has(.story) .top { position: fixed; inset-inline: 0; background: none; back
   .thread { height: 150px; }
   .survey .thread, .pause .thread { height: 70px; }
   .stage { --gut: 24px; padding: 20px var(--gut) 12px; }
-  .landing > .back { top: 44px; }
   .words { gap: 6px; }
   .words :is(h1, h2) { font-size: 26px; max-width: none; }
   .words > p:not(.small) { font-size: 17px; max-width: none; }

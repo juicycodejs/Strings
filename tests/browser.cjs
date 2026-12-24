@@ -75,6 +75,19 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   await page.reload();
   ok("no Back on the first screen", (await page.locator(".back").count()) === 0);
 
+  // Someone already set up gets the same landing page as a new visitor.
+  await page.goto(URL + "#about");
+  await see("one big knot");
+  ok("no Back or tabs on the landing page once set up", (await page.locator(".back, nav").count()) === 0);
+  ok("Get help is still on it", await page.isVisible("text=Get help"));
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  ok("it still ends at the survey", await page.waitForSelector(".words.on >> text=Take the survey").then(() => true, () => false));
+  await page.goto(URL + "#survey");
+  await see("Let's see what's changed.");
+  ok("the survey keeps Back and drops the tabs", (await page.locator(".back").count()) === 1 && (await page.locator("nav").count()) === 0);
+  await page.goto(URL + "#home");
+  await see("What do you need right now?");
+
   await page.click("text=I can't sleep");
   await page.click("text=A bad dream woke me");
   await page.fill("#dream", "an empty station");

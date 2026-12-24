@@ -44,6 +44,9 @@ export function App() {
   // Help never waits behind the survey.
   const landing = screen === "about" || (!profile && screen !== "help" && screen !== "survey");
   const Screen = landing ? Landing : SCREENS[screen];
+  // The landing page and the survey stand on their own, even for someone who
+  // is already set up and comes back to look.
+  const tabs = profile !== null && !landing && screen !== "survey";
 
   // The landing page paints its own sky as you scroll.
   useEffect(() => {
@@ -82,7 +85,7 @@ export function App() {
     <>
       <header className="top">
         <a className="mark" href="#home">Strings</a>
-        {profile && (
+        {tabs && (
           <nav aria-label="Main">
             {link("home", "Now")}
             {link("talk", "Talk")}
@@ -93,7 +96,7 @@ export function App() {
         <a className="help-link" href="#help">Get help</a>
       </header>
       <main ref={main} tabIndex={-1} className={`screen ${landing ? "landing" : screen}`}>
-        {(!landing || profile) && screen !== "home" && (
+        {!landing && screen !== "home" && (
           <div className="back">
             <button className="plain" onClick={goBack}>
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>

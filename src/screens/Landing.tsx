@@ -121,9 +121,9 @@ export function Landing() {
                 <p>{s.body}</p>
                 {i === LAST && (
                   <>
-                    <a className="button big" href={profile ? "#home" : "#survey"}>{profile ? "Open Strings" : "Take the survey"}</a>
+                    <a className="button big" href="#survey">Take the survey</a>
                     <p className="small">
-                      {profile ? <a href="#survey">Take the survey again</a> : "Five quick questions. Skip any you like."}
+                      {profile ? <>Already done it? <a href="#home">Open Strings</a></> : "Five quick questions. Skip any you like."}
                     </p>
                     <p className="small fine">For adults. Strings isn't therapy or an emergency service. What you write stays in this browser, except your survey answers and anything you say to the AI.</p>
                   </>
@@ -135,7 +135,7 @@ export function Landing() {
         <div className="onward" inert={at === LAST} data-gone={at === LAST}>
           <div className="dots" aria-hidden="true">{SCENES.map((s, i) => <i key={s.title} className={i <= at ? "lit" : ""} />)}</div>
           <button className="quiet" onClick={next}>Keep going</button>
-          <a className="small" href={profile ? "#home" : "#survey"}>{profile ? "Open Strings" : "Skip to the survey"}</a>
+          <a className="small" href="#survey">Skip to the survey</a>
         </div>
       </div>
     </section>
