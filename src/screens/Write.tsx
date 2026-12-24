@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Felt } from "../components/Felt.tsx";
 import { Support } from "../components/Support.tsx";
+import { useDraft, useStep } from "../lib/nav.ts";
 import { checkRisk } from "../lib/safety.ts";
 import { shouldSuggestFacts, update, useStore, type Page } from "../lib/store.ts";
 
@@ -14,22 +15,26 @@ const KINDS: Record<Page["kind"], { label: string; prompt: string; saved: string
 export function Write() {
   const { pages } = useStore();
   const [kind, setKind] = useState<Page["kind"]>("them");
-  const [text, setText] = useState("");
+  const [text, setText] = useDraft("page");
   const [going, setGoing] = useState<string | null>(null);
-  const [after, setAfter] = useState<"kept" | "gone" | null>(null);
+  const [step, setStep] = useStep("writing");
+
+  // Leaving mid-animation must not add a step to whatever screen comes next.
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const keep = () => {
     update((s) => ({ ...s, pages: [...s.pages, { id: crypto.randomUUID(), kind, text: text.trim(), at: Date.now() }] }));
     setText("");
-    setAfter("kept");
+    setStep("kept");
   };
   const release = () => {
     const words = text.trim();
     setText("");
     setGoing(words);
-    setTimeout(() => {
+    timer.current = setTimeout(() => {
       setGoing(null);
-      setAfter("gone");
+      setStep("gone");
     }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 600 : 3200);
   };
 
@@ -45,12 +50,12 @@ export function Write() {
       </section>
     );
   }
-  if (after) {
+  if (step === "kept" || step === "gone") {
     return (
       <section className="column">
-        <h1>{after === "gone" ? "Gone. Nobody has it now, not even us." : "Kept, just for you."}</h1>
+        <h1>{step === "gone" ? "Gone. Nobody has it now, not even us." : "Kept, just for you."}</h1>
         <Felt tool="write" />
-        <button className="plain" onClick={() => setAfter(null)}>Write something else</button>
+        <button className="plain" onClick={() => history.back()}>Write something else</button>
       </section>
     );
   }

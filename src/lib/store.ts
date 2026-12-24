@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { Country } from "./helplines.ts";
+import { clearDrafts } from "./nav.ts";
 
 /** Everything here lives in this browser only. Nothing is uploaded. */
 export type Weight = "job" | "home" | "friends" | "afraid" | "family";
@@ -65,6 +66,7 @@ export function update(fn: (s: State) => State): void {
 }
 
 export function wipe(): void {
+  clearDrafts();
   state = EMPTY;
   try {
     localStorage.removeItem(KEY);

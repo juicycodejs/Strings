@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Felt } from "../components/Felt.tsx";
+import { useStep } from "../lib/nav.ts";
 import { crossed, makePuzzle } from "../lib/tangle.ts";
 
 const S = 600;
@@ -9,7 +10,7 @@ export function Untangle() {
   const [level, setLevel] = useState(1);
   const [puzzle, setPuzzle] = useState(() => makePuzzle(1));
   const [held, setHeld] = useState<number | null>(null);
-  const [leaving, setLeaving] = useState(false);
+  const [step, setStep] = useStep("play");
   const svg = useRef<SVGSVGElement>(null);
   const bad = useMemo(() => crossed(puzzle), [puzzle]);
   const won = bad.size === 0 && held === null;
@@ -34,7 +35,7 @@ export function Untangle() {
     setPuzzle(makePuzzle(n));
   };
 
-  if (leaving) {
+  if (step === "done") {
     return (
       <section className="column">
         <h1>Hands off the knots, then.</h1>
@@ -84,7 +85,7 @@ export function Untangle() {
       </svg>
       <p className="row">
         {won ? <button onClick={() => go(level + 1)}>Next knot</button> : <button className="quiet" onClick={() => go(level)}>New knot</button>}
-        <button className="quiet" onClick={() => setLeaving(true)}>I'm done</button>
+        <button className="quiet" onClick={() => setStep("done")}>I'm done</button>
       </p>
     </section>
   );

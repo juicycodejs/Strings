@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { goBack, restart, startTracking } from "./lib/nav.ts";
 import { useStore } from "./lib/store.ts";
 import { Calm } from "./screens/Calm.tsx";
 import { Help } from "./screens/Help.tsx";
@@ -29,9 +30,13 @@ export function App() {
   const first = useRef(true);
 
   useEffect(() => {
+    const stop = startTracking();
     const on = () => setScreen(current());
     addEventListener("hashchange", on);
-    return () => removeEventListener("hashchange", on);
+    return () => {
+      stop();
+      removeEventListener("hashchange", on);
+    };
   }, []);
 
   // Help never waits behind the welcome questions.
@@ -48,7 +53,17 @@ export function App() {
   }, [screen, welcoming]);
 
   const link = (to: Name, label: string) => (
-    <a href={`#${to}`} aria-current={screen === to ? "page" : undefined}>{label}</a>
+    <a
+      href={`#${to}`}
+      onClick={(e) => {
+        if (location.hash !== `#${to}`) return;
+        e.preventDefault();
+        restart();
+      }}
+      aria-current={screen === to ? "page" : undefined}
+    >
+      {label}
+    </a>
   );
 
   return (
@@ -66,6 +81,14 @@ export function App() {
         <a className="help-link" href="#help">Get help</a>
       </header>
       <main ref={main} tabIndex={-1} className={`screen ${screen}`}>
+        {!welcoming && screen !== "home" && (
+          <div className="back">
+            <button className="plain" onClick={goBack}>
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+              Back
+            </button>
+          </div>
+        )}
         <Screen />
       </main>
     </>

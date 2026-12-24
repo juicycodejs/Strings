@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { Felt } from "../components/Felt.tsx";
 import { Support } from "../components/Support.tsx";
 import { askTwine, CompanionError, inPreview, type Failure } from "../lib/companion.ts";
+import { useDraft } from "../lib/nav.ts";
 import { isNight } from "../lib/night.ts";
 import { MODES, type Mode } from "../lib/prompt.ts";
 import { checkRisk, moreSerious, type Risk } from "../lib/safety.ts";
@@ -25,7 +26,7 @@ export function recent(chat: ChatTurn[], max = 40): ChatTurn[] {
 export function Talk() {
   const { chat, profile, people } = useStore();
   const [mode, setMode] = useState<Mode>("listen");
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useDraft("say");
   const [reply, setReply] = useState<string | null>(null);
   const [failed, setFailed] = useState<Failure | null>(null);
   const [risk, setRisk] = useState<Risk>("none");

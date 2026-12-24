@@ -1,6 +1,6 @@
 {
   "name": "strings",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "description": "Get through the next ten minutes, then the next thirty days.",
@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "start": "node --env-file-if-exists=.env --import tsx server/serve.ts",
     "test": "vitest run",
+    "test:browser": "node tests/browser.cjs",
     "build:preview": "vite build --mode preview",
     "eval:safety": "node --env-file-if-exists=.env --import tsx tests/evals/run-safety-eval.ts"
   },

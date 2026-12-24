@@ -34,6 +34,7 @@ Add an Anthropic API key to `.env` to turn on Twine. Everything else works witho
 | Command | What it does |
 |---|---|
 | `npm test` | Runs the tests. No key needed |
+| `npm run test:browser` | Checks the Back button in a real browser. Needs the app running and Playwright installed |
 | `npm run build` then `npm start` | Runs the production version |
 | `npm run eval:safety` | Measures the AI safety check on 100 messages. Needs a key and costs a little |
 

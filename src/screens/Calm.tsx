@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Felt } from "../components/Felt.tsx";
+import { useStep } from "../lib/nav.ts";
 
 const IN = 4000;
 const OUT = 6000;
@@ -81,22 +82,23 @@ const SENSES = [
 ];
 
 export function Calm() {
-  const [view, setView] = useState<"start" | "breathe" | "senses" | "done">("start");
-  const [sense, setSense] = useState(0);
+  const [view, go] = useStep("start");
+  const finish = () => go("done", { replace: true });
 
   if (view === "breathe") {
     return (
       <section className="column">
-        <Breathe onDone={() => setView("done")} />
-        <button className="quiet" onClick={() => setView("done")}>Stop here</button>
+        <Breathe onDone={finish} />
+        <button className="quiet" onClick={finish}>Stop here</button>
       </section>
     );
   }
-  if (view === "senses") {
+  if (view.startsWith("sense-")) {
+    const sense = Number(view.slice(6));
     return (
       <section className="column">
         <h1 aria-live="polite">{SENSES[sense]}</h1>
-        <button onClick={() => (sense < 4 ? setSense(sense + 1) : setView("done"))}>{sense < 4 ? "Next" : "Finish"}</button>
+        <button onClick={() => (sense < 4 ? go(`sense-${sense + 1}`) : finish())}>{sense < 4 ? "Next" : "Finish"}</button>
       </section>
     );
   }
@@ -105,7 +107,7 @@ export function Calm() {
       <section className="column">
         <h1>That's a bit more slack.</h1>
         <Felt tool="calm" />
-        <button className="plain" onClick={() => { setSense(0); setView("start"); }}>Go again</button>
+        <button className="plain" onClick={() => go("start")}>Go again</button>
       </section>
     );
   }
@@ -113,8 +115,8 @@ export function Calm() {
     <section className="column">
       <h1>Let's bring it down a notch.</h1>
       <ul className="needs">
-        <li><button onClick={() => setView("breathe")}><b>Breathe with the string</b><span>One minute. In as it rises, out as it falls.</span></button></li>
-        <li><button onClick={() => setView("senses")}><b>Come back to the room</b><span>Five quick prompts, for when your head is racing.</span></button></li>
+        <li><button onClick={() => go("breathe")}><b>Breathe with the string</b><span>One minute. In as it rises, out as it falls.</span></button></li>
+        <li><button onClick={() => go("sense-0")}><b>Come back to the room</b><span>Five quick prompts, for when your head is racing.</span></button></li>
       </ul>
       <p className="small">If breathing slowly makes you dizzy or more anxious, stop and try the second one.</p>
     </section>

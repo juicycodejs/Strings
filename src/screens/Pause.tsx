@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Felt } from "../components/Felt.tsx";
 import { Support } from "../components/Support.tsx";
+import { useDraft } from "../lib/nav.ts";
 import { checkRisk } from "../lib/safety.ts";
 import { update, useStore, type Wave } from "../lib/store.ts";
 import { useNow } from "../lib/useNow.ts";
@@ -12,7 +13,7 @@ export function Pause() {
   const { pause, waves, profile } = useStore();
   const now = useNow(pause !== null);
   const [kind, setKind] = useState<Wave["kind"]>("text");
-  const [text, setText] = useState("");
+  const [text, setText] = useDraft("unsent");
   const [ended, setEnded] = useState<boolean | null>(null);
 
   const finish = (rode: boolean) => {

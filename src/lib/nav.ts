@@ -1,0 +1,69 @@
+import { useEffect, useState } from "react";
+
+/**
+ * Every screen, and every step inside a screen, is a real history entry. So the
+ * Back button in the app, the browser's and the phone's all do the same thing.
+ */
+interface Entry { depth?: number; step?: string }
+const entry = (): Entry => (history.state as Entry | null) ?? {};
+
+let depth = 0;
+
+/** Numbers each new entry, so we know whether there's anywhere to go back to. */
+export function track(): void {
+  const e = entry();
+  if (e.depth === undefined) history.replaceState({ ...e, depth: ++depth }, "");
+  else depth = e.depth;
+}
+
+export function startTracking(): () => void {
+  const e = entry();
+  depth = e.depth ?? 0;
+  history.replaceState({ ...e, depth }, "");
+  addEventListener("popstate", track);
+  addEventListener("hashchange", track);
+  return () => {
+    removeEventListener("popstate", track);
+    removeEventListener("hashchange", track);
+  };
+}
+
+export function goBack(): void {
+  if ((entry().depth ?? 0) > 0) history.back();
+  else location.hash = "home"; // Opened straight onto this screen.
+}
+
+/** Tapping the tab you're already on returns to its first step. */
+export function restart(): void {
+  if (entry().step !== undefined) history.back();
+}
+
+/**
+ * Which step of a screen is showing. Use `replace` when a step is finished and
+ * going back to it would make no sense, such as a breathing exercise.
+ */
+export function useStep(first: string): [string, (next: string, opts?: { replace?: boolean }) => void] {
+  const [step, setStep] = useState(() => entry().step ?? first);
+  useEffect(() => {
+    const on = () => setStep(entry().step ?? first);
+    addEventListener("popstate", on);
+    return () => removeEventListener("popstate", on);
+  }, [first]);
+  const go = (next: string, opts: { replace?: boolean } = {}) => {
+    if (opts.replace) history.replaceState({ ...entry(), step: next }, "");
+    else history.pushState({ step: next, depth: ++depth }, "");
+    setStep(next);
+    scrollTo(0, 0);
+    document.querySelector("main")?.focus({ preventScroll: true });
+  };
+  return [step, go];
+}
+
+const drafts = new Map<string, string>();
+export const clearDrafts = () => drafts.clear();
+
+/** Unsaved words survive going back and forth. Held in memory, never stored. */
+export function useDraft(id: string): [string, (text: string) => void] {
+  const [text, setText] = useState(() => drafts.get(id) ?? "");
+  return [text, (t) => { drafts.set(id, t); setText(t); }];
+}

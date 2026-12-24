@@ -42,6 +42,12 @@ main:focus { outline: none; }
 .hero ~ .column { padding-top: 12px; }
 .column > :is(fieldset, .field, .add, .needs, .support, .lines, .kept, .steps, .log, .say, .chart, .breath, .burn, details) { width: 100%; }
 .column.wide { max-width: 860px; }
+.back { max-width: 720px; margin: auto; padding: 12px clamp(16px, 4vw, 40px) 0; }
+.journey .back { max-width: 860px; }
+.back + .column { padding-top: 12px; }
+.back button { gap: 6px; margin-left: -6px; padding-right: 12px; text-decoration: none; }
+.back button:hover { text-decoration: underline; }
+.back path { fill: none; stroke: var(--thread); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
 button, .button { font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.2; min-height: 48px; padding: 12px 22px; border: 2px solid var(--weft); border-radius: 6px; background: var(--weft); color: var(--raw); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }

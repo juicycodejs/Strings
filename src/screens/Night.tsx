@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Support } from "../components/Support.tsx";
+import { useDraft, useStep } from "../lib/nav.ts";
 import { WORDS } from "../lib/night.ts";
 import { checkRisk } from "../lib/safety.ts";
 import { update, type Parked } from "../lib/store.ts";
-
-type View = "start" | "racing" | "dream" | "awake" | "word";
 
 const park = (kind: Parked["kind"], text: string) =>
   update((s) => ({ ...s, parked: [...s.parked, { id: crypto.randomUUID(), kind, text: text.trim(), at: Date.now() }] }));
@@ -24,13 +23,14 @@ function Word({ lead }: { lead: string }) {
 }
 
 export function Night() {
-  const [view, setView] = useState<View>("start");
-  const [text, setText] = useState("");
-  const [lead, setLead] = useState("");
-  const wind = (to: string) => {
+  const [view, setView] = useStep("start");
+  const [worry, setWorry] = useDraft("worry");
+  const [dream, setDream] = useDraft("dream");
+  const [lead, setLead] = useState("Something dull to think about.");
+  // Once something is put down, Back goes to the menu, not to an empty box.
+  const wind = (to: string, putDown = false) => {
     setLead(to);
-    setText("");
-    setView("word");
+    setView("word", { replace: putDown });
   };
   const now = new Date();
 
@@ -42,11 +42,11 @@ export function Night() {
         <h1>Leave it here until morning.</h1>
         <label className="field">
           What keeps coming back? A few words will do. If there's something you could do about it, add that.
-          <textarea id="parked" rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea id="parked" rows={4} value={worry} onChange={(e) => setWorry(e.target.value)} />
         </label>
-        <Support risk={checkRisk(text)} />
+        <Support risk={checkRisk(worry)} />
         <p className="row">
-          <button disabled={!text.trim()} onClick={() => { park("worry", text); wind("It'll keep until morning."); }}>Leave it here</button>
+          <button disabled={!worry.trim()} onClick={() => { park("worry", worry); setWorry(""); wind("It'll keep until morning.", true); }}>Leave it here</button>
           <button className="quiet" onClick={() => wind("Something dull to think about.")}>Skip this</button>
         </p>
         <p className="small">Strings will bring it back in the daytime, when it's usually smaller. Nothing gets solved at this hour.</p>
@@ -62,11 +62,11 @@ export function Night() {
         <p>Put a small light on. Feel the bed under you. Have a sip of water, and let your breath out slowly a few times.</p>
         <label className="field">
           If you want, jot down the dream in one line. In the daytime you can give it a different ending.
-          <input id="dream" type="text" maxLength={300} value={text} onChange={(e) => setText(e.target.value)} />
+          <input id="dream" type="text" maxLength={300} value={dream} onChange={(e) => setDream(e.target.value)} />
         </label>
-        <Support risk={checkRisk(text)} />
+        <Support risk={checkRisk(dream)} />
         <p className="row">
-          <button onClick={() => { if (text.trim()) park("dream", text); wind("Something dull to drift off to."); }}>{text.trim() ? "Save it for daytime" : "Help me settle"}</button>
+          <button onClick={() => { const saving = dream.trim() !== ""; if (saving) park("dream", dream); setDream(""); wind("Something dull to drift off to.", saving); }}>{dream.trim() ? "Save it for daytime" : "Help me settle"}</button>
           <a className="button quiet" href="#people">Message someone</a>
         </p>
       </section>

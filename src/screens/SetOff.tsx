@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Felt } from "../components/Felt.tsx";
+import { useStep } from "../lib/nav.ts";
 
 const WHAT: [string, string][] = [
   ["A couple", "Look somewhere else, or cross the road. You're allowed to walk away from other people's happiness for a while."],
@@ -20,9 +21,9 @@ const THOUGHTS: [string, string, string][] = [
 export function SetOff() {
   const [what, setWhat] = useState<number | null>(null);
   const [thought, setThought] = useState<number | null>(null);
-  const [done, setDone] = useState(false);
+  const [step, setStep] = useStep("ask");
 
-  if (done) {
+  if (step === "done") {
     return (
       <section className="column">
         <h1>You got past that one.</h1>
@@ -54,7 +55,7 @@ export function SetOff() {
             <a className="button quiet" href="#untangle">Take my mind off it</a>
             <a className="button quiet" href="#talk">Talk to Twine</a>
           </p>
-          <button className="plain" onClick={() => setDone(true)}>I'm okay for now</button>
+          <button className="plain" onClick={() => setStep("done")}>I'm okay for now</button>
         </>
       )}
     </section>
