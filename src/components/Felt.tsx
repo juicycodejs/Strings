@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button, ButtonLink, Row } from "./ui.tsx";
 import { update, type Felt as Feeling, type Tool } from "../lib/store.ts";
 
 const REPLY: Record<Feeling, string> = {
@@ -12,12 +13,12 @@ export function Felt({ tool }: { tool: Tool }) {
   const [felt, setFelt] = useState<Feeling | null>(null);
   if (felt) {
     return (
-      <div className="felt" role="status">
+      <div className="grid animate-arrive gap-3.5" role="status">
         <p>{REPLY[felt]}</p>
-        <p className="row">
-          <a className="button" href="#home">Back to now</a>
-          {felt === "heavier" && <a className="button quiet" href="#help">Talk to a person</a>}
-        </p>
+        <Row>
+          <ButtonLink href="#home">Back to now</ButtonLink>
+          {felt === "heavier" && <ButtonLink look="quiet" href="#help">Talk to a person</ButtonLink>}
+        </Row>
       </div>
     );
   }
@@ -26,13 +27,13 @@ export function Felt({ tool }: { tool: Tool }) {
     setFelt(f);
   };
   return (
-    <fieldset className="felt">
-      <legend>How is it now, compared with before?</legend>
-      <div className="row">
-        <button className="quiet" onClick={() => pick("lighter")}>Lighter</button>
-        <button className="quiet" onClick={() => pick("same")}>About the same</button>
-        <button className="quiet" onClick={() => pick("heavier")}>Heavier</button>
-      </div>
+    <fieldset className="grid w-full animate-arrive gap-3.5">
+      <legend className="mb-3">How is it now, compared with before?</legend>
+      <Row>
+        <Button look="quiet" onClick={() => pick("lighter")}>Lighter</Button>
+        <Button look="quiet" onClick={() => pick("same")}>About the same</Button>
+        <Button look="quiet" onClick={() => pick("heavier")}>Heavier</Button>
+      </Row>
     </fieldset>
   );
 }

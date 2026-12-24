@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Felt } from "../components/Felt.tsx";
+import { Button, ButtonLink, Column, Row, TextButton } from "../components/ui.tsx";
 import { useStep } from "../lib/nav.ts";
 
 const WHAT: [string, string][] = [
@@ -25,39 +26,39 @@ export function SetOff() {
 
   if (step === "done") {
     return (
-      <section className="column">
+      <Column>
         <h1>You got past that one.</h1>
         <Felt tool="setoff" />
-      </section>
+      </Column>
     );
   }
   return (
-    <section className="column">
+    <Column>
       <h1>Ouch. What was it?</h1>
-      <div className="row" role="group" aria-label="What set it off">
-        {WHAT.map(([label], i) => <button key={label} className="choice" aria-pressed={what === i} onClick={() => setWhat(i)}>{label}</button>)}
-      </div>
+      <Row role="group" aria-label="What set it off">
+        {WHAT.map(([label], i) => <Button key={label} look="choice" aria-pressed={what === i} onClick={() => setWhat(i)}>{label}</Button>)}
+      </Row>
       {what !== null && (
         <>
           <p role="status">{WHAT[what]![1]}</p>
           <h2>What's it saying to you now?</h2>
-          <div className="row" role="group" aria-label="The thought">
-            {THOUGHTS.map(([label], i) => <button key={label} className="choice" aria-pressed={thought === i} onClick={() => setThought(i)}>{label}</button>)}
-          </div>
+          <Row role="group" aria-label="The thought">
+            {THOUGHTS.map(([label], i) => <Button key={label} look="choice" aria-pressed={thought === i} onClick={() => setThought(i)}>{label}</Button>)}
+          </Row>
         </>
       )}
       {thought !== null && (
         <>
           <p role="status">{THOUGHTS[thought]![1]}</p>
           <h2>Try this question instead: {THOUGHTS[thought]![2]}</h2>
-          <p className="row">
-            <a className="button" href="#people">Message someone</a>
-            <a className="button quiet" href="#untangle">Take my mind off it</a>
-            <a className="button quiet" href="#talk">Talk to Twine</a>
-          </p>
-          <button className="plain" onClick={() => setStep("done")}>I'm okay for now</button>
+          <Row>
+            <ButtonLink href="#people">Message someone</ButtonLink>
+            <ButtonLink look="quiet" href="#untangle">Take my mind off it</ButtonLink>
+            <ButtonLink look="quiet" href="#talk">Talk to Twine</ButtonLink>
+          </Row>
+          <TextButton onClick={() => setStep("done")}>I'm okay for now</TextButton>
         </>
       )}
-    </section>
+    </Column>
   );
 }

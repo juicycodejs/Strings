@@ -1,6 +1,6 @@
 /**
- * Checks Back in a real browser. Start the app first (`npm run build`, `npm start`),
- * then run `node tests/browser.cjs` with Playwright available.
+ * Walks through the app in a real browser. Start it first (`npm run build`,
+ * `npm start`), then run `node tests/browser.cjs` with Playwright available.
  */
 const { chromium } = require("playwright");
 const URL = process.env.STRINGS_URL || "http://localhost:3000/";
@@ -14,23 +14,27 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   page.setDefaultTimeout(4000);
   page.on("pageerror", (e) => ok(`no page error: ${e}`, false));
   const h1 = () => page.locator("h1").first().innerText();
-  const back = () => page.click(".back button");
+  const backButton = page.getByRole("button", { name: "Back", exact: true });
+  const tabs = page.getByRole("navigation");
+  const back = () => backButton.click();
+  const scene = "[data-scene][data-on]"; // The landing scene on show.
+  const choices = page.getByTestId("needs").locator("b");
   const see = (text) => page.waitForSelector(`text=${text}`).then(() => true, () => false);
 
   await page.goto(URL);
-  ok("no Back on the landing page", (await page.locator(".back").count()) === 0);
+  ok("no Back on the landing page", (await backButton.count()) === 0);
   await page.click("text=Get help");
   await back();
   ok("help goes back to the landing page", await see("one big knot"));
 
   // The survey, answered by someone who is helped by quiet and set off by couples.
   await page.click("text=Keep going");
-  await page.waitForFunction(() => document.querySelector(".words.on h2")?.textContent.includes("about to text"));
+  await page.waitForFunction(() => document.querySelector("[data-scene][data-on] h2")?.textContent.includes("about to text"));
   ok("the button moves the story on", true);
   await page.mouse.click(180, 300);
-  ok("so does a tap", await page.waitForFunction(() => document.querySelector(".words.on h2")?.textContent.includes("nights that go on")).then(() => true, () => false));
+  ok("so does a tap", await page.waitForFunction(() => document.querySelector("[data-scene][data-on] h2")?.textContent.includes("nights that go on")).then(() => true, () => false));
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-  ok("scrolling to the end reaches the survey", await page.waitForSelector(".words.on >> text=Take the survey").then(() => true, () => false));
+  ok("scrolling to the end reaches the survey", await page.waitForSelector(`${scene} >> text=Take the survey`).then(() => true, () => false));
   await page.waitForTimeout(1300);
   await page.click("text=Take the survey");
   await page.click('button:has-text("Start")');
@@ -52,10 +56,10 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   await page.click('button:has-text("Next")');
   await page.click("text=Skip this one");
   ok("shows what they'll get", await see("Here's how yours starts."));
-  const promised = await page.locator(".plain-needs b").allInnerTexts();
+  const promised = await choices.allInnerTexts();
   await page.click('button:has-text("Open Strings")');
   await see("What do you need right now?");
-  const got = await page.locator(".home .needs b").allInnerTexts();
+  const got = await choices.allInnerTexts();
   ok("and then gives exactly that", promised.length === 4 && promised.join() === got.join());
   ok("their answers changed the order", got.slice(0, 3).includes("Calm me down"));
   await page.click("text=Change your answers");
@@ -73,22 +77,33 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   await page.evaluate((p) => localStorage.setItem("strings.v1", JSON.stringify({ v: 1, profile: p })), profile);
   await page.goto(URL + "?a#home");
   await page.reload();
-  ok("no Back on the first screen", (await page.locator(".back").count()) === 0);
+  ok("no Back on the first screen", (await backButton.count()) === 0);
 
   // Someone already set up gets the same landing page as a new visitor.
   await page.goto(URL + "#about");
   await see("one big knot");
-  ok("no Back or tabs on the landing page once set up", (await page.locator(".back, nav").count()) === 0);
+  ok("no Back or tabs on the landing page once set up", (await backButton.count()) + (await tabs.count()) === 0);
   ok("Get help is still on it", await page.isVisible("text=Get help"));
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-  ok("it still ends at the survey", await page.waitForSelector(".words.on >> text=Take the survey").then(() => true, () => false));
+  ok("it still ends at the survey", await page.waitForSelector(`${scene} >> text=Take the survey`).then(() => true, () => false));
   await page.goto(URL + "#survey");
   await see("Let's see what's changed.");
-  ok("the survey keeps Back and drops the tabs", (await page.locator(".back").count()) === 1 && (await page.locator("nav").count()) === 0);
+  ok("the survey keeps Back and drops the tabs", (await backButton.count()) === 1 && (await tabs.count()) === 0);
   await page.goto(URL + "#home");
   await see("What do you need right now?");
 
+  // Colours and movement that once broke without anyone noticing.
+  const bar = () => page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    return document.querySelector('meta[name="theme-color"]').content === root.getPropertyValue("--sky-top").trim();
+  });
+  await page.waitForTimeout(1700);
+  ok("the phone's status bar matches the sky", await bar());
+  await page.getByTestId("needs").locator("a").first().hover();
+  ok("an icon draws itself again when pointed at", await page.waitForFunction(() => document.querySelector('[data-testid="needs"] path').getAnimations().some((a) => a.playState === "running"), null, { timeout: 1000 }).then(() => true, () => false));
+
   await page.click("text=I can't sleep");
+  ok("the sky dims for reading in bed", (await page.evaluate(() => document.documentElement.dataset.sky)) === "bed");
   await page.click("text=A bad dream woke me");
   await page.fill("#dream", "an empty station");
   await page.click("text=Message someone");
@@ -117,6 +132,7 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
 
   await page.goto(URL + "#write");
   await page.fill("#page", "half a letter");
+  ok("a box keeps its rounded corners while typing", (await page.locator("#page").evaluate((e) => getComputedStyle(e).borderRadius)) === "16px");
   await back();
   await page.goto(URL + "#write");
   ok("half a letter survives leaving", (await page.inputValue("#page")) === "half a letter");
@@ -128,12 +144,12 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   await page.fill("#page", "keep me");
   await page.click("text=Keep it");
   await see("Kept, just for you.");
-  await page.click("nav >> text=Write");
+  await tabs.getByText("Write").click();
   ok("tapping the same tab starts over", await see("Get it out of your head."));
 
   const fresh = await (await browser.newContext({ storageState: await page.context().storageState() })).newPage();
   await fresh.goto(URL + "#journey");
-  await fresh.click(".back button");
+  await fresh.getByRole("button", { name: "Back", exact: true }).click();
   ok("opened directly, Back goes home", await fresh.waitForSelector("text=What do you need right now?").then(() => true, () => false));
   await page.goto(URL + "#people");
   await page.screenshot({ path: process.env.SHOT || "/dev/null", type: "png" }).catch(() => {});

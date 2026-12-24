@@ -1,3 +1,4 @@
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
@@ -24,6 +25,6 @@ const oneFile: Plugin = {
 
 // `--mode preview` makes one self-contained page with no server.
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), api(), ...(mode === "preview" ? [viteSingleFile(), oneFile] : [])],
+  plugins: [react(), tailwindcss(), api(), ...(mode === "preview" ? [viteSingleFile(), oneFile] : [])],
   build: mode === "preview" ? { outDir: "dist-preview" } : {},
 }));

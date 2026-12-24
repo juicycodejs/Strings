@@ -4,10 +4,10 @@ import { useStore } from "../lib/store.ts";
 
 export function Lines({ lines }: { lines: Helpline[] }) {
   return (
-    <ul className="lines">
+    <ul className="grid w-full gap-3.5">
       {lines.map((l) => (
-        <li key={l.name}>
-          <a href={l.href}>{l.contact}</a>
+        <li key={l.name} className="grid gap-0.5">
+          <a className="justify-self-start text-[1.5625rem] leading-[1.3] font-bold" href={l.href}>{l.contact}</a>
           <span><b>{l.name}</b> {l.note}</span>
         </li>
       ))}
@@ -35,7 +35,7 @@ export function Support({ risk }: { risk: Risk }) {
   if (risk === "none") return null;
   const country = profile?.country ?? guessCountry();
   return (
-    <section className="support" id="support" role="alert">
+    <section className="grid w-full animate-arrive gap-3.5 rounded-2xl bg-weft p-5.5 text-raw" id="support" role="alert">
       <h2>{WORDS[risk].title}</h2>
       <p>{WORDS[risk].body}</p>
       <Lines lines={linesFor(country, risk)} />

@@ -18,7 +18,7 @@ const STATE = {
 };
 const click = (t) => async (p) => p.click(t);
 const VIEWS = {
-  home: [], pause: [], "pause+running": [click("text=Start ten minutes")], talk: [], "talk+help": [async (p) => { await p.fill("#say", "he keeps threatening to post my pictures"); await p.click("text=Send"); await p.waitForSelector(".support"); }],
+  home: [], pause: [], "pause+running": [click("text=Start ten minutes")], talk: [], "talk+help": [async (p) => { await p.fill("#say", "he keeps threatening to post my pictures"); await p.click("text=Send"); await p.waitForSelector("#support"); }],
   calm: [], "calm+breathe": [click("text=Breathe with the string")], untangle: [], write: [], journey: [], help: [], yours: [], about: [], night: [],
   "night+dream": [click("text=A bad dream")], "night+word": [click("text=My head"), click("text=Skip this")], people: [], "setoff+all": [click("text=Something online"), click("text=Will I always")],
 };
@@ -29,17 +29,17 @@ const inspect = () => {
   if (document.documentElement.scrollWidth > w) out.push(`scrolls sideways by ${document.documentElement.scrollWidth - w}`);
   for (const el of document.querySelectorAll("main *, header *")) {
     const r = el.getBoundingClientRect();
-    if (!r.width || !r.height || el.closest(".hidden, svg, .moods input")) continue;
+    if (!r.width || !r.height || el.closest(".sr-only, svg, input[type=radio]")) continue;
     const name = `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 20)} "${(el.textContent || "").trim().slice(0, 24)}"`;
     if (r.right > w + 1 || r.left < -1) out.push(`off the edge: ${name}`);
-    if (el.matches("button, .button, nav a, .needs a, select, .while a") && r.height < 43.5) out.push(`small target ${Math.round(r.height)}px: ${name}`);
-    if (el.matches("button, .button, h1, h2, nav a") && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline") out.push(`text spills: ${name}`);
+    if (el.matches("button, select, nav a, [data-tap]") && r.height < 43.5) out.push(`small target ${Math.round(r.height)}px: ${name}`);
+    if (el.matches("button, h1, h2, nav a, [data-tap]") && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline") out.push(`text spills: ${name}`);
   }
-  const top = document.querySelector(".top").getBoundingClientRect().height;
+  const top = document.querySelector("header").getBoundingClientRect().height;
   if (top > innerHeight * 0.25) out.push(`header takes ${Math.round((top / innerHeight) * 100)}% of the height`);
-  const say = document.querySelector(".say");
+  const say = document.querySelector("form:has(#say)");
   if (say && (say.getBoundingClientRect().height + top) > innerHeight * 0.6) out.push("header and message box leave too little room to read");
-  const game = document.querySelector(".game svg");
+  const game = document.querySelector("[data-testid=puzzle]");
   if (game) {
     const g = game.getBoundingClientRect();
     if (g.height + top > innerHeight) out.push("puzzle is taller than the space for it");
@@ -48,13 +48,13 @@ const inspect = () => {
     if (Math.abs(g.width - g.height) > 2) out.push("puzzle isn't square, so beads miss the finger");
     if (g.width < 220) out.push("puzzle is too small to use");
   }
-  const words = document.querySelector(".words.on");
+  const words = document.querySelector("[data-scene][data-on]");
   if (words) {
     const r = words.getBoundingClientRect();
     if (r.bottom > innerHeight) out.push(`landing words are cut off by ${Math.round(r.bottom - innerHeight)}`);
-    if (document.querySelector(".scene-art").getBoundingClientRect().height < 90) out.push("no room left for the landing picture");
+    if (document.querySelector("[data-testid=scene-art]").getBoundingClientRect().height < 90) out.push("no room left for the landing picture");
   }
-  const string = document.querySelector(".breath");
+  const string = document.querySelector("[data-testid=breath]");
   if (string && string.getBoundingClientRect().bottom > innerHeight) out.push("breathing string is cut off");
   return out;
 };
@@ -87,7 +87,7 @@ const inspect = () => {
     await plain.goto(URL);
     for (let i = 0; i < 6; i++) {
       await plain.evaluate((k) => scrollTo(0, k * innerHeight), i);
-      await plain.waitForFunction((k) => [...document.querySelectorAll(".words")].findIndex((x) => x.classList.contains("on")) === k, i);
+      await plain.waitForFunction((k) => [...document.querySelectorAll("[data-scene]")].findIndex((x) => x.hasAttribute("data-on")) === k, i);
       await plain.waitForTimeout(1300);
       await check(plain, `landing+${i}`);
     }
@@ -96,7 +96,7 @@ const inspect = () => {
     await plain.check("#adult");
     await plain.click('button:has-text("Start")');
     for (const q of ["since", "hard", "triggers", "helps", "else"]) {
-      await plain.click(".answers button >> nth=-1");
+      await plain.click("[role=group] button >> nth=-1");
       if (q !== "hard" && q !== "helps") await check(plain, `survey+${q}`);
       await plain.click('button:has-text("Next")');
     }

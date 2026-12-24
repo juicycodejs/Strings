@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { cx } from "./components/ui.tsx";
 import { goBack, restart, startTracking } from "./lib/nav.ts";
 import { setSky, settle, skyFor } from "./lib/sky.ts";
 import { useStore } from "./lib/store.ts";
@@ -51,11 +52,11 @@ export function App() {
   // The landing page paints its own sky as you scroll.
   useEffect(() => {
     if (landing) return;
-    const paint = () => setSky(skyFor());
+    const paint = () => setSky(screen === "night" ? "bed" : skyFor());
     paint();
     const t = setInterval(paint, 60_000);
     return () => clearInterval(t);
-  }, [landing]);
+  }, [landing, screen]);
 
   useEffect(() => {
     if (first.current) {
@@ -69,6 +70,7 @@ export function App() {
 
   const link = (to: Name, label: string) => (
     <a
+      className="px-3 py-2.5 text-soft no-underline aria-[current=page]:text-weft aria-[current=page]:shadow-[inset_0_-3px_var(--color-thread)]"
       href={`#${to}`}
       onClick={(e) => {
         if (location.hash !== `#${to}`) return;
@@ -83,23 +85,28 @@ export function App() {
 
   return (
     <>
-      <header className="top">
-        <a className="mark" href="#home">Strings</a>
+      <header
+        className={cx(
+          "top-0 z-5 flex items-center gap-x-6 gap-y-2 px-gut py-2.5 max-sm:flex-wrap max-sm:gap-y-0 max-sm:pb-0 short:flex-nowrap short:gap-x-4 short:gap-y-2 short:py-0",
+          landing ? "fixed inset-x-0" : "sticky bg-top/82 backdrop-blur-[14px]",
+        )}
+      >
+        <a className="py-1.5 text-[1.625rem] font-bold no-underline short:py-0 short:text-[1.375rem]" href="#home">Strings</a>
         {tabs && (
-          <nav aria-label="Main">
+          <nav aria-label="Main" className="mx-auto flex gap-1 max-sm:order-3 max-sm:mx-0 max-sm:w-full max-sm:justify-between short:order-none short:mx-auto short:w-auto">
             {link("home", "Now")}
             {link("talk", "Talk")}
             {link("write", "Write")}
             {link("journey", "Journey")}
           </nav>
         )}
-        <a className="help-link" href="#help">Get help</a>
+        <a className={cx("ml-auto py-2.5 font-bold whitespace-nowrap", tabs ? "sm:ml-0" : "max-sm:pb-3.5 short:pb-2.5")} href="#help">Get help</a>
       </header>
-      <main ref={main} tabIndex={-1} className={`screen ${landing ? "landing" : screen}`}>
+      <main ref={main} tabIndex={-1} className={cx("outline-none", !landing && "pb-18")}>
         {!landing && screen !== "home" && (
-          <div className="back">
-            <button className="plain" onClick={goBack}>
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          <div className={cx("mx-auto px-gut pt-3", screen === "journey" || screen === "survey" ? "max-w-page" : "max-w-read")}>
+            <button className="-ml-1.5 inline-flex min-h-11 cursor-pointer items-center gap-1.5 pr-3 text-control leading-control underline-offset-4 hover:underline active:translate-y-px" onClick={goBack}>
+              <svg className="size-5.5 fill-none stroke-thread stroke-3" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
               Back
             </button>
           </div>

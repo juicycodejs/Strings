@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
+import { Button, ButtonLink, cx, TextLink } from "../components/ui.tsx";
 import { slotAt, type Slot } from "../lib/personal.ts";
 import { setSky, skyFor } from "../lib/sky.ts";
 import { useStore } from "../lib/store.ts";
@@ -17,22 +18,31 @@ const SCENES: Scene[] = [
 ];
 const LAST = SCENES.length - 1;
 
+const BUBBLE = "rounded-[1.375rem] px-5 py-3 text-lg shadow-float short:px-3.5 short:py-1.5 short:text-sm";
+const MINE = `${BUBBLE} rounded-br-md bg-raw text-weft`;
+const THEIRS = `${BUBBLE} rounded-bl-md bg-weft text-raw`;
+
+/** The little moment that plays over the thread in the middle scenes. */
 function Vignette({ i }: { i: number }) {
   if (i === 1) {
     return (
-      <div className="vignette">
-        <p className="bubble mine typing">{"I miss you".split("").map((c, k) => <span key={k} style={{ animationDelay: `${0.5 + k * 0.11}s, ${2.6 + k * 0.08}s` }}>{c === " " ? "\u00a0" : c}</span>)}</p>
-        <p className="wait">10:00</p>
-      </div>
+      <>
+        <p className={`${MINE} col-start-1 row-start-1 animate-[away_.6s_4s_both] self-center`}>
+          {"I miss you".split("").map((c, k) => (
+            <span key={k} className="inline-block animate-type opacity-0" style={{ animationDelay: `${0.5 + k * 0.11}s, ${2.6 + k * 0.08}s` }}>{c === " " ? "\u00a0" : c}</span>
+          ))}
+        </p>
+        <p className="col-start-1 row-start-1 animate-[arrive_1.4s_4s_both] self-center text-[clamp(3.5rem,11vw,6.5rem)] leading-none font-bold tabular-nums short:text-[3.25rem]">10:00</p>
+      </>
     );
   }
-  if (i === 2) return <div className="vignette"><p className="slip">What if it was my fault?</p></div>;
+  if (i === 2) return <p className={`${BUBBLE} animate-[settle-down_4.5s_cubic-bezier(.3,.1,.3,1)_both] bg-raw text-weft`}>What if it was my fault?</p>;
   if (i === 3) {
     return (
-      <div className="vignette talk">
-        <p className="bubble mine">Rough night. Can you talk?</p>
-        <p className="bubble theirs">Always. Calling you now.</p>
-      </div>
+      <>
+        <p className={`${MINE} animate-[arrive_.7s_.5s_both] justify-self-end`}>Rough night. Can you talk?</p>
+        <p className={`${THEIRS} animate-[arrive_.7s_1.9s_both] justify-self-start`}>Always. Calling you now.</p>
+      </>
     );
   }
   return null;
@@ -103,39 +113,62 @@ export function Landing() {
   };
 
   return (
-    <section ref={story} className="story" style={{ height: `${SCENES.length * 100}vh` }}>
-      <div className="stage" onPointerDown={(e) => { pressed.current = { x: e.clientX, y: e.clientY }; }} onClick={tap}>
-        <div className="stars" aria-hidden="true">
-          {Array.from({ length: 36 }, (_, k) => <i key={k} style={{ left: `${(k * 61.8) % 100}%`, top: `${(k * 38.2 + k * k) % 78}%`, animationDelay: `${(k % 9) * 0.6}s` }} />)}
+    <section ref={story} className="relative" style={{ height: `${SCENES.length * 100}vh` }}>
+      <div
+        className="sticky top-0 grid h-svh cursor-pointer grid-rows-[minmax(0,1fr)_auto] overflow-hidden px-gut pt-6 pb-[clamp(1.25rem,5vh,3.5rem)] short:px-6 short:pt-5 short:pb-3"
+        onPointerDown={(e) => { pressed.current = { x: e.clientX, y: e.clientY }; }}
+        onClick={tap}
+      >
+        <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-1400 in-data-[sky=night]:opacity-100" aria-hidden="true">
+          {Array.from({ length: 36 }, (_, k) => (
+            <i key={k} className="absolute size-0.75 animate-twinkle rounded-full bg-weft opacity-20" style={{ left: `${(k * 61.8) % 100}%`, top: `${(k * 38.2 + k * k) % 78}%`, animationDelay: `${(k % 9) * 0.6}s` }} />
+          ))}
         </div>
-        <div className="scene-art" data-quiet={at >= 1 && at <= 3}>
-          <canvas ref={canvas} aria-hidden="true" />
-          <div aria-hidden="true" key={at}><Vignette i={at} /></div>
+        <div data-testid="scene-art" className="relative -mx-gut short:-mx-6">
+          {/* The thread steps back while something is being said over it. */}
+          <canvas ref={canvas} className={cx("absolute inset-0 size-full touch-pan-y transition-opacity duration-1200", at >= 1 && at <= 3 ? "opacity-42" : "opacity-100")} aria-hidden="true" />
+          <div key={at} className="pointer-events-none absolute inset-0 grid place-content-center justify-items-center gap-3" aria-hidden="true"><Vignette i={at} /></div>
         </div>
-        <div className="scene-words">
+        <div className="grid text-center">
           {SCENES.map((s, i) => {
             const Title = i === 0 ? "h1" : "h2";
             return (
-              <div key={s.title} className={i === at ? "words on" : "words"} inert={i === LAST && at !== LAST}>
-                <Title>{s.title}</Title>
-                <p>{s.body}</p>
+              <div
+                key={s.title}
+                data-scene
+                data-on={i === at || undefined}
+                className="pointer-events-none col-start-1 row-start-1 grid translate-y-4.5 content-start justify-items-center gap-3.5 opacity-0 transition-[opacity,translate] duration-350 data-on:pointer-events-auto data-on:translate-y-0 data-on:opacity-100 data-on:delay-300 data-on:duration-900 data-on:ease-settle short:gap-1.5"
+                inert={i === LAST && at !== LAST}
+              >
+                <Title className="max-w-[17ch] text-[clamp(2rem,5.4vw,3.75rem)] short:max-w-none short:text-[1.625rem]">{s.title}</Title>
+                <p className="max-w-[34ch] text-[clamp(1.1875rem,2vw,1.4375rem)] text-soft short:max-w-none short:text-[1.0625rem]">{s.body}</p>
                 {i === LAST && (
                   <>
-                    <a className="button big" href="#survey">Take the survey</a>
-                    <p className="small">
+                    <ButtonLink size="big" className="animate-glow" href="#survey">Take the survey</ButtonLink>
+                    <p className="text-sm text-soft">
                       {profile ? <>Already done it? <a href="#home">Open Strings</a></> : "Five quick questions. Skip any you like."}
                     </p>
-                    <p className="small fine">For adults. Strings isn't therapy or an emergency service. What you write stays in this browser, except your survey answers and anything you say to the AI.</p>
+                    <p className="max-w-[56ch] text-xs text-soft [@media(max-height:640px)]:hidden">For adults. Strings isn't therapy or an emergency service. What you write stays in this browser, except your survey answers and anything you say to the AI.</p>
                   </>
                 )}
               </div>
             );
           })}
         </div>
-        <div className="onward" inert={at === LAST} data-gone={at === LAST}>
-          <div className="dots" aria-hidden="true">{SCENES.map((s, i) => <i key={s.title} className={i <= at ? "lit" : ""} />)}</div>
-          <button className="quiet" onClick={next}>Keep going</button>
-          <a className="small" href="#survey">Skip to the survey</a>
+        <div
+          className={cx("absolute inset-x-gut bottom-[clamp(1rem,4vh,2.5rem)] flex flex-wrap items-center justify-center gap-x-6 gap-y-2 transition-opacity duration-500 short:inset-x-6 short:bottom-2", at === LAST && "opacity-0")}
+          inert={at === LAST}
+        >
+          <div className="flex items-center" aria-hidden="true">
+            {SCENES.map((s, i) => (
+              <Fragment key={s.title}>
+                {i > 0 && <i className="mx-px w-3.5 border-t-[1.5px] border-edge" />}
+                <i className={cx("size-[9px] rounded-full border-[1.5px] transition-[background-color,border-color] duration-600", i <= at ? "border-thread bg-thread" : "border-edge")} />
+              </Fragment>
+            ))}
+          </div>
+          <Button look="quiet" onClick={next}>Keep going</Button>
+          <TextLink className="text-sm text-soft" href="#survey">Skip to the survey</TextLink>
         </div>
       </div>
     </section>

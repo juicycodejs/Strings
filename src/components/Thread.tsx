@@ -1,8 +1,16 @@
 import { useEffect, useRef } from "react";
 import { drawThread, fit, lessMotion, springy } from "../lib/thread.ts";
+import { cx } from "./ui.tsx";
+
+const HEIGHTS = {
+  tall: "h-[clamp(190px,30vh,300px)] short:h-37.5",
+  /** Tall, but makes room for what's around it on a phone held sideways. */
+  yielding: "h-[clamp(190px,30vh,300px)] short:h-17.5",
+  low: "h-[clamp(110px,18vh,180px)] short:h-17.5",
+};
 
 /** `tangle` runs from 1 (day one) to 0 (day thirty), and eases when it changes. */
-export function Thread({ tangle, label }: { tangle: number; label: string }) {
+export function Thread({ tangle, label, height = "tall" }: { tangle: number; label: string; height?: keyof typeof HEIGHTS }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const goal = useRef(tangle);
   goal.current = tangle;
@@ -28,5 +36,11 @@ export function Thread({ tangle, label }: { tangle: number; label: string }) {
     };
   }, []);
 
-  return <canvas ref={ref} className="thread" {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} />;
+  return (
+    <canvas
+      ref={ref}
+      className={cx("w-full cursor-grab touch-pan-y active:cursor-grabbing", HEIGHTS[height])}
+      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
+    />
+  );
 }

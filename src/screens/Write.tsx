@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Felt } from "../components/Felt.tsx";
 import { Support } from "../components/Support.tsx";
+import { Button, Column, Field, Nudge, Row, TextArea, TextButton } from "../components/ui.tsx";
 import { useDraft, useStep } from "../lib/nav.ts";
 import { checkRisk } from "../lib/safety.ts";
 import { shouldSuggestFacts, update, useStore, type Page } from "../lib/store.ts";
@@ -41,65 +42,65 @@ export function Write() {
   if (going !== null) {
     const words = going.split(/\s+/).slice(0, 160);
     return (
-      <section className="column">
-        <h1 className="hidden">Letting it go</h1>
-        <p className="unravel" aria-hidden="true">
-          {words.map((w, i) => <span key={i} style={{ animationDelay: `${(i / words.length) * 1.8}s` }}>{w} </span>)}
+      <Column>
+        <h1 className="sr-only">Letting it go</h1>
+        <p className="text-[1.5rem] leading-[1.6]" aria-hidden="true">
+          {words.map((w, i) => <span key={i} className="inline-block animate-pull whitespace-pre" style={{ animationDelay: `${(i / words.length) * 1.8}s` }}>{w} </span>)}
         </p>
-        <p role="status" className="hidden">Letting it go</p>
-      </section>
+        <p role="status" className="sr-only">Letting it go</p>
+      </Column>
     );
   }
   if (step === "kept" || step === "gone") {
     return (
-      <section className="column">
+      <Column>
         <h1>{step === "gone" ? "Gone. Nobody has it now, not even us." : "Kept, just for you."}</h1>
         <Felt tool="write" />
-        <button className="plain" onClick={() => history.back()}>Write something else</button>
-      </section>
+        <TextButton onClick={() => history.back()}>Write something else</TextButton>
+      </Column>
     );
   }
 
   return (
-    <section className="column">
+    <Column>
       <h1>Get it out of your head.</h1>
-      <div className="row" role="group" aria-label="What to write">
+      <Row role="group" aria-label="What to write">
         {(["them", "me", "facts"] as const).map((k) => (
-          <button key={k} className="choice" aria-pressed={kind === k} onClick={() => setKind(k)}>{KINDS[k].label}</button>
+          <Button key={k} look="choice" aria-pressed={kind === k} onClick={() => setKind(k)}>{KINDS[k].label}</Button>
         ))}
-      </div>
+      </Row>
       {kind === "them" && shouldSuggestFacts(pages) && (
-        <p className="nudge">
+        <Nudge>
           You've written to them a few times this week. For some people, going over it again keeps it raw, and plain notes about the day help more.{" "}
-          <button className="plain" onClick={() => setKind("facts")}>Write about today instead</button>
-        </p>
+          <TextButton inline onClick={() => setKind("facts")}>Write about today instead</TextButton>
+        </Nudge>
       )}
-      <label className="field">
+      <Field>
         {KINDS[kind].prompt}
-        <textarea id="page" rows={9} value={text} onChange={(e) => setText(e.target.value)} />
-      </label>
+        <TextArea id="page" rows={9} value={text} onChange={(e) => setText(e.target.value)} />
+      </Field>
       <Support risk={checkRisk(text)} />
-      <p className="row">
-        <button disabled={!text.trim()} onClick={keep}>Keep it</button>
-        <button className="quiet" disabled={!text.trim()} onClick={release}>Let it unravel</button>
-      </p>
-      <p className="small">Kept pages stay in this browser. Anyone who can open this browser can read them. Unravelled pages are never saved.</p>
+      <Row>
+        <Button disabled={!text.trim()} onClick={keep}>Keep it</Button>
+        <Button look="quiet" disabled={!text.trim()} onClick={release}>Let it unravel</Button>
+      </Row>
+      <p className="text-sm text-soft">Kept pages stay in this browser. Anyone who can open this browser can read them. Unravelled pages are never saved.</p>
       {pages.length > 0 && (
         <>
           <h2>Kept</h2>
-          <ul className="kept">
+          <ul className="w-full border-t border-hair">
             {[...pages].reverse().map((p) => (
-              <li key={p.id}>
+              <li key={p.id} className="border-b border-hair">
                 <details>
-                  <summary>{KINDS[p.kind].saved}, {new Date(p.at).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</summary>
-                  <p className="note">{p.text}</p>
-                  <button className="plain" onClick={() => update((s) => ({ ...s, pages: s.pages.filter((x) => x.id !== p.id) }))}>Delete this page</button>
+                  <summary className="min-h-12 cursor-pointer py-3">{KINDS[p.kind].saved}, {new Date(p.at).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</summary>
+                  <p className="wrap-anywhere whitespace-pre-wrap">{p.text}</p>
+                  <TextButton onClick={() => update((s) => ({ ...s, pages: s.pages.filter((x) => x.id !== p.id) }))}>Delete this page</TextButton>
                 </details>
               </li>
             ))}
           </ul>
         </>
       )}
-    </section>
+    </Column>
   );
 }

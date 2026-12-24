@@ -1,5 +1,8 @@
 import { slotAt, type Slot } from "./personal.ts";
 
+/** A part of the day, or the dimmest colours of all for reading in bed. */
+export type Sky = Slot | "bed";
+
 /**
  * The colours follow the time of day. People whose device is set to dark get
  * the evening colours by day, and nobody gets a bright screen at night.
@@ -9,14 +12,19 @@ export function skyFor(slot: Slot = slotAt()): Slot {
   return matchMedia("(prefers-color-scheme: dark)").matches ? "evening" : slot;
 }
 
-export function setSky(sky: Slot): void {
+let changing: ReturnType<typeof setTimeout> | undefined;
+
+export function setSky(sky: Sky): void {
   const root = document.documentElement;
   if (root.dataset.sky === sky) return;
   root.dataset.sky = sky;
-  requestAnimationFrame(() => {
+  // A phone's status bar takes its colour from here. The sky needs 1.4 seconds
+  // to change, so asking any sooner gives the colour it's leaving behind.
+  clearTimeout(changing);
+  changing = setTimeout(() => {
     const top = getComputedStyle(root).getPropertyValue("--sky-top").trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", top);
-  });
+  }, 1500);
 }
 
 /** A short, quiet settle when a new screen or step arrives. */

@@ -1,4 +1,5 @@
 import type { Need } from "../lib/personal.ts";
+import { cx } from "./ui.tsx";
 
 /** Each one is drawn as if from a single length of thread. */
 const PATHS: Record<Need, string> = {
@@ -11,11 +12,14 @@ const PATHS: Record<Need, string> = {
   untangle: "M3 31c11 0 12-19 23-19s10 19 0 19-10-15 3-17 11 10 16 10",
   write: "M8 40l3-10L32 9l7 7-21 21-10 3ZM28 13l7 7",
 };
+/** Icons in a list start one after another. */
+const WAITS = ["", "[animation-delay:.15s]", "[animation-delay:.3s]", "[animation-delay:.45s]"];
 
-export function Icon({ of }: { of: Need }) {
+/** Draws itself on arrival, and again when the row it's in is pointed at. */
+export function Icon({ of, place = 0 }: { of: Need; place?: number }) {
   return (
-    <svg className="icon" viewBox="0 0 48 48" aria-hidden="true">
-      <path pathLength={1} d={PATHS[of]} />
+    <svg className="row-span-2 size-11 self-center overflow-visible fill-none stroke-thread stroke-[2.4]" viewBox="0 0 48 48" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path pathLength={1} strokeDasharray={1} className={cx("animate-draw group-hover:animate-redraw", WAITS[place])} d={PATHS[of]} />
     </svg>
   );
 }

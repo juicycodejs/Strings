@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Felt } from "../components/Felt.tsx";
+import { Button, ButtonLink, Column, Field, Input, LinkRow, Row, TextArea, TextButton } from "../components/ui.tsx";
 import { isNight } from "../lib/night.ts";
 import { update, useStore } from "../lib/store.ts";
 
@@ -39,46 +40,46 @@ export function People() {
   const body = encodeURIComponent(text);
 
   return (
-    <section className="column">
+    <Column>
       <h1>{people.length ? "Who feels safe right now?" : "Who do you feel better after talking to?"}</h1>
       {people.length > 0 && (
-        <div className="row" role="group" aria-label="Your people">
-          {people.map((p) => <button key={p} className="choice" aria-pressed={to === p} onClick={() => setTo(p)}>{p}</button>)}
-        </div>
+        <Row role="group" aria-label="Your people">
+          {people.map((p) => <Button key={p} look="choice" aria-pressed={to === p} onClick={() => setTo(p)}>{p}</Button>)}
+        </Row>
       )}
       {people.length < 6 && (
-        <form className="add" onSubmit={add}>
-          <label className="field">
+        <form className="grid w-full grid-cols-[1fr_auto] items-end gap-2.5" onSubmit={add}>
+          <Field>
             {people.length ? "Add someone else" : "A friend, a sister, your dad. First names are fine."}
-            <input id="person" type="text" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
-          </label>
-          <button type="submit" className="quiet" disabled={!name.trim()}>Add</button>
+            <Input id="person" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
+          <Button type="submit" look="quiet" disabled={!name.trim()}>Add</Button>
         </form>
       )}
       {to && (
         <>
-          <label className="field">
+          <Field>
             {late ? `It's late, but ${to} can always read it in the morning.` : `You don't have to explain it all to ${to}.`}
-            <textarea id="reach" rows={2} value={text} onChange={(e) => setText(e.target.value)} />
-          </label>
-          <div className="row while">
-            {lines.filter((l) => l !== text).map((l) => <button key={l} className="plain" onClick={() => setText(l)}>“{l}”</button>)}
-          </div>
-          <p className="row">
-            <a className="button" href={`https://wa.me/?text=${body}`} target="_blank" rel="noreferrer" onClick={() => setSent(true)}>Open WhatsApp</a>
-            <a className="button quiet" href={`sms:?&body=${body}`} onClick={() => setSent(true)}>Text message</a>
-            <button className="quiet" onClick={() => navigator.clipboard.writeText(text).then(() => { setCopied("yes"); setSent(true); }, () => setCopied("no"))}>Copy</button>
-          </p>
-          <p className="small" role="status">
+            <TextArea id="reach" rows={2} value={text} onChange={(e) => setText(e.target.value)} />
+          </Field>
+          <LinkRow>
+            {lines.filter((l) => l !== text).map((l) => <TextButton key={l} onClick={() => setText(l)}>“{l}”</TextButton>)}
+          </LinkRow>
+          <Row>
+            <ButtonLink href={`https://wa.me/?text=${body}`} target="_blank" rel="noreferrer" onClick={() => setSent(true)}>Open WhatsApp</ButtonLink>
+            <ButtonLink look="quiet" href={`sms:?&body=${body}`} onClick={() => setSent(true)}>Text message</ButtonLink>
+            <Button look="quiet" onClick={() => navigator.clipboard.writeText(text).then(() => { setCopied("yes"); setSent(true); }, () => setCopied("no"))}>Copy</Button>
+          </Row>
+          <p className="text-sm text-soft" role="status">
             {copied === "yes" ? "Copied. Paste it wherever you talk to them."
               : copied === "no" ? "This browser didn't allow copying. Select the text above instead."
               : "You choose who gets it and press send yourself. Strings never messages anyone for you."}
           </p>
-          <button className="plain" onClick={() => remove(to)}>Take {to} off this list</button>
+          <TextButton onClick={() => remove(to)}>Take {to} off this list</TextButton>
         </>
       )}
       {sent && <Felt tool="people" />}
-      <p className="small">Names stay in this browser. Nobody to message tonight? <a href="#help">There are people who'll pick up</a>.</p>
-    </section>
+      <p className="text-sm text-soft">Names stay in this browser. Nobody to message tonight? <a href="#help">There are people who'll pick up</a>.</p>
+    </Column>
   );
 }

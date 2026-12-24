@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Icon } from "../components/Icon.tsx";
+import { Needs } from "../components/Needs.tsx";
 import { Thread } from "../components/Thread.tsx";
+import { Button, Field, Nudge, Row, Select, TextButton } from "../components/ui.tsx";
 import { HELP, guessCountry, type Country } from "../lib/helplines.ts";
 import { planFor, stepFor } from "../lib/journey.ts";
 import { useStep } from "../lib/nav.ts";
@@ -50,24 +51,27 @@ export function Survey() {
   if (at === 0 || !d.adult) {
     return (
       <Shell tangle={1}>
-        <form className="part" onSubmit={(e: FormEvent) => { e.preventDefault(); if (at === 0) next(); }}>
+        <form className="grid w-full max-w-160 content-start justify-items-start gap-6" onSubmit={(e: FormEvent) => { e.preventDefault(); if (at === 0) next(); }}>
           <h1>{profile ? "Let's see what's changed." : "Let's make this yours."}</h1>
           <p>Five quick questions, about a minute. Skip anything you don't feel like answering.</p>
-          <label className="field">
+          <Field>
             Where are you? This sets which helplines you see.
-            <select id="country" value={d.country} onChange={(e) => set({ country: e.target.value as Country })}>
+            <Select id="country" value={d.country} onChange={(e) => set({ country: e.target.value as Country })}>
               {Object.entries(HELP).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-            </select>
-          </label>
-          <label className="tick">
-            <input id="adult" type="checkbox" required checked={d.adult} onChange={(e) => set({ adult: e.target.checked })} />
+            </Select>
+          </Field>
+          <label className="flex min-h-12 cursor-pointer items-start gap-3">
+            <span className="relative my-px flex-none">
+              <input className="peer block size-6.5 cursor-pointer appearance-none rounded-sm border-[1.5px] border-edge bg-raw checked:border-thread checked:bg-thread" id="adult" type="checkbox" required checked={d.adult} onChange={(e) => set({ adult: e.target.checked })} />
+              <svg className="pointer-events-none absolute inset-0 m-auto hidden size-[23px] fill-none stroke-white stroke-4 peer-checked:block" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+            </span>
             I'm 18 or older, and I understand Strings isn't therapy or an emergency service.
           </label>
-          <p className="small">Your answers stay in this browser. If you talk to Twine, the AI, they're sent along so it knows what helps.</p>
-          <div className="row">
-            <button type="submit">Start</button>
-            {!profile && <button type="button" className="plain" disabled={!d.adult} onClick={() => setStep("done")}>I need it now, skip the questions</button>}
-          </div>
+          <p className="text-sm text-soft">Your answers stay in this browser. If you talk to Twine, the AI, they're sent along so it knows what helps.</p>
+          <Row>
+            <Button type="submit">Start</Button>
+            {!profile && <TextButton type="button" disabled={!d.adult} onClick={() => setStep("done")}>I need it now, skip the questions</TextButton>}
+          </Row>
         </form>
       </Shell>
     );
@@ -80,20 +84,18 @@ export function Survey() {
     return (
       <Shell tangle={0.3}>
         <h1>Here's how yours starts.</h1>
-        <div className="split">
-          <div className="part">
+        <div className="grid w-full gap-10 wide:grid-cols-2 wide:gap-16">
+          <div className="grid content-start justify-items-start gap-6">
             <h2>First on your screen {slot === "night" ? "tonight" : "right now"}</h2>
-            <ol className="needs plain-needs">
-              {first.map((n) => <li key={n}><Icon of={n} /><b>{NEEDS[n].title}</b><span>{NEEDS[n].body}</span></li>)}
-            </ol>
+            <Needs choices={first.map((n) => ({ title: NEEDS[n].title, body: NEEDS[n].body, icon: n }))} />
           </div>
-          <div className="part">
+          <div className="grid content-start justify-items-start gap-6">
             <h2>Your one small thing today</h2>
             <p><b>{thing.title}.</b> {thing.body}</p>
             <h2>And after that</h2>
             <p>The order changes with the time of day, and with what leaves you lighter. You can change your answers whenever you like.</p>
-            {d.weights.includes("afraid") && <p className="nudge">You said you were sometimes afraid of them. Strings won't nudge you towards contact, and <a href="#help">Get help</a> lists people who deal with exactly this.</p>}
-            <button
+            {d.weights.includes("afraid") && <Nudge>You said you were sometimes afraid of them. Strings won't nudge you towards contact, and <a href="#help">Get help</a> lists people who deal with exactly this.</Nudge>}
+            <Button
               onClick={() => {
                 update((s) => ({ ...s, profile: made }));
                 draft = null;
@@ -101,7 +103,7 @@ export function Survey() {
               }}
             >
               Open Strings
-            </button>
+            </Button>
           </div>
         </div>
       </Shell>
@@ -110,15 +112,15 @@ export function Survey() {
 
   const question = (title: string, hint: string, options: ReactNode, any: boolean) => (
     <Shell tangle={1 - at * 0.12}>
-      <p className="small">Question {at} of 5</p>
+      <p className="text-sm text-soft">Question {at} of 5</p>
       <h1>{title}</h1>
       <p>{hint}</p>
-      <div className="answers" role="group" aria-label={title}>{options}</div>
-      <button className={any ? "" : "quiet"} onClick={next}>{any ? "Next" : "Skip this one"}</button>
+      <div className="flex max-w-190 flex-wrap gap-3 max-[30rem]:grid max-[30rem]:w-full" role="group" aria-label={title}>{options}</div>
+      <Button look={any ? "solid" : "quiet"} onClick={next}>{any ? "Next" : "Skip this one"}</Button>
     </Shell>
   );
   const list = <T extends string>(all: [T, string][], on: T[], pick: (v: T) => void) =>
-    all.map(([v, label]) => <button key={v} className="choice" aria-pressed={on.includes(v)} onClick={() => pick(v)}>{label}</button>);
+    all.map(([v, label]) => <Button key={v} look="choice" size="answer" aria-pressed={on.includes(v)} onClick={() => pick(v)}>{label}</Button>);
 
   if (step === "since") return question("When did it end?", "Roughly is fine.", list(SINCE, since ? [since] : [], (v) => set({ since: since === v ? null : v })), since !== null);
   if (step === "hard") return question("When is it hardest?", "Pick as many as you like. Strings will be ready for those hours.", list(HARD, hard, (v) => set({ hard: many(hard, v) })), hard.length > 0);
@@ -131,8 +133,8 @@ export function Survey() {
 function Shell({ tangle, children }: { tangle: number; children: ReactNode }) {
   return (
     <>
-      <Thread tangle={tangle} label="" />
-      <section className="column full survey-step">{children}</section>
+      <Thread height="low" tangle={tangle} label="" />
+      <section className="mx-auto grid max-w-page justify-items-start gap-6 px-gut pt-2 short:gap-4">{children}</section>
     </>
   );
 }

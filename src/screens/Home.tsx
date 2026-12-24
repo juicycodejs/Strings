@@ -1,7 +1,8 @@
 import { CheckInForm } from "../components/CheckInForm.tsx";
-import { Icon } from "../components/Icon.tsx";
 import { Morning } from "../components/Morning.tsx";
+import { Needs } from "../components/Needs.tsx";
 import { Thread } from "../components/Thread.tsx";
+import { Button, Column, LinkRow, TextLink } from "../components/ui.tsx";
 import { stepFor } from "../lib/journey.ts";
 import { answered, answersOf, headline, rankNeeds, slotAt, type Need } from "../lib/personal.ts";
 import { journeyDay, update, useStore } from "../lib/store.ts";
@@ -37,49 +38,45 @@ export function Home() {
 
   return (
     <>
-      <div className="hero">
+      <div className="mx-auto grid max-w-page gap-3.5 px-gut pt-[clamp(1.75rem,6vw,3.5rem)]">
         <h1>{slot === "night" ? "Night" : "Day"} {day}. {headline(answers, slot, day)}</h1>
       </div>
       <Thread tangle={tangle} label={`A red thread, ${Math.round(tangle * 100)} percent tangled`} />
       <Morning />
-      <section className="column full">
+      <Column full>
         <h2>What do you need right now?</h2>
-        <ul className="needs">
-          {first.map((k) => ({ k, ...NEEDS[k] })).map((n) => (
-            <li key={n.to}>
-              <a href={`#${n.to}`}>
-                <Icon of={n.k} />
-                <b>{n.title}</b>
-                <span>
-                  {n.to === "pause" && pause
-                    ? pause.until > now ? `${clock(pause.until - now)} left on your pause.` : "Your ten minutes are up. See how you feel."
-                    : n.body}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p className="row while">
-          {more.map((k) => <a key={k} href={`#${NEEDS[k].to}`}>{NEEDS[k].title}</a>)}
-        </p>
-        <p className="small">
+        <Needs
+          wide
+          choices={first.map((k) => ({
+            title: NEEDS[k].title,
+            body: k === "pause" && pause
+              ? pause.until > now ? `${clock(pause.until - now)} left on your pause.` : "Your ten minutes are up. See how you feel."
+              : NEEDS[k].body,
+            icon: k,
+            href: `#${NEEDS[k].to}`,
+          }))}
+        />
+        <LinkRow>
+          {more.map((k) => <TextLink key={k} href={`#${NEEDS[k].to}`}>{NEEDS[k].title}</TextLink>)}
+        </LinkRow>
+        <p className="text-sm text-soft">
           {answered(answers)
             ? <>In this order because of what you told us and what's helped so far. <a href="#survey">Change your answers</a></>
             : <>This is the same order everyone gets. <a href="#survey">Answer five quick questions</a> to make it yours.</>}
         </p>
-      </section>
-      <div className="band">
-        <div className="pair">
-          <section>
+      </Column>
+      <div className="mt-14 -mb-18 bg-raw/60">
+        <div className="mx-auto grid max-w-page gap-12 px-gut pt-12 pb-16 pair:grid-cols-[2fr_3fr]">
+          <section className="grid content-start justify-items-start gap-4.5">
             <h2>{step.title}</h2>
             <p>{step.body}</p>
-            <button
-              className={done ? "quiet" : ""}
+            <Button
+              look={done ? "quiet" : "solid"}
               aria-pressed={done}
               onClick={() => update((s) => ({ ...s, stepsDone: done ? s.stepsDone.filter((d) => d !== stepId) : [...s.stepsDone, stepId] }))}
             >
               {done ? "Done today" : "Mark as done"}
-            </button>
+            </Button>
           </section>
           <CheckInForm />
         </div>

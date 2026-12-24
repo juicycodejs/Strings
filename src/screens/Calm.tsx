@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Felt } from "../components/Felt.tsx";
+import { Needs } from "../components/Needs.tsx";
+import { Button, Column, TextButton } from "../components/ui.tsx";
 import { useStep } from "../lib/nav.ts";
 
 const IN = 4000;
@@ -67,8 +69,8 @@ function Breathe({ onDone }: { onDone: () => void }) {
   return (
     <>
       <h1 aria-live="polite">{phase.inhale ? "Breathe in" : "And slowly out"}</h1>
-      <canvas ref={canvas} className="breath" aria-hidden="true" />
-      <p className="small">Breath {phase.round} of {ROUNDS}</p>
+      <canvas ref={canvas} data-testid="breath" className="h-65 w-full short:h-[calc(100vh-230px)] short:min-h-20" aria-hidden="true" />
+      <p className="text-sm text-soft">Breath {phase.round} of {ROUNDS}</p>
     </>
   );
 }
@@ -87,38 +89,40 @@ export function Calm() {
 
   if (view === "breathe") {
     return (
-      <section className="column">
+      <Column>
         <Breathe onDone={finish} />
-        <button className="quiet" onClick={finish}>Stop here</button>
-      </section>
+        <Button look="quiet" onClick={finish}>Stop here</Button>
+      </Column>
     );
   }
   if (view.startsWith("sense-")) {
     const sense = Number(view.slice(6));
     return (
-      <section className="column">
+      <Column>
         <h1 aria-live="polite">{SENSES[sense]}</h1>
-        <button onClick={() => (sense < 4 ? go(`sense-${sense + 1}`) : finish())}>{sense < 4 ? "Next" : "Finish"}</button>
-      </section>
+        <Button onClick={() => (sense < 4 ? go(`sense-${sense + 1}`) : finish())}>{sense < 4 ? "Next" : "Finish"}</Button>
+      </Column>
     );
   }
   if (view === "done") {
     return (
-      <section className="column">
+      <Column>
         <h1>That's a bit more slack.</h1>
         <Felt tool="calm" />
-        <button className="plain" onClick={() => go("start")}>Go again</button>
-      </section>
+        <TextButton onClick={() => go("start")}>Go again</TextButton>
+      </Column>
     );
   }
   return (
-    <section className="column">
+    <Column>
       <h1>Let's bring it down a notch.</h1>
-      <ul className="needs">
-        <li><button onClick={() => go("breathe")}><b>Breathe with the string</b><span>One minute. In as it rises, out as it falls.</span></button></li>
-        <li><button onClick={() => go("sense-0")}><b>Come back to the room</b><span>Five quick prompts, for when your head is racing.</span></button></li>
-      </ul>
-      <p className="small">If breathing slowly makes you dizzy or more anxious, stop and try the second one.</p>
-    </section>
+      <Needs
+        choices={[
+          { title: "Breathe with the string", body: "One minute. In as it rises, out as it falls.", onClick: () => go("breathe") },
+          { title: "Come back to the room", body: "Five quick prompts, for when your head is racing.", onClick: () => go("sense-0") },
+        ]}
+      />
+      <p className="text-sm text-soft">If breathing slowly makes you dizzy or more anxious, stop and try the second one.</p>
+    </Column>
   );
 }

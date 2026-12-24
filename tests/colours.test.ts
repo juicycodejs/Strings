@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 
 const css = readFileSync("src/styles.css", "utf8");
-const blocks = [...css.matchAll(/^(:root, \[data-sky="night"\]|\[data-sky="\w+"\]|html:has\(\.night\)) \{([^}]+)\}/gm)];
+const blocks = [...css.matchAll(/^(:root, \[data-sky="night"\]|\[data-sky="\w+"\]) \{([^}]+)\}/gm)];
 const light = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;

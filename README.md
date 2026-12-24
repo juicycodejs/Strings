@@ -34,7 +34,7 @@ Add an Anthropic API key to `.env` to turn on Twine. Everything else works witho
 | Command | What it does |
 |---|---|
 | `npm test` | Runs the tests. No key needed |
-| `npm run test:browser` | Checks the Back button, and every screen at 14 sizes, in a real browser. Needs the app running and Playwright installed |
+| `npm run test:browser` | Walks through the app and checks every screen at 14 sizes, in a real browser. Needs the app running and Playwright installed |
 | `npm run build` then `npm start` | Runs the production version |
 | `npm run eval:safety` | Measures the AI safety check on 100 messages. Needs a key and costs a little |
 
@@ -44,10 +44,11 @@ The repository is laid out for Vercel, though it hasn't been deployed there yet:
 
 ## How it's built
 
-- React and TypeScript in `src/`
+- React, TypeScript and Tailwind CSS in `src/`
 - One small endpoint in `server/chat.ts`, shared by local development, `npm start` and Vercel
 - No database and no accounts. Entries stay in the browser, and only messages to Twine, with the survey answers, leave the device
-- Colours follow the time of day: four palettes at the top of `src/styles.css`, chosen in `src/lib/sky.ts`. A test keeps text readable in all of them
+- Styling is Tailwind classes in the components. `src/styles.css` holds the theme: colours, text sizes and animations. Buttons, text boxes and other shared pieces are in `src/components/ui.tsx`
+- Colours follow the time of day, chosen in `src/lib/sky.ts`. Use the theme's own names, such as `text-soft` or `bg-raw`, instead of Tailwind's fixed colours. They change with the sky, and a test keeps them readable
 - The thread is drawn in `src/lib/thread.ts`, and animation is reduced for people who ask their device for less motion
 - What each person sees first is decided in `src/lib/personal.ts`
 - Prompts in `src/lib/prompt.ts`, on-device safety patterns in `src/lib/safety.ts`
