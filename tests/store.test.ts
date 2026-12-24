@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { STEPS, stepFor } from "../src/lib/journey.ts";
+import { WORDS, dueThisMorning, isNight } from "../src/lib/night.ts";
 import { recent } from "../src/screens/Talk.tsx";
 import { daysBetween, journeyDay, localDate, shouldSuggestFacts, type Page } from "../src/lib/store.ts";
 
@@ -22,6 +23,16 @@ test("suggests plain facts after three letters to them in a week", () => {
   expect(shouldSuggestFacts([page("them", 1), page("them", 2)], now)).toBe(false);
   expect(shouldSuggestFacts([page("them", 1), page("them", 2), page("them", 3)], now)).toBe(true);
   expect(shouldSuggestFacts([page("them", 1), page("them", 2), page("them", 9), page("me", 1)], now)).toBe(false);
+});
+
+test("things parked at night come back in the morning, not before", () => {
+  const at = (d: number, h: number) => new Date(2026, 0, d, h, 30);
+  const parked = [{ id: "a", kind: "worry" as const, text: "x", at: at(5, 23).getTime() }, { id: "b", kind: "dream" as const, text: "y", at: at(6, 3).getTime() }];
+  expect([21, 22, 3, 5].map((h) => isNight(at(5, h)))).toEqual([false, true, true, false]);
+  expect(dueThisMorning(parked, at(6, 4))).toEqual([]);
+  expect(dueThisMorning(parked, at(6, 8))).toHaveLength(2);
+  expect(dueThisMorning([{ ...parked[0]!, at: at(6, 14).getTime() }], at(6, 15))).toEqual([]);
+  expect(WORDS.length).toBeGreaterThan(5);
 });
 
 test("a trimmed chat still starts with the person", () => {

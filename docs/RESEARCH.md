@@ -1,4 +1,4 @@
-# Research behind version 0.1
+# Research behind Strings
 
 December 2026. Desk research, not user research.
 
@@ -20,6 +20,16 @@ The studies below were read as abstracts and summaries in search results, not in
 
 **Most people come back to themselves within months.** A study of about 6,800 r/BreakUps users found their language returned to normal around six months after a breakup. Some kept retelling the story for months, which the researchers suggested slowed healing. ([UT Austin](https://news.utexas.edu/2021/02/01/use-of-pronouns-may-show-signs-of-an-impeding-breakup/)) *In Strings: Twine gently points out the third lap of the same question.*
 
+**Nightmares can be rewritten.** Imagery rehearsal, where you change a nightmare and picture the new version, is the recommended first treatment for nightmare disorder in adults. ([AASM position paper, 2018](https://pubmed.ncbi.nlm.nih.gov/29852917/)) *In Strings: a dream saved at night can be given a new ending in the daytime.* This is a light self-help version, not the therapy, and it tells people to leave real traumatic events to a professional.
+
+**If sleep won't come, get up.** Sleep clinics advise leaving bed after roughly 20 minutes awake, going back when sleepy, and not watching the clock. ([Penn handout](https://www.med.upenn.edu/cbti/assets/user-content/documents/btsd--stimuluscontrol-bsmtxprotocols.pdf)) *In Strings: "I've been lying here for ages".*
+
+**Put tomorrow on paper.** Fifty-seven young adults fell asleep faster after writing a to-do list than after writing about what they'd finished. None had sleep problems. ([Scullin et al., 2018](https://pubmed.ncbi.nlm.nih.gov/29058942/)) *In Strings: the prompt asks what you could do about a worry, not how it feels.*
+
+**Swap "why" for something concrete.** Training people to think concretely lowered low mood in a trial of 60 people. A larger trial in depression also found benefit, though relaxation did about as well. ([2009](https://ore.exeter.ac.uk/articles/journal_contribution/Concreteness_training_reduces_dysphoria_proof-of-principle_for_repeated_cognitive_bias_modification_in_depression_/29698868), [2011](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0033291711002480)) *In Strings: "Something set me off".*
+
+**Not backed by a study we found:** the word game for falling asleep. It's harmless and plausible, and no more than that.
+
 ## Other apps
 
 Several no-contact trackers exist, and many put core features behind a subscription. One charges [$7.99 a week](https://apps.apple.com/us/app/-/id6753717164). Reviewers of Mend complained about [an almost immediate paywall](https://justuseapp.com/en/app/1074475992/mend-go-within/reviews). No tracker found in this search was built around breakup plus job loss.
@@ -27,4 +37,4 @@ Several no-contact trackers exist, and many put core features behind a subscript
 ## Next
 
 1. Read r/BreakUps, r/ExNoContact and r/layoffs for the words people use and what they say worked.
-2. Watch ten people use version 0.1.
+2. Watch ten people use it.

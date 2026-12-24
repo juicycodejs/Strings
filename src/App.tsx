@@ -4,14 +4,17 @@ import { Calm } from "./screens/Calm.tsx";
 import { Help } from "./screens/Help.tsx";
 import { Home } from "./screens/Home.tsx";
 import { Journey } from "./screens/Journey.tsx";
+import { Night } from "./screens/Night.tsx";
 import { Pause } from "./screens/Pause.tsx";
+import { People } from "./screens/People.tsx";
+import { SetOff } from "./screens/SetOff.tsx";
 import { Talk } from "./screens/Talk.tsx";
 import { Untangle } from "./screens/Untangle.tsx";
 import { Welcome } from "./screens/Welcome.tsx";
 import { Write } from "./screens/Write.tsx";
 import { Yours } from "./screens/Yours.tsx";
 
-const SCREENS = { home: Home, pause: Pause, talk: Talk, calm: Calm, untangle: Untangle, write: Write, journey: Journey, help: Help, yours: Yours };
+const SCREENS = { home: Home, pause: Pause, talk: Talk, calm: Calm, untangle: Untangle, write: Write, journey: Journey, help: Help, yours: Yours, night: Night, people: People, setoff: SetOff };
 type Name = keyof typeof SCREENS;
 
 const current = (): Name => {

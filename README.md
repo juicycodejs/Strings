@@ -6,13 +6,16 @@ Strings is a web app for adults in the first weeks after a breakup. It opens wit
 
 | When you're thinking | Strings gives you |
 |---|---|
-| "I'm about to text them" | A ten-minute pause, with somewhere to type it instead |
+| "I can't sleep" | A place to leave the thought until morning, help after a bad dream, and something dull to think about |
+| "I need my people" | A message to a friend or family, already written |
+| "Something set me off" | Help when a couple, a film or a song turns into "why me?" |
+| "I'm about to text my ex" | A ten-minute pause, with somewhere to type it instead |
 | "I need to talk" | Twine, an AI that listens, helps you think, or makes you laugh |
 | "Calm me down" | A string to breathe with, or five prompts to come back to the room |
 | "Take my mind off it" | A puzzle about untangling knots |
 | "I need to get this out" | Unsent letters you can keep or let unravel |
 
-A daily check-in and one small task a day run underneath. People who are also out of work get a version that covers that.
+The first screen changes with the clock, because nights and days hurt differently. A daily check-in and one small task a day run underneath. People who are also out of work get a version that covers that.
 
 **Strings is not therapy or an emergency service.** It hasn't been reviewed by a clinician yet. See [docs/SAFETY.md](docs/SAFETY.md) for what has to happen before a public launch.
 

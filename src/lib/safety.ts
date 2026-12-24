@@ -18,7 +18,7 @@ const SELF_HARM: RegExp[] = [
   /\b(want|wanted|wanna|wish(ing)?|going|gonna|ready|rather|try(ing)?|plan(ning)?)( to| i could| i would| i was)? ?(just )?(die|dead|be dead|disappear forever|not exist|stop existing)\b/,
   /\bwish i (was|were) (dead|never born)\b/,
   /\bbetter off (dead|without me|if i (was|were) (dead|gone))\b/,
-  /\b(don'?t|do not|dont|didn'?t) (really )?(want|wanna) (to )?(live|be alive|exist|wake up|be here any ?more)\b/,
+  /\b(don'?t|do not|dont|didn'?t) (really )?(want|wanna) (to )?(live|be alive|exist|wake up|be here any ?more)\b(?! (in the middle|at \d|at (two|three|four)|early|every|like this at|screaming|crying|sweating))/,
   /\b(no|any|see a|have a) (reason|point|purpose) (to|in|for) (live|living|go on|going on|be alive|being alive)\b/,
   /\bcan'?t (go on|do life|live) (any ?more|without (him|her|them)|like this)\b/,
   /\b(jump(ing)?|step(ping)?) (off|in front of) (a|the|my) ?(bridge|roof|building|balcony|train|terrace|bus|car|truck)?\b/,

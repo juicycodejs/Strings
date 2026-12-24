@@ -43,6 +43,13 @@ test("common breakup phrases that look alarming but aren't", () => {
     "I'm a mess today",
     "he kicked me out of the group chat",
     "I'm going to die alone, single at 30 haha",
+    "I don't want to wake up in the middle of the night again",
+    "I don't want to wake up at 3am crying",
+    "I had a nightmare about her and couldn't sleep",
+    "what did I do to deserve this",
+    "why did it have to be me",
+    "why do I feel so lonely",
+    "every romantic movie makes me miserable",
     "Marina said I should move on",
   ]) expect([t, checkRisk(t)]).toEqual([t, "none"]);
 });

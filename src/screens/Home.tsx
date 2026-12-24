@@ -1,15 +1,24 @@
 import { CheckInForm } from "../components/CheckInForm.tsx";
+import { Morning } from "../components/Morning.tsx";
 import { Thread } from "../components/Thread.tsx";
 import { stepFor } from "../lib/journey.ts";
+import { isNight } from "../lib/night.ts";
 import { journeyDay, update, useStore } from "../lib/store.ts";
 import { useNow } from "../lib/useNow.ts";
 
-const NEEDS = [
-  { to: "pause", title: "I'm about to text them", body: "Or look at their profile. Wait ten minutes with me first." },
-  { to: "talk", title: "I need to talk", body: "Twine is an AI that listens, helps you think, or makes you laugh." },
-  { to: "calm", title: "Calm me down", body: "Breathe along with a string for a minute." },
-  { to: "untangle", title: "Take my mind off it", body: "A small puzzle about undoing knots." },
-];
+const NEEDS = {
+  night: { to: "night", title: "I can't sleep", body: "For a loud head, a bad dream, or lying there for ages." },
+  people: { to: "people", title: "I need my people", body: "Message a friend or family. The words are already written." },
+  setoff: { to: "setoff", title: "Something set me off", body: "A couple, a film, a song, and now it's “why me?”" },
+  pause: { to: "pause", title: "I'm about to text my ex", body: "Or look at their profile. Wait ten minutes with me first." },
+  talk: { to: "talk", title: "I need to talk", body: "Twine is an AI that listens, helps you think, or makes you laugh." },
+  calm: { to: "calm", title: "Calm me down", body: "Breathe along with a string for a minute." },
+  untangle: { to: "untangle", title: "Take my mind off it", body: "A small puzzle about undoing knots." },
+};
+type Need = keyof typeof NEEDS;
+// Nights and days hurt differently, so the first screen changes with the clock.
+const AT_NIGHT: { first: Need[]; more: Need[] } = { first: ["night", "people", "pause", "talk"], more: ["calm", "untangle", "setoff"] };
+const BY_DAY: { first: Need[]; more: Need[] } = { first: ["pause", "setoff", "people", "talk"], more: ["calm", "untangle", "night"] };
 
 const line = (day: number) =>
   day <= 3 ? "All knots. Just get through today."
@@ -26,6 +35,8 @@ export function clock(ms: number): string {
 export function Home() {
   const { profile, pause, stepsDone } = useStore();
   const now = useNow(pause !== null);
+  const late = isNight();
+  const { first, more } = late ? AT_NIGHT : BY_DAY;
   const day = journeyDay(profile!);
   const step = stepFor(day, profile!.weights);
   const stepId = Math.min(day, 30);
@@ -35,13 +46,14 @@ export function Home() {
   return (
     <>
       <div className="hero">
-        <h1>Day {day}. {line(day)}</h1>
+        <h1>{late ? `Night ${day}. It's louder in the dark.` : `Day ${day}. ${line(day)}`}</h1>
       </div>
       <Thread tangle={tangle} label={`A red thread, ${Math.round(tangle * 100)} percent tangled`} />
+      <Morning />
       <section className="column">
         <h2>What do you need right now?</h2>
         <ul className="needs">
-          {NEEDS.map((n) => (
+          {first.map((k) => NEEDS[k]).map((n) => (
             <li key={n.to}>
               <a href={`#${n.to}`}>
                 <b>{n.title}</b>
@@ -54,6 +66,9 @@ export function Home() {
             </li>
           ))}
         </ul>
+        <p className="row while">
+          {more.map((k) => <a key={k} href={`#${NEEDS[k].to}`}>{NEEDS[k].title}</a>)}
+        </p>
       </section>
       <div className="band">
         <div className="pair">

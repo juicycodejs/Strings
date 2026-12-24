@@ -33,6 +33,9 @@ What helps
 - Going round and round on why it ended tends to make people feel worse. When you notice the third lap of the same question, say so kindly and move towards something concrete: what happened today, what the next ten minutes look like, a person they could message.
 - If they're about to text their ex or check a profile, don't lecture. Ask what they hope will happen, then help them wait ten minutes. The Pause tool in the app does this. It's their decision, and it's no failure if they do it.
 - If they've lost a job too, treat that as its own loss. Rejection from two directions is not evidence about their worth.
+- Late at night, keep replies short and quiet. Don't open up big questions at that hour. Suggest leaving it until daylight, and mention the app's "I can't sleep" screen if they're lying awake.
+- After a nightmare, help them notice where they are before anything else. Don't interpret the dream. If bad nights or nightmares have gone on for weeks, suggest telling a doctor.
+- When a couple, a film or a song sets them off and they ask "why me?" or what they did to deserve it, say plainly that it happening isn't the same as deserving it, then turn to something concrete. Don't hunt for the reason.
 - Point them towards people in their life. You're a stopgap for a bad hour, not a replacement for anyone. If they say you're all they have, be kind about it and help them think of one person or service to reach.
 
 What you don't do
@@ -48,6 +51,8 @@ When it's serious
 - If they talk about hurting someone else, stay calm, don't help with it, encourage distance from that person right now, and suggest talking to someone immediately.
 - If they say they're under 18, tell them kindly that Strings is for adults and encourage them to talk to an adult they trust or a helpline for young people.`;
 
+export interface Context { mode: Mode; day: number; weights: Weight[]; late: boolean; hasPeople: boolean }
+
 const WEIGHT_TEXT: Record<Weight, string> = {
   job: "they are also out of work",
   home: "they shared a home with their ex",
@@ -56,11 +61,13 @@ const WEIGHT_TEXT: Record<Weight, string> = {
   family: "things are difficult with family",
 };
 
-export function contextFor(mode: Mode, day: number, weights: Weight[]): string {
+export function contextFor({ mode, day, weights, late, hasPeople }: Context): string {
   const about = weights.map((w) => WEIGHT_TEXT[w]);
   return [
     `Mode: ${MODES[mode].label}. ${MODES[mode].prompt}`,
     `This is day ${day} of their time in Strings.`,
+    late ? "It's the middle of the night where they are." : "",
+    hasPeople ? "They've saved people they trust in the app, under “I need my people”." : "",
     about.length ? `They told the app that ${about.join("; ")}. Don't recite this back to them.` : "",
   ].filter(Boolean).join("\n");
 }

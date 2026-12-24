@@ -4,7 +4,7 @@ import type { Country } from "./helplines.ts";
 /** Everything here lives in this browser only. Nothing is uploaded. */
 export type Weight = "job" | "home" | "friends" | "afraid" | "family";
 export type Felt = "lighter" | "same" | "heavier";
-export type Tool = "pause" | "talk" | "calm" | "untangle" | "write";
+export type Tool = "pause" | "talk" | "calm" | "untangle" | "write" | "people" | "setoff";
 
 export interface Profile {
   endedOn: string; // yyyy-mm-dd, local
@@ -13,7 +13,9 @@ export interface Profile {
   country: Country;
 }
 export interface CheckIn { date: string; mood: number; note: string }
-export interface Page { id: string; kind: "them" | "me" | "facts"; text: string; at: number }
+export interface Page { id: string; kind: "them" | "me" | "facts" | "dream"; text: string; at: number }
+/** Something put down at night, to look at in daylight. */
+export interface Parked { id: string; kind: "worry" | "dream"; text: string; at: number }
 export interface Outcome { tool: Tool; felt: Felt; at: number }
 export interface Wave { kind: "text" | "look"; rode: boolean; at: number }
 export interface ChatTurn { role: "user" | "assistant"; content: string }
@@ -27,12 +29,15 @@ export interface State {
   waves: Wave[];
   stepsDone: number[];
   chat: ChatTurn[];
+  /** First names of people they trust. Never sent anywhere. */
+  people: string[];
+  parked: Parked[];
   /** A pause in progress, kept here so it survives leaving the screen. */
   pause: { kind: Wave["kind"]; until: number } | null;
 }
 
 export const EMPTY: State = {
-  v: 1, profile: null, checkIns: [], pages: [], outcomes: [], waves: [], stepsDone: [], chat: [], pause: null,
+  v: 1, profile: null, checkIns: [], pages: [], outcomes: [], waves: [], stepsDone: [], chat: [], people: [], parked: [], pause: null,
 };
 const KEY = "strings.v1";
 

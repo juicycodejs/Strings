@@ -1,6 +1,6 @@
 # Strings: product brief
 
-Version 0.1, December 2026
+Version 0.2, December 2026
 
 ## Problem
 
@@ -14,11 +14,16 @@ Adults of 18 to 30 in their first weeks after a breakup. The second group is peo
 
 Get through the next ten minutes, then the next thirty days.
 
-## What's in version 0.1, and why
+## What's in, and why
 
 | Decision | Reason |
 |---|---|
 | Open with "What do you need right now?" | Nobody browses features in a bad moment |
+| Nights get their own first option | Lying awake is when memories replay and nobody is around |
+| Night worries come back in daylight, never before | Nothing gets solved at 3am, and writing down tasks at bedtime helped people fall asleep sooner in one study |
+| No rating question on the night screen | The right ending there is putting the phone down |
+| "I need my people" on the first screen | Friends and family should come before the AI |
+| "Why me?" gets a different question, not an answer | Abstract "why" thinking feeds rumination. Concrete thinking eases it |
 | A pause for checking profiles as well as texting | Monitoring an ex online is linked to more distress and less growth |
 | No streaks. The count of urges ridden out only goes up | Losing a streak at a low point adds shame |
 | A "Just today" diary, offered after three letters to the ex in a week | For people who ruminate, plain notes did better than emotional writing in one trial |
@@ -51,4 +56,4 @@ Time in the app is deliberately not a goal. **Ratings are stored on the device o
 2. They'll trust it with something private.
 3. It gives them something ChatGPT or a friend doesn't.
 
-None of these has been tested with users. The plan is to give it to ten people who recently broke up and look at which button they press first, and when.
+None of these has been tested with users. Version 0.2 drew on one person's account of what was hard and what helped, which is a start and not evidence. The plan is to give it to ten people who recently broke up and look at which button they press first, and when.

@@ -8,6 +8,7 @@ const KINDS: Record<Page["kind"], { label: string; prompt: string; saved: string
   them: { label: "To them", prompt: "Say what you'd never send.", saved: "Letter to them" },
   me: { label: "To me", prompt: "What would you say to a friend who felt like this?", saved: "Letter to me" },
   facts: { label: "Just today", prompt: "Only what happened today. What you ate, where you went, who you saw. No feelings needed.", saved: "A day" },
+  dream: { label: "A dream", prompt: "", saved: "A dream with a new ending" },
 };
 
 export function Write() {
@@ -58,7 +59,7 @@ export function Write() {
     <section className="column">
       <h1>Get it out of your head.</h1>
       <div className="row" role="group" aria-label="What to write">
-        {(Object.keys(KINDS) as Page["kind"][]).map((k) => (
+        {(["them", "me", "facts"] as const).map((k) => (
           <button key={k} className="choice" aria-pressed={kind === k} onClick={() => setKind(k)}>{KINDS[k].label}</button>
         ))}
       </div>

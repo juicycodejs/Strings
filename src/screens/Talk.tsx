@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { Felt } from "../components/Felt.tsx";
 import { Support } from "../components/Support.tsx";
 import { askTwine, CompanionError, inPreview, type Failure } from "../lib/companion.ts";
+import { isNight } from "../lib/night.ts";
 import { MODES, type Mode } from "../lib/prompt.ts";
 import { checkRisk, moreSerious, type Risk } from "../lib/safety.ts";
 import { journeyDay, update, useStore, type ChatTurn } from "../lib/store.ts";
@@ -22,7 +23,7 @@ export function recent(chat: ChatTurn[], max = 40): ChatTurn[] {
 }
 
 export function Talk() {
-  const { chat, profile } = useStore();
+  const { chat, profile, people } = useStore();
   const [mode, setMode] = useState<Mode>("listen");
   const [draft, setDraft] = useState("");
   const [reply, setReply] = useState<string | null>(null);
@@ -63,7 +64,7 @@ export function Talk() {
     let got = "";
     try {
       await askTwine(
-        { messages: recent(turns), mode, day: journeyDay(profile!), weights: profile!.weights, signal: abort.signal },
+        { messages: recent(turns), mode, day: journeyDay(profile!), weights: profile!.weights, late: isNight(), hasPeople: people.length > 0, signal: abort.signal },
         (ev) => {
           if (ev.type === "text") setReply((got += ev.text));
           if (ev.type === "risk") setRisk((r) => moreSerious(r, ev.risk));

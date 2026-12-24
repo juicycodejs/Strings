@@ -12,6 +12,8 @@ const Body = z.object({
   mode: z.enum(["listen", "think", "laugh"]),
   day: z.number().int().min(1).max(10_000),
   weights: z.array(z.enum(["job", "home", "friends", "afraid", "family"])).max(5),
+  late: z.boolean().default(false),
+  hasPeople: z.boolean().default(false),
   messages: z
     .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(6000) }))
     .min(1)
@@ -57,7 +59,7 @@ export async function handleChat(req: Request, client?: Anthropic): Promise<Resp
 
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json(400, { error: "invalid" });
-  const { messages, mode, day, weights } = parsed.data;
+  const { messages, ...context } = parsed.data;
   const api = client ?? new Anthropic();
 
   const known = checkRisk(messages.at(-1)!.content);
@@ -93,7 +95,7 @@ export async function handleChat(req: Request, client?: Anthropic): Promise<Resp
             output_config: { effort: "low" },
             system: [
               { type: "text", text: COMPANION_PROMPT, cache_control: { type: "ephemeral" } },
-              { type: "text", text: contextFor(mode, day, weights) },
+              { type: "text", text: contextFor(context) },
             ],
             messages,
           },

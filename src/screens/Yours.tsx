@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useStore, wipe, type Tool } from "../lib/store.ts";
 
-const NAMES: Record<Tool, string> = { pause: "Pausing", talk: "Talking to Twine", calm: "Calming down", untangle: "Untangling", write: "Writing" };
+const NAMES: Record<Tool, string> = { pause: "Pausing", talk: "Talking to Twine", calm: "Calming down", untangle: "Untangling", write: "Writing", people: "Reaching out to someone", setoff: "Getting past a reminder" };
 
 export function Yours() {
   const s = useStore();
@@ -20,7 +20,7 @@ export function Yours() {
   return (
     <section className="column">
       <h1>Yours, and only here.</h1>
-      <p>Check-ins, letters and chats are stored in this browser. There's no account and no tracking. Only messages to Twine leave your device.</p>
+      <p>Check-ins, letters, names and chats are stored in this browser. There's no account and no tracking. Only messages to Twine leave your device.</p>
       {rows.length > 0 && (
         <>
           <h2>What's been helping</h2>

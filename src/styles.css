@@ -40,7 +40,7 @@ main:focus { outline: none; }
 .thread:active { cursor: grabbing; }
 .column { display: grid; gap: 24px; justify-items: start; max-width: 720px; margin: auto; padding: clamp(24px, 5vw, 48px) clamp(16px, 4vw, 40px) 0; }
 .hero ~ .column { padding-top: 12px; }
-.column > :is(fieldset, .field, .needs, .support, .lines, .kept, .steps, .log, .say, .chart, .breath, .burn, details) { width: 100%; }
+.column > :is(fieldset, .field, .add, .needs, .support, .lines, .kept, .steps, .log, .say, .chart, .breath, .burn, details) { width: 100%; }
 .column.wide { max-width: 860px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
@@ -138,6 +138,16 @@ summary { cursor: pointer; padding: 12px 0; min-height: 48px; }
 .steps li::marker { color: var(--soft); font-variant-numeric: tabular-nums; }
 .steps p { color: var(--soft); }
 .tag { color: var(--loose); margin-left: 6px; }
+
+/* Darker and dimmer, for someone reading this in bed. */
+body:has(.night) { background: #0d1628; color: #cfd8e8; }
+body:has(.night) .top { background: #0a1120; }
+.night button:not(.plain, .quiet, .needs *) { background: #cfd8e8; border-color: #cfd8e8; }
+.night :is(input, textarea) { background: #142038; color: inherit; }
+.word { font-size: clamp(56px, 15vw, 96px); font-weight: 900; line-height: 1; }
+.add { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; width: 100%; }
+.morning { margin-bottom: 24px; }
+.while .plain { text-align: left; }
 
 @media (max-width: 640px) {
   html { scroll-padding-top: 126px; }

@@ -57,6 +57,15 @@ test("streams a reply", async () => {
   const chat = seen.find((s) => s.stream)!;
   expect(chat.fallbacks).toBe("default");
   expect(JSON.stringify(chat.system)).toContain("out of work");
+  expect(JSON.stringify(chat.system)).not.toContain("middle of the night where");
+});
+
+test("tells the AI when it's late, without naming anyone", async () => {
+  const { client, seen } = await fake({});
+  await events(await handleChat(post("can't sleep", { late: true, hasPeople: true }), client));
+  const system = JSON.stringify(seen.find((s) => s.stream)!.system);
+  expect(system).toContain("middle of the night where");
+  expect(system).toContain("people they trust");
 });
 
 test("shows help before the AI answers when the words are plain", async () => {

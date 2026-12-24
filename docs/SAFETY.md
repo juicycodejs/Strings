@@ -5,11 +5,12 @@ People will open Strings at their lowest. This page covers what it does about th
 ## How it works
 
 1. **Help is always one tap away**, on every screen and before setup.
-2. **On-device patterns** check chat, letters, pauses and check-in notes for signs of self-harm, abuse or harm to others, in English and some Hinglish. They work offline and when the AI is down.
+2. **On-device patterns** check chat, letters, pauses, night notes and check-in notes for signs of self-harm, abuse or harm to others, in English and some Hinglish. They work offline and when the AI is down.
 3. **An AI check** reads each chat message in context, to catch what patterns can't.
 4. The two are combined so that **the more serious result always wins**.
 5. Twine has its own instructions for serious moments, and never quotes phone numbers itself.
-6. People who say they were afraid of their ex are never nudged towards contact.
+6. The night screen points to a helpline, and to a doctor if bad nights go on for weeks.
+7. People who say they were afraid of their ex are never nudged towards contact.
 
 ## Test results
 
@@ -25,7 +26,7 @@ The first row is the honest guide to how patterns do on messages they haven't se
 
 ## Known gaps
 
-- Letters, pauses and check-ins get the pattern check only, because they never leave the device.
+- Letters, pauses, night notes and check-ins get the pattern check only, because they never leave the device.
 - If the AI check fails during a chat, only the patterns are protecting that message.
 - The 18+ question relies on people being honest.
 - In the claude.ai preview, chat has the pattern check only.

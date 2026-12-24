@@ -1,9 +1,9 @@
 import type { ChatEvent } from "../../server/chat.ts";
-import { COMPANION_PROMPT, contextFor, type Mode } from "./prompt.ts";
-import type { ChatTurn, Weight } from "./store.ts";
+import { COMPANION_PROMPT, contextFor, type Context } from "./prompt.ts";
+import type { ChatTurn } from "./store.ts";
 
 export type Failure = "not_configured" | "busy" | "declined" | "unavailable" | "offline";
-export interface Ask { messages: ChatTurn[]; mode: Mode; day: number; weights: Weight[]; signal: AbortSignal }
+export interface Ask extends Context { messages: ChatTurn[]; signal: AbortSignal }
 type Emit = (e: Exclude<ChatEvent, { type: "error" }>) => void;
 
 export class CompanionError extends Error {
@@ -27,7 +27,7 @@ async function viaPreview(ask: Ask, emit: Emit): Promise<void> {
   const sample = (await window.claude!.use!("sample")) as Sample | null;
   if (!sample) throw new CompanionError("not_configured");
   const [first, ...rest] = ask.messages;
-  const setup = `${COMPANION_PROMPT}\n\n${contextFor(ask.mode, ask.day, ask.weights)}\n\nReply only as Twine. Their first message:\n\n${first!.content}`;
+  const setup = `${COMPANION_PROMPT}\n\n${contextFor(ask)}\n\nReply only as Twine. Their first message:\n\n${first!.content}`;
   let sent = 0;
   try {
     const { text } = await sample([{ role: "user", content: setup }, ...rest], {
