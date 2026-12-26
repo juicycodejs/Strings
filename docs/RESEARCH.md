@@ -30,6 +30,25 @@ The studies below were read as abstracts and summaries in search results, not in
 
 **Not backed by a study we found:** the word game for falling asleep. It's harmless and plausible, and no more than that.
 
+## What to add next, and what to leave out
+
+A second round, for version 0.6. None of this has been built. It's here to help choose.
+
+| Idea | Advice | Why |
+|---|---|---|
+| Backup and restore | Add first | Safari on iPhone can delete a site's saved data after seven days of use without a visit ([WebKit](https://webkit.org/?p=14403)). Someone who skips a week could lose every letter |
+| Help with muting an ex | Add first | In studies with 762 people, looking at an ex's social media was linked to more distress ([Marshall, 2026](https://experts.mcmaster.ca/scholarly-works/3795386)) |
+| A plan for bad nights | Add first | Safety planning was linked to 43% less suicidal behaviour across six studies ([Nuij et al., 2021](https://www.doi.org/10.1192/bjp.2021.50)). Those plans were made with professionals, and [evidence for apps is thin](https://mental.jmir.org/2024/1/e52763), so a clinician should check ours |
+| One guided talk about a painful belief | After the AI is tested | In a trial of 254 people, one chatbot session lowered breakup distress a week later, with a smaller effect at a month ([preprint, 2026](https://arxiv.org/abs/2605.03261)). The comparison group only filled in surveys |
+| Slow sounds for sleep | Later | Music improved how people with insomnia rated their sleep in a review of 13 studies ([Cochrane, 2022](https://pubmed.ncbi.nlm.nih.gov/36000763/)) |
+| Passcode and quick hide | Later | Helps anyone who shares a phone, but it can only hide things, not fully secure them ([GOV.UK pattern](https://design-system.service.gov.uk/components/exit-this-page)) |
+| Hindi | Later | Would reach many more people, and every safety check would have to be rebuilt and tested again |
+| Reminders | Later | They need a server, and in one trial a message made people only about 4% more likely to open the app that day ([Bidargaddi et al., 2018](https://mhealth.jmir.org/2018/11/e10123/)) |
+| Streaks | Leave out | People whose streak breaks are less likely to carry on ([INSEAD](https://knowledge.insead.edu/marketing/consumer-streaks-are-motivating-key-keeping-them-alive)) |
+| An always-on AI companion | Leave out | In a four-week trial of 981 people, those who used a chatbot most fared worst, including on loneliness ([Fang et al., 2025](https://arxiv.org/html/2503.17473v2)) |
+| An AI that plays the ex | Leave out | It works against letting go, and no study testing it was found |
+| Volunteers, channels and voice rooms | Leave out for now | They need trained moderators at all hours. A 2024 Mashable investigation found safety problems on a large peer support service ([summary](https://healthjournalism.org/blog/2024/06/how-a-mashable-senior-reporter-exposed-hidden-dangers-of-online-teen-peer-support-forums/)) |
+
 ## Other apps
 
 Several no-contact trackers exist, and many put core features behind a subscription. One charges [$7.99 a week](https://apps.apple.com/us/app/-/id6753717164). Reviewers of Mend complained about [an almost immediate paywall](https://justuseapp.com/en/app/1074475992/mend-go-within/reviews). No tracker found in this search was built around breakup plus job loss.
