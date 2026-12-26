@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Felt } from "../components/Felt.tsx";
 import { Support } from "../components/Support.tsx";
-import { Button, Column, LinkRow, Row, TextArea, TextButton } from "../components/ui.tsx";
+import { Glyph, Mark } from "../components/Glyph.tsx";
+import { Button, Column, LinkRow, Row, TextButton } from "../components/ui.tsx";
 import { askTwine, CompanionError, inPreview, type Failure } from "../lib/companion.ts";
 import { useDraft } from "../lib/nav.ts";
 import { isNight } from "../lib/night.ts";
@@ -11,16 +12,23 @@ import { checkRisk, moreSerious, type Risk } from "../lib/safety.ts";
 import { journeyDay, update, useStore, type ChatTurn } from "../lib/store.ts";
 
 const FAILED: Record<Failure, string> = {
-  not_configured: "Twine isn't connected yet. Everything else in Strings works without it.",
+  not_configured: "Twine isn’t connected yet. Everything else in Strings works without it.",
   busy: "Twine is getting a lot of messages. Wait a minute, then send again.",
-  declined: "Twine couldn't answer that one. Try putting it another way, or talk to a person through Get help.",
-  unavailable: "Twine didn't answer. Your message is still here, so you can send it again.",
+  declined: "Twine couldn’t answer that one. Try putting it another way, or talk to a person through Get help.",
+  unavailable: "Twine didn’t answer. Your message is still here, so you can send it again.",
   offline: "The connection dropped. Check your internet, then send again.",
 };
 
-const SAID = "animate-arrive wrap-anywhere whitespace-pre-wrap";
-const TWINE = `${SAID} justify-self-start border-l-4 border-thread pl-4`;
-const YOU = `${SAID} max-w-[min(85%,46ch)] justify-self-end rounded-2xl bg-washed px-4 py-3`;
+/** Twine speaks beside its mark. What the person says sits on the right. */
+function Said({ by, children }: { by: "you" | "twine"; children: ReactNode }) {
+  if (by === "you") return <p className="max-w-[min(85%,46ch)] animate-arrive justify-self-end rounded-3xl rounded-br-lg bg-washed px-5 py-3 wrap-anywhere whitespace-pre-wrap">{children}</p>;
+  return (
+    <div className="grid animate-arrive grid-cols-[2.25rem_1fr] gap-3.5 justify-self-start">
+      <span className="grid size-9 place-items-center rounded-full border border-hair bg-raw/60" aria-hidden="true"><Mark className="w-5 stroke-[2.6]" /></span>
+      <p className="pt-1 wrap-anywhere whitespace-pre-wrap">{children}</p>
+    </div>
+  );
+}
 
 /** Long chats are trimmed for the AI, never on screen. It must start with the person. */
 export function recent(chat: ChatTurn[], max = 40): ChatTurn[] {
@@ -108,10 +116,10 @@ export function Talk() {
           <Button key={m} look="choice" aria-pressed={mode === m} onClick={() => setMode(m)}>{MODES[m].label}</Button>
         ))}
       </Row>
-      <div className="grid w-full gap-3.5" role="log" aria-label="Conversation">
-        {chat.length === 0 && reply === null && <p className={TWINE}>{MODES[mode].opener}</p>}
-        {chat.map((t, i) => <p key={i} className={t.role === "user" ? YOU : TWINE}>{t.content}</p>)}
-        {reply !== null && <p className={TWINE}>{reply || <span className="animate-wait text-soft">Twine is thinking</span>}</p>}
+      <div className="grid w-full gap-5 py-2" role="log" aria-label="Conversation">
+        {chat.length === 0 && reply === null && <Said by="twine">{MODES[mode].opener}</Said>}
+        {chat.map((t, i) => <Said key={i} by={t.role === "user" ? "you" : "twine"}>{t.content}</Said>)}
+        {reply !== null && <Said by="twine">{reply || <span className="animate-wait text-soft">Twine is thinking</span>}</Said>}
       </div>
       <Support risk={risk} />
       {failed && (
@@ -121,14 +129,19 @@ export function Talk() {
         </div>
       )}
       {closing && <Felt tool="talk" />}
-      <form className="sticky bottom-0 grid w-full grid-cols-[1fr_auto] items-end gap-2.5 bg-low/90 py-3 backdrop-blur-[10px]" onSubmit={send}>
+      <form
+        className="sticky bottom-5 z-30 dock:bottom-[calc(var(--spacing-dock)+0.75rem)] flex w-full items-end gap-2 rounded-[1.75rem] border border-edge bg-raw/85 p-1.5 pl-5 shadow-float backdrop-blur-xl transition-colors focus-within:border-weft has-[textarea:focus-visible]:outline-3 has-[textarea:focus-visible]:outline-offset-3 has-[textarea:focus-visible]:outline-loose short:bottom-2"
+        onSubmit={send}
+      >
         <label htmlFor="say" className="sr-only">Your message</label>
-        <TextArea className="short:h-12 short:resize-none" id="say" rows={2} maxLength={4000} placeholder="Say it however it comes out" value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={onKey} />
-        <Button type="submit" disabled={reply !== null || !draft.trim()}>Send</Button>
+        <textarea className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none py-2.5 leading-[1.4] outline-none placeholder:text-soft short:max-h-11" id="say" rows={1} maxLength={4000} placeholder="Say it however it comes out" value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={onKey} />
+        <button type="submit" aria-label="Send" title="Send" className="grid size-11 flex-none cursor-pointer place-items-center rounded-full bg-weft text-raw transition-opacity disabled:cursor-default disabled:opacity-35" disabled={reply !== null || !draft.trim()}>
+          <Glyph of="send" className="size-5 stroke-2" />
+        </button>
       </form>
       {chat.length > 0 && reply === null && (
         <LinkRow>
-          {!closing && <TextButton onClick={() => setClosing(true)}>I'm done for now</TextButton>}
+          {!closing && <TextButton onClick={() => setClosing(true)}>I’m done for now</TextButton>}
           <TextButton onClick={() => { update((s) => ({ ...s, chat: [] })); setRisk("none"); setClosing(false); }}>Delete this chat</TextButton>
         </LinkRow>
       )}

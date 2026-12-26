@@ -34,7 +34,7 @@ Add an Anthropic API key to `.env` to turn on Twine. Everything else works witho
 | Command | What it does |
 |---|---|
 | `npm test` | Runs the tests. No key needed |
-| `npm run test:browser` | Walks through the app and checks every screen at 14 sizes, in a real browser. Needs the app running and Playwright installed |
+| `npm run test:browser` | Walks through the app and checks every screen at 14 sizes, in a real browser. Needs the app running and Playwright installed. To save time, run `node tests/responsive.cjs` twice at once with `PART=1/2` and `PART=2/2` |
 | `npm run build` then `npm start` | Runs the production version |
 | `npm run eval:safety` | Measures the AI safety check on 100 messages. Needs a key and costs a little |
 
@@ -48,8 +48,10 @@ The repository is laid out for Vercel, though it hasn't been deployed there yet:
 - One small endpoint in `server/chat.ts`, shared by local development, `npm start` and Vercel
 - No database and no accounts. Entries stay in the browser, and only messages to Twine, with the survey answers, leave the device
 - Styling is Tailwind classes in the components. `src/styles.css` holds the theme: colours, text sizes and animations. Buttons, text boxes and other shared pieces are in `src/components/ui.tsx`
+- Titles are set in Marcellus and everything else in Overlock. Both are open fonts that ship with the app, so nothing loads from another site
+- The menu is `src/components/Header.tsx`. On a phone the tabs sit at the bottom, where a thumb can reach them. "Get help" stays at the top on every screen
 - Colours follow the time of day, chosen in `src/lib/sky.ts`. Use the theme's own names, such as `text-soft` or `bg-raw`, instead of Tailwind's fixed colours. They change with the sky, and a test keeps them readable
-- The thread is drawn in `src/lib/thread.ts`, and animation is reduced for people who ask their device for less motion
+- The thread is drawn in `src/lib/thread.ts`. It starts with four loops, and they come undone on days 5, 11, 17 and 22. Animation is reduced for people who ask their device for less motion
 - What each person sees first is decided in `src/lib/personal.ts`
 - Prompts in `src/lib/prompt.ts`, on-device safety patterns in `src/lib/safety.ts`
 

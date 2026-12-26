@@ -1,9 +1,11 @@
 import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
-import { Button, ButtonLink, cx, TextLink } from "../components/ui.tsx";
+import { Stars } from "../components/Stars.tsx";
+import { Button, ButtonLink } from "../components/ui.tsx";
+import { cx } from "../lib/cx.ts";
 import { slotAt, type Slot } from "../lib/personal.ts";
 import { setSky, skyFor } from "../lib/sky.ts";
 import { useStore } from "../lib/store.ts";
-import { drawThread, fit, lessMotion, springy } from "../lib/thread.ts";
+import { drawThread, fit, lessMotion, loosening, springy } from "../lib/thread.ts";
 import { clock } from "./Home.tsx";
 
 interface Scene { sky: Slot; tangle: number; title: string; body: string }
@@ -11,11 +13,11 @@ interface Scene { sky: Slot; tangle: number; title: string; body: string }
 /** Night to morning. The thread comes loose as the sky gets lighter. */
 const SCENES: Scene[] = [
   { sky: "night", tangle: 1, title: "It feels like one big knot.", body: "Strings is for the first weeks after a breakup." },
-  { sky: "night", tangle: 0.82, title: "For when you're about to text them", body: "Type it here instead. Then wait ten minutes." },
-  { sky: "night", tangle: 0.6, title: "For the nights that go on and on", body: "Put the thought down here. It'll keep until morning." },
+  { sky: "night", tangle: 0.82, title: "For when you’re about to text them", body: "Type it here instead. Then wait ten minutes." },
+  { sky: "night", tangle: 0.6, title: "For the nights that go on and on", body: "Put the thought down here. It’ll keep until morning." },
   { sky: "evening", tangle: 0.36, title: "For when you need your people", body: "A message to someone who loves you, already written." },
   { sky: "evening", tangle: 0.1, title: "One small thing a day", body: "Thirty days. No streaks to lose, no way to fall behind." },
-  { sky: "morning", tangle: 0, title: "It comes loose a little at a time.", body: "Tell us what you need, and we'll put that first." },
+  { sky: "morning", tangle: 0, title: "It comes loose a little at a time.", body: "Tell us what you need, and we’ll put that first." },
 ];
 const LAST = SCENES.length - 1;
 
@@ -46,7 +48,7 @@ function Countdown() {
     return () => cancelAnimationFrame(frame);
   }, []);
   return (
-    <p data-testid="countdown" className="col-start-1 row-start-1 animate-[arrive_1.4s_4s_both] self-center text-[clamp(3.5rem,11vw,6.5rem)] leading-none font-bold tabular-nums short:text-[3.25rem]">
+    <p data-testid="countdown" className="col-start-1 row-start-1 animate-[arrive_1.4s_4s_both] self-center text-[clamp(3.5rem,11vw,6.5rem)] leading-none tabular-nums short:text-[3.25rem]">
       {clock(left * 1000).padStart(5, "0")}
     </p>
   );
@@ -91,6 +93,7 @@ export function Landing() {
     const still = lessMotion();
     const spring = springy(c);
     let shown = 1;
+    const loosen = loosening(shown);
     let lift = 0;
     let beads = 0;
     let frame = 0;
@@ -119,7 +122,7 @@ export function Landing() {
       spring.step();
       const { w, h } = fit(c, ctx);
       drawThread(ctx, {
-        w, h, tangle: shown, time: still ? 0 : time, lift, beads, mid: 0.56, room: h * 0.8, pull: spring.pull,
+        w, h, tangle: shown, loops: still ? undefined : loosen(shown), time: still ? 0 : time, lift, beads, mid: 0.56, room: h * 0.8, pull: spring.pull,
         colour: css.getPropertyValue("--thread"), beadColour: css.getPropertyValue("--weft"),
       });
       frame = requestAnimationFrame(tick);
@@ -149,11 +152,7 @@ export function Landing() {
         onPointerDown={(e) => { pressed.current = { x: e.clientX, y: e.clientY }; }}
         onClick={tap}
       >
-        <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-1400 in-data-[sky=night]:opacity-100" aria-hidden="true">
-          {Array.from({ length: 36 }, (_, k) => (
-            <i key={k} className="absolute size-0.75 animate-twinkle rounded-full bg-weft opacity-20" style={{ left: `${(k * 61.8) % 100}%`, top: `${(k * 38.2 + k * k) % 78}%`, animationDelay: `${(k % 9) * 0.6}s` }} />
-          ))}
-        </div>
+        <Stars className="top-[9vh] h-[37vh]" />
         <div data-testid="scene-art" className="relative -mx-gut short:-mx-6">
           {/* The thread steps back while something is being said over it. */}
           <canvas ref={canvas} className={cx("absolute inset-0 size-full touch-pan-y transition-opacity duration-1200", at >= 1 && at <= 3 ? "opacity-42" : "opacity-100")} aria-hidden="true" />
@@ -178,7 +177,7 @@ export function Landing() {
                     <p className="text-sm text-soft">
                       {profile ? <>Already done it? <a href="#home">Open Strings</a></> : "Five quick questions. Skip any you like."}
                     </p>
-                    <p className="max-w-[56ch] text-xs text-soft [@media(max-height:640px)]:hidden">For adults. Strings isn't therapy or an emergency service. What you write stays in this browser, except your survey answers and anything you say to the AI.</p>
+                    <p className="max-w-[56ch] text-xs text-soft [@media(max-height:640px)]:hidden">For adults. Strings isn’t therapy or an emergency service. What you write stays in this browser, except your survey answers and anything you say to the AI.</p>
                   </>
                 )}
               </div>
@@ -198,7 +197,7 @@ export function Landing() {
             ))}
           </div>
           <Button look="quiet" onClick={next}>Keep going</Button>
-          <TextLink className="text-sm text-soft" href="#survey">Skip to the survey</TextLink>
+          <a data-tap className="inline-flex min-h-11 items-center text-sm text-soft" href="#survey">Skip to the survey</a>
         </div>
       </div>
     </section>

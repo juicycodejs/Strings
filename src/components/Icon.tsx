@@ -1,5 +1,5 @@
 import type { Need } from "../lib/personal.ts";
-import { cx } from "./ui.tsx";
+import { cx } from "../lib/cx.ts";
 
 /** Each one is drawn as if from a single length of thread. */
 const PATHS: Record<Need, string> = {
@@ -15,11 +15,20 @@ const PATHS: Record<Need, string> = {
 /** Icons in a list start one after another. */
 const WAITS = ["", "[animation-delay:.15s]", "[animation-delay:.3s]", "[animation-delay:.45s]"];
 
-/** Draws itself on arrival, and again when the row it's in is pointed at. */
-export function Icon({ of, place = 0 }: { of: Need; place?: number }) {
+/** Only the drawing. It draws itself on arrival, and again when its row is pointed at. */
+export function NeedMark({ of, className, place = 0 }: { of: Need; className?: string; place?: number }) {
   return (
-    <svg className="row-span-2 size-11 self-center overflow-visible fill-none stroke-thread stroke-[2.4]" viewBox="0 0 48 48" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className={cx("flex-none overflow-visible fill-none stroke-thread stroke-[2.6]", className)} viewBox="0 0 48 48" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path pathLength={1} strokeDasharray={1} className={cx("animate-draw group-hover:animate-redraw", WAITS[place])} d={PATHS[of]} />
     </svg>
+  );
+}
+
+/** The drawing in a ring, for the big choices. */
+export function Icon({ of, place = 0 }: { of: Need; place?: number }) {
+  return (
+    <span className="row-span-2 grid size-13 place-items-center rounded-full border border-hair bg-raw/45 transition-colors group-hover:border-thread" aria-hidden="true">
+      <NeedMark of={of} className="size-7" place={place} />
+    </span>
   );
 }

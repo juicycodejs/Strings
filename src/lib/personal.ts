@@ -59,18 +59,18 @@ export function rankNeeds(a: Answers, slot: Slot, outcomes: Pick<Outcome, "tool"
 
 const HARD_LINE: Record<Slot, string> = {
   morning: "Mornings are the hard part. Start small.",
-  day: "Daytime's the hard part. One hour at a time.",
+  day: "Daytime’s the hard part. One hour at a time.",
   evening: "This is your hard part of the day. You planned for it.",
-  night: "Nights are the hard part. You're not doing this one alone.",
+  night: "Nights are the hard part. You’re not doing this one alone.",
 };
 
 /** The line under the day count. Falls back to how far along they are. */
 export function headline(a: Answers, slot: Slot, day: number): string {
   if (a.hard.includes(slot)) return HARD_LINE[slot];
-  if (slot === "night") return "It's louder in the dark.";
-  if (day <= 3) return a.since === "longer" || a.since === "months" ? "It's still heavy, and you're still here." : "All knots. Just get through today.";
-  if (day <= 10) return "Still tangled, and that's normal.";
-  if (day <= 20) return "There's some slack in it now.";
+  if (slot === "night") return "It’s louder in the dark.";
+  if (day <= 3) return a.since === "longer" || a.since === "months" ? "It’s still heavy, and you’re still here." : "All knots. Just get through today.";
+  if (day <= 10) return "Still tangled, and that’s normal.";
+  if (day <= 20) return "There’s some slack in it now.";
   if (day < 30) return "Look how much has come loose.";
   return "Mostly thread now, hardly any knot.";
 }

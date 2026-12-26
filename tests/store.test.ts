@@ -48,6 +48,12 @@ test("new answers never rewrite days already lived", () => {
   }
 });
 
+test("steps saved with straight apostrophes still count as lived", () => {
+  const kept = ["Drink a glass of water", "Mute, don't stalk", "Move until you're warm"];
+  expect(titles(person({ kept })).slice(0, 3)).toEqual(["Drink a glass of water", "Mute, don’t stalk", "Move until you’re warm"]);
+  expect(new Set(titles(person({ kept }))).size).toBe(30);
+});
+
 test("suggests plain facts after three letters to them in a week", () => {
   const now = Date.now();
   const page = (kind: Page["kind"], daysAgo: number): Page => ({ id: "x", kind, text: "x", at: now - daysAgo * 86_400_000 });

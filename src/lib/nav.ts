@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { settle } from "./sky.ts";
 
 /**
@@ -39,6 +39,22 @@ export function restart(): void {
   if (entry().step !== undefined) history.back();
 }
 
+/** Starts a new view at the top, and takes a screen reader there too. */
+function arrive(): void {
+  scrollTo(0, 0);
+  settle();
+  document.querySelector("main")?.focus({ preventScroll: true });
+}
+
+/** For whatever swaps the view without a step: moving between screens, or starting the ten minutes. */
+export function useArrival(view: string): void {
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) first.current = false;
+    else arrive();
+  }, [view]);
+}
+
 /**
  * Which step of a screen is showing. Use `replace` when a step is finished and
  * going back to it would make no sense, such as a breathing exercise.
@@ -54,9 +70,7 @@ export function useStep(first: string): [string, (next: string, opts?: { replace
     if (opts.replace) history.replaceState({ ...entry(), step: next }, "");
     else history.pushState({ step: next, depth: ++depth }, "");
     setStep(next);
-    scrollTo(0, 0);
-    settle();
-    document.querySelector("main")?.focus({ preventScroll: true });
+    arrive();
   };
   return [step, go];
 }

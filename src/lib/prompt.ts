@@ -6,17 +6,17 @@ export type Mode = "listen" | "think" | "laugh";
 export const MODES: Record<Mode, { label: string; opener: string; prompt: string }> = {
   listen: {
     label: "Just listen",
-    opener: "I'm here. Start anywhere, even in the middle.",
+    opener: "I’m here. Start anywhere, even in the middle.",
     prompt: "They want to be heard. Reflect what they said in fresh words and stay with it. Don't give advice unless they ask.",
   },
   think: {
     label: "Help me think",
-    opener: "What's the knot you keep going back to?",
+    opener: "What’s the knot you keep going back to?",
     prompt: "They want help thinking something through. Separate facts from fears, and end with one small thing they could do in the next hour.",
   },
   laugh: {
     label: "Make me laugh",
-    opener: "Okay. Tell me the pettiest thing you miss, or the pettiest thing you don't.",
+    opener: "Okay. Tell me the pettiest thing you miss, or the pettiest thing you don’t.",
     prompt: "They want some lightness. Be playful, silly and warm: absurd questions, tiny games, mock awards. Never joke at their expense, and don't pile on the ex. If they turn serious, drop the jokes at once.",
   },
 };

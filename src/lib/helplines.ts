@@ -13,7 +13,8 @@ export interface Helpline {
 
 export interface CountryHelp {
   label: string;
-  emergency: string;
+  /** Every number that works. Empty when we can't know it. */
+  emergency: string[];
   crisis: Helpline[];
   abuse: Helpline[];
 }
@@ -22,7 +23,7 @@ export interface CountryHelp {
 export const HELP: Record<Country, CountryHelp> = {
   IN: {
     label: "India",
-    emergency: "112",
+    emergency: ["112"],
     crisis: [
       { name: "Tele-MANAS", contact: "14416", href: "tel:14416", note: "Free, day and night, in 20 Indian languages" },
     ],
@@ -32,7 +33,7 @@ export const HELP: Record<Country, CountryHelp> = {
   },
   US: {
     label: "United States",
-    emergency: "911",
+    emergency: ["911"],
     crisis: [
       { name: "988 Suicide & Crisis Lifeline", contact: "Call or text 988", href: "tel:988", note: "Free and confidential, day and night" },
     ],
@@ -42,10 +43,10 @@ export const HELP: Record<Country, CountryHelp> = {
   },
   GB: {
     label: "United Kingdom",
-    emergency: "999",
+    emergency: ["999"],
     crisis: [
       { name: "Samaritans", contact: "116 123", href: "tel:116123", note: "Free, day and night" },
-      { name: "Shout", contact: "Text 85258", href: "sms:85258", note: "If you'd rather text, day and night" },
+      { name: "Shout", contact: "Text 85258", href: "sms:85258", note: "If you’d rather text, day and night" },
     ],
     abuse: [
       { name: "National Domestic Abuse Helpline", contact: "0808 2000 247", href: "tel:08082000247", note: "Free and confidential, day and night" },
@@ -53,11 +54,11 @@ export const HELP: Record<Country, CountryHelp> = {
   },
   IE: {
     label: "Ireland",
-    emergency: "112 or 999",
+    emergency: ["112", "999"],
     crisis: [{ name: "Samaritans", contact: "116 123", href: "tel:116123", note: "Free, day and night" }],
     abuse: [],
   },
-  OTHER: { label: "Somewhere else", emergency: "your local emergency number", crisis: [], abuse: [] },
+  OTHER: { label: "Somewhere else", emergency: [], crisis: [], abuse: [] },
 };
 
 export const DIRECTORY: Helpline = {

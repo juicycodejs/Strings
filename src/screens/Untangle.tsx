@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Felt } from "../components/Felt.tsx";
-import { Button, Column, cx, Row } from "../components/ui.tsx";
+import { Button, Column, Row } from "../components/ui.tsx";
+import { cx } from "../lib/cx.ts";
 import { useStep } from "../lib/nav.ts";
 import { crossed, makePuzzle } from "../lib/tangle.ts";
 
@@ -55,7 +56,7 @@ export function Untangle() {
         ref={svg}
         viewBox={`0 0 ${S} ${S}`}
         data-testid="puzzle"
-        className="aspect-square w-full max-w-[min(640px,62vh)] touch-none justify-self-center rounded-2xl bg-raw select-none short:col-start-2 short:row-span-2 short:row-start-1 short:-mt-13 short:h-[calc(100vh-76px)] short:w-auto short:max-w-none"
+        className="aspect-square w-full max-w-[min(640px,62vh)] touch-none justify-self-center rounded-[1.75rem] border border-hair bg-raw/60 shadow-float select-none short:col-start-2 short:row-span-2 short:row-start-1 short:-mt-13 short:h-[calc(100vh-76px)] short:w-auto short:max-w-none"
         onPointerMove={move}
         onPointerUp={() => setHeld(null)}
         onPointerCancel={() => setHeld(null)}
@@ -90,7 +91,7 @@ export function Untangle() {
       </svg>
       <Row>
         {won ? <Button onClick={() => go(level + 1)}>Next knot</Button> : <Button look="quiet" onClick={() => go(level)}>New knot</Button>}
-        <Button look="quiet" onClick={() => setStep("done")}>I'm done</Button>
+        <Button look="quiet" onClick={() => setStep("done")}>I’m done</Button>
       </Row>
     </Column>
   );

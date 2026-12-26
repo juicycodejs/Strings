@@ -107,7 +107,7 @@ export function Calm() {
   if (view === "done") {
     return (
       <Column>
-        <h1>That's a bit more slack.</h1>
+        <h1>That’s a bit more slack.</h1>
         <Felt tool="calm" />
         <TextButton onClick={() => go("start")}>Go again</TextButton>
       </Column>
@@ -115,7 +115,7 @@ export function Calm() {
   }
   return (
     <Column>
-      <h1>Let's bring it down a notch.</h1>
+      <h1>Let’s bring it down a notch.</h1>
       <Needs
         choices={[
           { title: "Breathe with the string", body: "One minute. In as it rises, out as it falls.", onClick: () => go("breathe") },

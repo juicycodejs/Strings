@@ -18,7 +18,7 @@ const HELPS: [Help, string][] = [
 ];
 const SINCE: [Since, string][] = [["days", "In the last few days"], ["weeks", "In the last few weeks"], ["months", "A few months ago"], ["longer", "Longer ago than that"]];
 const WEIGHTS: [Weight, string][] = [
-  ["job", "I'm out of work too"], ["home", "We lived together"], ["friends", "We share friends"], ["family", "Family is hard right now"], ["afraid", "I was sometimes afraid of them"],
+  ["job", "I’m out of work too"], ["home", "We lived together"], ["friends", "We share friends"], ["family", "Family is hard right now"], ["afraid", "I was sometimes afraid of them"],
 ];
 
 interface Draft extends Answers { weights: Weight[]; country: Country; adult: boolean }
@@ -52,8 +52,8 @@ export function Survey() {
     return (
       <Shell tangle={1}>
         <form className="grid w-full max-w-160 content-start justify-items-start gap-6" onSubmit={(e: FormEvent) => { e.preventDefault(); if (at === 0) next(); }}>
-          <h1>{profile ? "Let's see what's changed." : "Let's make this yours."}</h1>
-          <p>Five quick questions, about a minute. Skip anything you don't feel like answering.</p>
+          <h1>{profile ? "Let’s see what’s changed." : "Let’s make this yours."}</h1>
+          <p>Five quick questions, about a minute. Skip anything you don’t feel like answering.</p>
           <Field>
             Where are you? This sets which helplines you see.
             <Select id="country" value={d.country} onChange={(e) => set({ country: e.target.value as Country })}>
@@ -62,12 +62,12 @@ export function Survey() {
           </Field>
           <label className="flex min-h-12 cursor-pointer items-start gap-3">
             <span className="relative my-px flex-none">
-              <input className="peer block size-6.5 cursor-pointer appearance-none rounded-sm border-[1.5px] border-edge bg-raw checked:border-thread checked:bg-thread" id="adult" type="checkbox" required checked={d.adult} onChange={(e) => set({ adult: e.target.checked })} />
+              <input className="peer block size-6.5 cursor-pointer appearance-none rounded-lg border border-edge bg-raw checked:border-thread checked:bg-thread" id="adult" type="checkbox" required checked={d.adult} onChange={(e) => set({ adult: e.target.checked })} />
               <svg className="pointer-events-none absolute inset-0 m-auto hidden size-[23px] fill-none stroke-white stroke-4 peer-checked:block" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
             </span>
-            I'm 18 or older, and I understand Strings isn't therapy or an emergency service.
+            I’m 18 or older, and I understand Strings isn’t therapy or an emergency service.
           </label>
-          <p className="text-sm text-soft">Your answers stay in this browser. If you talk to Twine, the AI, they're sent along so it knows what helps.</p>
+          <p className="text-sm text-soft">Your answers stay in this browser. If you talk to Twine, the AI, they’re sent along so it knows what helps.</p>
           <Row>
             <Button type="submit">Start</Button>
             {!profile && <TextButton type="button" disabled={!d.adult} onClick={() => setStep("done")}>I need it now, skip the questions</TextButton>}
@@ -83,7 +83,7 @@ export function Survey() {
     const thing = stepFor(journeyDay(made, today), made);
     return (
       <Shell tangle={0.3}>
-        <h1>Here's how yours starts.</h1>
+        <h1>Here’s how yours starts.</h1>
         <div className="grid w-full gap-10 wide:grid-cols-2 wide:gap-16">
           <div className="grid content-start justify-items-start gap-6">
             <h2>First on your screen {slot === "night" ? "tonight" : "right now"}</h2>
@@ -94,7 +94,7 @@ export function Survey() {
             <p><b>{thing.title}.</b> {thing.body}</p>
             <h2>And after that</h2>
             <p>The order changes with the time of day, and with what leaves you lighter. You can change your answers whenever you like.</p>
-            {d.weights.includes("afraid") && <Nudge>You said you were sometimes afraid of them. Strings won't nudge you towards contact, and <a href="#help">Get help</a> lists people who deal with exactly this.</Nudge>}
+            {d.weights.includes("afraid") && <Nudge>You said you were sometimes afraid of them. Strings won’t nudge you towards contact, and <a href="#help">Get help</a> lists people who deal with exactly this.</Nudge>}
             <Button
               onClick={() => {
                 update((s) => ({ ...s, profile: made }));
@@ -134,7 +134,7 @@ function Shell({ tangle, children }: { tangle: number; children: ReactNode }) {
   return (
     <>
       <Thread height="low" tangle={tangle} label="" />
-      <section className="mx-auto grid max-w-page justify-items-start gap-6 px-gut pt-2 short:gap-4">{children}</section>
+      <section className="mx-auto grid max-w-page justify-items-start gap-6 px-gut pt-4 short:gap-4">{children}</section>
     </>
   );
 }

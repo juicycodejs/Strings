@@ -55,7 +55,7 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   await page.click('button:has-text("Next")');
   await page.click('button:has-text("Next")');
   await page.click("text=Skip this one");
-  ok("shows what they'll get", await see("Here's how yours starts."));
+  ok("shows what they'll get", await see("Here’s how yours starts."));
   const promised = await choices.allInnerTexts();
   await page.click('button:has-text("Open Strings")');
   await see("What do you need right now?");
@@ -99,7 +99,7 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   ok("it still ends at the survey", await page.waitForSelector(`${scene} >> text=Take the survey`).then(() => true, () => false));
   await page.goto(URL + "#survey");
-  await see("Let's see what's changed.");
+  await see("Let’s see what’s changed.");
   ok("the survey keeps Back and drops the tabs", (await backButton.count()) === 1 && (await tabs.count()) === 0);
   await page.goto(URL + "#home");
   await see("What do you need right now?");
@@ -114,7 +114,7 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   await page.getByTestId("needs").locator("a").first().hover();
   ok("an icon draws itself again when pointed at", await page.waitForFunction(() => document.querySelector('[data-testid="needs"] path').getAnimations().some((a) => a.playState === "running"), null, { timeout: 1000 }).then(() => true, () => false));
 
-  await page.click("text=I can't sleep");
+  await page.click("text=I can’t sleep");
   ok("the sky dims for reading in bed", (await page.evaluate(() => document.documentElement.dataset.sky)) === "bed");
   await page.click("text=A bad dream woke me");
   await page.fill("#dream", "an empty station");
@@ -124,7 +124,7 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   ok("typed words are still there", (await page.inputValue("#dream")) === "an empty station");
   await back();
   ok("then to the menu", (await h1()).startsWith("Nights are"));
-  await page.click("text=My head won't stop");
+  await page.click("text=My head won’t stop");
   await page.fill("#parked", "rent");
   await page.click('button:has-text("Leave it here")');
   ok("dull word shows", await see("keep until morning"));
@@ -143,8 +143,15 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   ok("and forward", (await h1()).startsWith("Three things"));
 
   await page.goto(URL + "#write");
+  const corners = () => page.locator("#page").evaluate((e) => getComputedStyle(e).borderRadius);
+  const before = await corners();
   await page.fill("#page", "half a letter");
-  ok("a box keeps its rounded corners while typing", (await page.locator("#page").evaluate((e) => getComputedStyle(e).borderRadius)) === "16px");
+  ok("a box keeps its rounded corners while typing", parseFloat(before) > 8 && (await corners()) === before);
+  const height = () => page.locator("#page").evaluate((e) => e.clientHeight);
+  const short = await height();
+  await page.fill("#page", "one more line\n".repeat(30));
+  ok("and grows with the letter", (await height()) > short * 2);
+  await page.fill("#page", "half a letter");
   await back();
   await page.goto(URL + "#write");
   ok("half a letter survives leaving", (await page.inputValue("#page")) === "half a letter");
@@ -158,6 +165,31 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   await see("Kept, just for you.");
   await tabs.getByText("Write").click();
   ok("tapping the same tab starts over", await see("Get it out of your head."));
+
+  // The menu. `here` is the highlight that slides to the tab you're on.
+  const marked = () => page.evaluate(() => {
+    const tab = document.querySelector("nav [aria-current]").getBoundingClientRect();
+    const here = document.querySelector("[data-testid=here]").getBoundingClientRect();
+    return Math.abs(tab.left - here.left) < 2 && Math.abs(tab.width - here.width) < 2 && here.height > 30;
+  });
+  await page.goto(URL + "#journey");
+  await page.waitForTimeout(700);
+  ok("the highlight is behind the tab you're on", (await tabs.locator("[aria-current=page]").innerText()) === "Journey" && await marked());
+  await page.goto(URL + "#calm");
+  await page.waitForTimeout(700);
+  ok("a screen opened from Now keeps Now lit", (await tabs.locator("[aria-current]").innerText()) === "Now" && await marked());
+  const place = () => tabs.evaluate((e) => { const r = e.getBoundingClientRect(); return { above: r.top, below: innerHeight - r.bottom }; });
+  ok("on a phone the tabs are by your thumb", (await place()).below < 40);
+  await page.setViewportSize({ width: 1200, height: 800 });
+  ok("on a computer they're at the top", (await place()).above < 40);
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto(URL + "#pause");
+  await page.fill("#unsent", "one more line\n".repeat(30));
+  await page.click("text=Start ten minutes");
+  await see("Let the wave go past.");
+  ok("the ten minutes start at the top of the screen", (await page.evaluate(() => scrollY)) === 0);
+  await page.getByRole("link", { name: "Your data and settings" }).click();
+  ok("settings are one tap away", await see("Yours, and only here."));
 
   const fresh = await (await browser.newContext({ storageState: await page.context().storageState() })).newPage();
   await fresh.goto(URL + "#journey");

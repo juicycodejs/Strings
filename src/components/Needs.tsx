@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import type { Need } from "../lib/personal.ts";
+import { Glyph } from "./Glyph.tsx";
 import { Icon } from "./Icon.tsx";
-import { cx } from "./ui.tsx";
+import { cx } from "../lib/cx.ts";
 
 export interface Choice { title: string; body: ReactNode; icon?: Need; href?: string; onClick?: () => void }
 
@@ -11,7 +12,7 @@ export interface Choice { title: string; body: ReactNode; icon?: Need; href?: st
  */
 export function Needs({ choices, wide = false }: { choices: Choice[]; wide?: boolean }) {
   return (
-    <ul data-testid="needs" className={cx("w-full border-t border-hair", wide && "wide:grid wide:grid-cols-2 wide:gap-x-12 wide:border-t-0")}>
+    <ul data-testid="needs" className={cx("w-full border-t border-hair", wide && "wide:grid wide:grid-cols-2 wide:gap-x-14 wide:border-t-0")}>
       {choices.map((c, i) => (
         <li key={c.title} className={cx("border-b border-hair", wide && "wide:border-t wide:border-b-0")}>
           <Item {...c} place={i} />
@@ -24,15 +25,18 @@ export function Needs({ choices, wide = false }: { choices: Choice[]; wide?: boo
 function Item({ title, body, icon, href, onClick, place }: Choice & { place: number }) {
   const acts = href !== undefined || onClick !== undefined;
   const look = cx(
-    "grid w-full gap-x-4.5 gap-y-0.5",
-    icon && "grid-cols-[2.75rem_1fr] content-center",
-    acts ? "group cursor-pointer py-4.5 text-left text-base leading-[1.4] no-underline active:translate-y-px huge:text-control" : "py-4",
+    "grid items-center gap-x-4.5 gap-y-1",
+    icon && acts ? "grid-cols-[3.25rem_1fr_auto]" : icon ? "grid-cols-[3.25rem_1fr]" : "grid-cols-[1fr_auto]",
+    acts
+      ? "group -mx-3 w-[calc(100%+1.5rem)] cursor-pointer rounded-2xl px-3 py-5 text-left leading-[1.4] no-underline transition-colors hover:bg-raw/45"
+      : "w-full py-4.5",
   );
   const inside = (
     <>
       {icon && <Icon of={icon} place={place} />}
-      <b className="text-xl leading-control font-bold underline-offset-6 decoration-thread decoration-3 group-hover:underline">{title}</b>
-      <span className="text-soft">{body}</span>
+      <b className="font-display text-lg leading-[1.25] font-normal">{title}</b>
+      {acts && <Glyph of="next" className="col-start-[-2] row-span-2 row-start-1 size-5 text-soft transition-[translate,color] duration-300 group-hover:translate-x-1 group-hover:text-thread" />}
+      <span className={cx("self-start text-soft", icon && "col-start-2")}>{body}</span>
     </>
   );
   if (href !== undefined) return <a data-tap href={href} className={look}>{inside}</a>;

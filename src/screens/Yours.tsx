@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button, ButtonLink, Column, Row } from "../components/ui.tsx";
 import { useStore, wipe, type Tool } from "../lib/store.ts";
 
@@ -21,34 +21,44 @@ export function Yours() {
   return (
     <Column>
       <h1>Yours, and only here.</h1>
-      <p>Check-ins, letters, names and chats are stored in this browser. There's no account and no tracking. Only messages to Twine leave your device, along with your survey answers so it knows what helps.</p>
+      <p>Check-ins, letters, names and chats are stored in this browser. There’s no account and no tracking. Only messages to Twine leave your device, along with your survey answers so it knows what helps.</p>
       {rows.length > 0 && (
         <>
-          <h2>What's been helping</h2>
+          <h2>What’s been helping</h2>
           <ul className="grid gap-2.5">
             {rows.map((r) => <li key={r.t}><b>{NAMES[r.t]}</b> left you lighter {r.lighter} of {r.n} {r.n === 1 ? "time" : "times"}.</li>)}
           </ul>
         </>
       )}
-      <h2>Your answers</h2>
-      <p>They decide what comes first, which small thing you get each day, and how Twine talks to you.</p>
-      <ButtonLink look="quiet" href="#survey">Change my answers</ButtonLink>
-      <h2>Take it with you</h2>
-      <Button look="quiet" onClick={copy}>Copy everything</Button>
-      <p role="status">{copied === "yes" && "Copied. Paste it somewhere private."}{copied === "no" && "This browser didn't allow copying."}</p>
-      <h2>Start over</h2>
-      {sure ? (
-        <>
-          <p>This deletes every check-in, letter and chat. It can't be undone.</p>
-          <Row>
-            <Button onClick={() => { wipe(); location.hash = "home"; }}>Delete everything</Button>
-            <Button look="quiet" onClick={() => setSure(false)}>Keep it</Button>
-          </Row>
-        </>
-      ) : (
-        <Button look="quiet" onClick={() => setSure(true)}>Delete everything</Button>
-      )}
+      <div className="w-full border-b border-hair">
+        <Setting title="Your answers" body="They decide what comes first, which small thing you get each day, and how Twine talks to you.">
+          <ButtonLink look="quiet" href="#survey">Change my answers</ButtonLink>
+        </Setting>
+        <Setting title="Take it with you" body={copied === "yes" ? "Copied. Paste it somewhere private." : copied === "no" ? "This browser didn’t allow copying." : "A copy of everything you’ve written here."}>
+          <Button look="quiet" onClick={copy}>Copy everything</Button>
+        </Setting>
+        <Setting title="Start over" body={sure ? "This deletes every check-in, letter and chat. It can’t be undone." : "Clears Strings from this browser."}>
+          {sure ? (
+            <Row>
+              <Button onClick={() => { wipe(); location.hash = "home"; }}>Delete everything</Button>
+              <Button look="quiet" onClick={() => setSure(false)}>Keep it</Button>
+            </Row>
+          ) : <Button look="quiet" onClick={() => setSure(true)}>Delete everything</Button>}
+        </Setting>
+      </div>
       <p><a href="#about">What Strings is</a></p>
     </Column>
+  );
+}
+
+function Setting({ title, body, children }: { title: string; body: string; children: ReactNode }) {
+  return (
+    <section className="grid items-center gap-x-10 gap-y-5 border-t border-hair py-7 sm:grid-cols-[1fr_auto]">
+      <div className="grid gap-2">
+        <h2>{title}</h2>
+        <p className="text-soft" role="status">{body}</p>
+      </div>
+      <div className="justify-self-start">{children}</div>
+    </section>
   );
 }

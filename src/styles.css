@@ -18,32 +18,42 @@
 @property --loose { syntax: "<color>"; inherits: true; initial-value: #9fcbd8; }
 @property --edge { syntax: "<color>"; inherits: true; initial-value: #8290b8; }
 @property --hair { syntax: "<color>"; inherits: true; initial-value: #46527a; }
+@property --shade { syntax: "<color>"; inherits: true; initial-value: #070b1a; }
+/* The sun or moon: its light, and where it stands. */
+@property --glow { syntax: "<color>"; inherits: true; initial-value: #93a5dc33; }
+@property --sun-x { syntax: "<percentage>"; inherits: true; initial-value: 82%; }
+@property --sun-y { syntax: "<percentage>"; inherits: true; initial-value: 4%; }
 
 :root, [data-sky="night"] {
   color-scheme: dark;
   --sky-top: #1a2340; --sky-low: #2b3557; --raw: #141b33; --washed: #37436b;
   --weft: #eef0f8; --soft: #bcc5dd; --thread: #f2a9a0; --loose: #9fcbd8; --edge: #8290b8; --hair: #46527a;
+  --shade: #070b1a; --glow: #93a5dc33; --sun-x: 82%; --sun-y: 4%;
 }
 [data-sky="evening"] {
   color-scheme: dark;
   --sky-top: #343a5e; --sky-low: #574b6d; --raw: #2a2f4e; --washed: #50527a;
-  --weft: #faf4f3; --soft: #dcd3e0; --thread: #f8bfae; --loose: #b4dbe0; --edge: #a9a3c4; --hair: #6d6789;
+  --weft: #faf4f3; --soft: #dcd3e0; --thread: #f8bfae; --loose: #b4dbe0; --edge: #b0aacb; --hair: #6d6789;
+  --shade: #15162c; --glow: #d8705f30; --sun-x: 94%; --sun-y: 16%;
 }
 [data-sky="morning"] {
   color-scheme: light;
   --sky-top: #dfe4f3; --sky-low: #f8e6e0; --raw: #f6f2f7; --washed: #cfd5ec;
   --weft: #2c3352; --soft: #515a7c; --thread: #b4546a; --loose: #2f7088; --edge: #75799b; --hair: #c3c3da;
+  --shade: #6b6f9a; --glow: #fff0dcd9; --sun-x: 10%; --sun-y: 14%;
 }
 [data-sky="day"] {
   color-scheme: light;
   --sky-top: #d5e7ec; --sky-low: #edf3ea; --raw: #f4f8f6; --washed: #bcd8dc;
   --weft: #203a46; --soft: #456069; --thread: #ab5065; --loose: #256f84; --edge: #5f8088; --hair: #b4cccd;
+  --shade: #4f7480; --glow: #ffffffb3; --sun-x: 62%; --sun-y: -6%;
 }
 /* Dimmer still, for someone reading in bed. */
 [data-sky="bed"] {
   color-scheme: dark;
   --sky-top: #0f1629; --sky-low: #192139; --raw: #0c1222; --washed: #2b3654;
   --weft: #d3daea; --soft: #a4aec8; --thread: #d99a94; --loose: #8bb4c1; --edge: #6b78a0; --hair: #343f60;
+  --shade: #04070f; --glow: #93a5dc00; --sun-x: 82%; --sun-y: 4%;
 }
 
 /* ---- Theme ------------------------------------------------------------- */
@@ -64,26 +74,31 @@
   --color-edge: var(--edge);       /* button and box outlines */
   --color-hair: var(--hair);       /* thin dividing lines */
 
-  --shadow-float: 0 8px 30px color-mix(in srgb, var(--raw) 60%, transparent);
+  --shadow-float: 0 18px 44px -20px color-mix(in srgb, var(--shade) 70%, transparent);
+  --shadow-lift: 0 10px 22px -14px color-mix(in srgb, var(--shade) 90%, transparent);
+  --shadow-lifted: 0 16px 28px -14px color-mix(in srgb, var(--shade) 90%, transparent);
 }
 
 @theme {
-  --font-sans: Overlock, "Trebuchet MS", sans-serif;
+  --font-sans: Overlock, "Trebuchet MS", sans-serif;           /* for reading */
+  --font-display: Marcellus, "Palatino Linotype", Palatino, serif;  /* for titles */
 
   --text-*: initial;
   --text-xs: 0.875rem;
   --text-sm: 1rem;
-  --text-control: 1.125rem;
+  --text-control: 1.0625rem;
   --text-base: 1.1875rem;
   --text-base--line-height: 1.5;
-  --text-lg: 1.3125rem;
-  --text-xl: 1.5625rem;
-  --text-title: clamp(2rem, 6vw, 3rem);
+  --text-lg: 1.375rem;
+  --text-xl: 1.625rem;
+  --text-title: clamp(2.125rem, 6.2vw, 3.375rem);
 
-  --leading-title: 1.08;
+  --leading-title: 1.16;
   --leading-control: 1.2;
 
-  --spacing-gut: clamp(1rem, 4vw, 2.5rem);  /* space at the sides of every screen */
+  --spacing-gut: max(clamp(1rem, 4vw, 2.5rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  /* What the tabs take up at the bottom of a phone. */
+  --spacing-dock: calc(max(0.75rem, env(safe-area-inset-bottom)) + 4.25rem);  /* space at the sides of every screen */
   --container-read: 45rem;                  /* one comfortable column */
   --container-page: 70rem;                  /* two columns side by side */
 
@@ -108,6 +123,17 @@
 
 /* Short screens, mostly phones held sideways. */
 @custom-variant short (@media (max-height: 500px) and (orientation: landscape));
+/* Narrow and not sideways: the tabs sit at the bottom, under a thumb. */
+@custom-variant dock {
+  @media (max-width: 47.99rem) and (min-height: 500.01px), (max-width: 47.99rem) and (orientation: portrait) { @slot; }
+}
+
+/* The sky. The strips behind the header and the tabs paint the same piece of it, so words fade into it with no edge. */
+@utility sky {
+  background-image: radial-gradient(56rem 40rem at var(--sun-x) var(--sun-y), var(--glow), transparent), linear-gradient(var(--sky-top), var(--sky-low));
+  background-size: 100% 100dvh;
+  background-repeat: no-repeat;
+}
 
 /* ---- Animations -------------------------------------------------------- */
 
@@ -131,10 +157,11 @@
     /* Very large screens are usually read from further away. */
     @variant huge {
       --text-sm: 1.125rem;
-      --text-control: 1.3125rem;
+      --text-control: 1.25rem;
       --text-base: 1.375rem;
-      --text-xl: 1.875rem;
-      --text-title: 3.75rem;
+      --text-lg: 1.625rem;
+      --text-xl: 2rem;
+      --text-title: 4rem;
       --container-read: 52.5rem;
       --container-page: 85rem;
     }
@@ -144,19 +171,23 @@
   }
 
   html {
-    @apply scroll-pt-22.5 bg-low max-sm:scroll-pt-31.5 short:scroll-pt-16;
-    transition: --sky-top 1.4s, --sky-low 1.4s, --raw 1.4s, --washed 1.4s, --weft 1.4s, --soft 1.4s, --thread 1.4s, --loose 1.4s, --edge 1.4s, --hair 1.4s;
+    @apply scroll-pt-24 bg-low dock:scroll-pt-20 dock:scroll-pb-30 short:scroll-pt-18;
+    transition: --sky-top 1.4s, --sky-low 1.4s, --raw 1.4s, --washed 1.4s, --weft 1.4s, --soft 1.4s, --thread 1.4s, --loose 1.4s, --edge 1.4s, --hair 1.4s, --shade 1.4s, --glow 1.4s, --sun-x 2.4s, --sun-y 2.4s;
+    scrollbar-width: thin;
+    scrollbar-color: var(--edge) transparent;
   }
   body {
-    @apply overflow-x-clip text-base text-weft before:fixed before:inset-0 before:-z-1 before:bg-linear-to-b/srgb before:from-top before:to-low;
+    @apply overflow-x-clip text-base text-weft before:sky before:fixed before:inset-0 before:-z-1;
   }
+  ::selection { background: color-mix(in srgb, var(--thread) 34%, transparent); }
   * { @apply min-w-0; }
 
-  h1, h2 { @apply leading-title font-bold text-balance; }
-  h1 { @apply max-w-[18ch] text-title short:max-w-none; }
+  h1, h2 { @apply font-display leading-title font-normal text-balance; }
+  h1 { @apply max-w-[17ch] text-title short:max-w-none; }
   h2 { @apply text-xl; }
   p { @apply max-w-[60ch] text-pretty; }
-  a { @apply underline decoration-1 underline-offset-4 hover:decoration-thread; }
+  a { @apply underline decoration-edge decoration-1 underline-offset-4 transition-colors hover:decoration-thread; }
+  input, textarea { @apply caret-thread; }
   :focus-visible { @apply rounded-sm outline-3 outline-offset-3 outline-loose; }
 
   @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,6 @@
 # Strings: product brief
 
-Version 0.4, December 2026
+Version 0.6, December 2026
 
 ## Problem
 
@@ -22,6 +22,9 @@ Get through the next ten minutes, then the next thirty days.
 | A landing page, then five questions that can all be skipped | People should know what this is before answering anything personal, and someone in a bad moment can go straight in |
 | The landing page is a short story from night to morning | It shows what the app is for in six short lines, without a wall of text |
 | Colours follow the time of day, and stay dim at night | People use this in bed. A bright screen at 2am is unkind |
+| The thread has four loops, and one comes undone every five or six days | Progress people can see, that missing a day can't undo |
+| "Get help" is on every screen, and emergency numbers are one tap | Nobody should have to look for a number in a crisis |
+| On a phone the tabs are at the bottom | People will use this one-handed, often lying down |
 | Every question changes something people can see | Asking and not using the answer costs trust |
 | Answers change the order, never what's available | Someone's worst night may not match what they told us |
 | New answers don't change past days | Otherwise steps would show as done that weren't |
@@ -61,7 +64,6 @@ Time in the app is deliberately not a goal. **Ratings are stored on the device o
 1. People will open an app in the hard moment.
 2. They'll trust it with something private.
 3. It gives them something ChatGPT or a friend doesn't.
-
 4. The survey's order suits people better than a fixed one. The weights in `src/lib/personal.ts` are our own guesses.
 
 None of these has been tested with users. Version 0.2 drew on one person's account of what was hard and what helped, which is a start and not evidence. The plan is to give it to ten people who recently broke up and look at which button they press first, and when.

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Felt } from "../components/Felt.tsx";
 import { Support } from "../components/Support.tsx";
-import { Button, Column, Field, Nudge, Row, TextArea, TextButton } from "../components/ui.tsx";
+import { Button, Column, Disclosure, Field, Nudge, Row, TextArea, TextButton } from "../components/ui.tsx";
 import { useDraft, useStep } from "../lib/nav.ts";
 import { checkRisk } from "../lib/safety.ts";
 import { shouldSuggestFacts, update, useStore, type Page } from "../lib/store.ts";
 
 const KINDS: Record<Page["kind"], { label: string; prompt: string; saved: string }> = {
-  them: { label: "To them", prompt: "Say what you'd never send.", saved: "Letter to them" },
+  them: { label: "To them", prompt: "Say what you’d never send.", saved: "Letter to them" },
   me: { label: "To me", prompt: "What would you say to a friend who felt like this?", saved: "Letter to me" },
   facts: { label: "Just today", prompt: "Only what happened today. What you ate, where you went, who you saw. No feelings needed.", saved: "A day" },
   dream: { label: "A dream", prompt: "", saved: "A dream with a new ending" },
@@ -71,7 +71,7 @@ export function Write() {
       </Row>
       {kind === "them" && shouldSuggestFacts(pages) && (
         <Nudge>
-          You've written to them a few times this week. For some people, going over it again keeps it raw, and plain notes about the day help more.{" "}
+          You’ve written to them a few times this week. For some people, going over it again keeps it raw, and plain notes about the day help more.{" "}
           <TextButton inline onClick={() => setKind("facts")}>Write about today instead</TextButton>
         </Nudge>
       )}
@@ -91,11 +91,10 @@ export function Write() {
           <ul className="w-full border-t border-hair">
             {[...pages].reverse().map((p) => (
               <li key={p.id} className="border-b border-hair">
-                <details>
-                  <summary className="min-h-12 cursor-pointer py-3">{KINDS[p.kind].saved}, {new Date(p.at).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</summary>
+                <Disclosure title={<span><b>{KINDS[p.kind].saved}</b> <span className="text-soft">{new Date(p.at).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</span></span>}>
                   <p className="wrap-anywhere whitespace-pre-wrap">{p.text}</p>
                   <TextButton onClick={() => update((s) => ({ ...s, pages: s.pages.filter((x) => x.id !== p.id) }))}>Delete this page</TextButton>
-                </details>
+                </Disclosure>
               </li>
             ))}
           </ul>

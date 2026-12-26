@@ -3,7 +3,7 @@ import { dueThisMorning } from "../lib/night.ts";
 import { checkRisk } from "../lib/safety.ts";
 import { update, useStore, type Parked } from "../lib/store.ts";
 import { Support } from "./Support.tsx";
-import { Button, Column, Field, Row, TextArea } from "./ui.tsx";
+import { Button, Card, Field, Row, TextArea } from "./ui.tsx";
 
 const drop = (id: string) => update((s) => ({ ...s, parked: s.parked.filter((p) => p.id !== id) }));
 
@@ -29,7 +29,7 @@ function Dream({ dream }: { dream: Parked }) {
         <Button disabled={!ending.trim()} onClick={save}>Keep the new ending</Button>
         <Button look="quiet" onClick={() => drop(dream.id)}>Forget the dream</Button>
       </Row>
-      <p className="text-sm text-soft">Leave this one alone if the dream replays something that really happened and it still frightens you. That's worth doing with a professional.</p>
+      <p className="text-sm text-soft">Leave this one alone if the dream replays something that really happened and it still frightens you. That’s worth doing with a professional.</p>
     </>
   );
 }
@@ -41,16 +41,18 @@ export function Morning() {
   const item = due[0];
   if (!item) return null;
   return (
-    <Column full className="mb-6 animate-arrive">
-      <h2>{item.kind === "dream" ? "You had a bad dream" : "You left this here in the night"}</h2>
-      {item.kind === "dream" ? <Dream key={item.id} dream={item} /> : (
-        <>
-          <p className="wrap-anywhere whitespace-pre-wrap">{item.text}</p>
-          <p>How does it look in daylight? If there's one small thing to do about it, do that today. If not, let it go.</p>
-          <Button onClick={() => drop(item.id)}>I'm done with it</Button>
-        </>
-      )}
-      {due.length > 1 && <p className="text-sm text-soft">{due.length - 1} more after this.</p>}
-    </Column>
+    <div className="mx-auto mb-12 max-w-page animate-arrive px-gut">
+      <Card className="max-w-read">
+        <h2>{item.kind === "dream" ? "You had a bad dream" : "You left this here in the night"}</h2>
+        {item.kind === "dream" ? <Dream key={item.id} dream={item} /> : (
+          <>
+            <p className="wrap-anywhere whitespace-pre-wrap">{item.text}</p>
+            <p>How does it look in daylight? If there’s one small thing to do about it, do that today. If not, let it go.</p>
+            <Button onClick={() => drop(item.id)}>I’m done with it</Button>
+          </>
+        )}
+        {due.length > 1 && <p className="text-sm text-soft">{due.length - 1} more after this.</p>}
+      </Card>
+    </div>
   );
 }

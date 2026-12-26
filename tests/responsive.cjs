@@ -5,7 +5,10 @@
  */
 const { chromium } = require("playwright");
 const URL = process.env.STRINGS_URL || "http://localhost:3000/";
-const SIZES = [[320, 568], [360, 740], [375, 812], [430, 932], [568, 320], [600, 960], [641, 900], [768, 1024], [844, 390], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440]];
+const ALL = [[320, 568], [360, 740], [375, 812], [430, 932], [568, 320], [600, 960], [641, 900], [768, 1024], [844, 390], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440]];
+// PART=1/2 and PART=2/2 share the sizes out between two runs at the same time.
+const [part, of] = (process.env.PART || "1/1").split("/").map(Number);
+const SIZES = ALL.filter((_, i) => i % of === part - 1);
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const now = Date.now();
 const STATE = {
@@ -18,8 +21,8 @@ const STATE = {
 };
 const click = (t) => async (p) => p.click(t);
 const VIEWS = {
-  home: [], pause: [], "pause+running": [click("text=Start ten minutes")], talk: [], "talk+help": [async (p) => { await p.fill("#say", "he keeps threatening to post my pictures"); await p.click("text=Send"); await p.waitForSelector("#support"); }],
-  calm: [], "calm+breathe": [click("text=Breathe with the string")], untangle: [], write: [], journey: [], help: [], yours: [], about: [], night: [],
+  home: [], pause: [], "pause+running": [click("text=Start ten minutes")], talk: [], "talk+help": [async (p) => { await p.fill("#say", "he keeps threatening to post my pictures"); await p.click("[aria-label=Send]"); await p.waitForSelector("#support"); }],
+  calm: [], "calm+breathe": [click("text=Breathe with the string")], untangle: [], write: [], "write+open": [click("summary >> nth=0")], journey: [], "journey+list": [click("text=See check-ins as a list")], help: [], yours: [], about: [], night: [],
   "night+dream": [click("text=A bad dream")], "night+word": [click("text=My head"), click("text=Skip this")], people: [], "setoff+all": [click("text=Something online"), click("text=Will I always")],
 };
 
@@ -29,13 +32,21 @@ const inspect = () => {
   if (document.documentElement.scrollWidth > w) out.push(`scrolls sideways by ${document.documentElement.scrollWidth - w}`);
   for (const el of document.querySelectorAll("main *, header *")) {
     const r = el.getBoundingClientRect();
-    if (!r.width || !r.height || el.closest(".sr-only, svg, input[type=radio]")) continue;
+    if (!r.width || !r.height || !el.checkVisibility() || el.closest(".sr-only, svg, input[type=radio]")) continue;
     const name = `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 20)} "${(el.textContent || "").trim().slice(0, 24)}"`;
     if (r.right > w + 1 || r.left < -1) out.push(`off the edge: ${name}`);
     if (el.matches("button, select, nav a, [data-tap]") && r.height < 43.5) out.push(`small target ${Math.round(r.height)}px: ${name}`);
     if (el.matches("button, h1, h2, nav a, [data-tap]") && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline") out.push(`text spills: ${name}`);
   }
-  const top = document.querySelector("header").getBoundingClientRect().height;
+  const box = (e) => e.getBoundingClientRect();
+  const touch = (a, b, gap = 0) => a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom && b.top < a.bottom;
+  const parts = [...document.querySelectorAll("header > a, header > nav, header > div")].map(box);
+  if (parts.some((a, i) => parts.slice(i + 1).some((b) => touch(a, b, 6)))) out.push("parts of the header run into each other");
+  const moods = [...document.querySelectorAll("input[name=mood]")].map((i) => box(i.parentElement.lastElementChild));
+  if (moods.some((a, i) => i && touch(a, moods[i - 1], 2))) out.push("the names of the moods run together");
+  const here = document.querySelector("[data-testid=here]"), tab = document.querySelector("nav [aria-current]");
+  if (tab && Math.abs(box(here).left - box(tab).left) > 2) out.push("the highlight isn't behind the tab you're on");
+  const top = box(document.querySelector("header")).height;
   if (top > innerHeight * 0.25) out.push(`header takes ${Math.round((top / innerHeight) * 100)}% of the height`);
   const say = document.querySelector("form:has(#say)");
   if (say && (say.getBoundingClientRect().height + top) > innerHeight * 0.6) out.push("header and message box leave too little room to read");
@@ -56,6 +67,17 @@ const inspect = () => {
   }
   const string = document.querySelector("[data-testid=breath]");
   if (string && string.getBoundingClientRect().bottom > innerHeight) out.push("breathing string is cut off");
+  // Tabs at the bottom float over the page, so the end of it has to scroll clear of them.
+  const nav = document.querySelector("header nav");
+  if (nav && getComputedStyle(nav).position === "fixed") {
+    const y = scrollY;
+    scrollTo({ top: 1e6, behavior: "instant" });
+    const low = Math.max(...[...document.querySelectorAll("main :is(h1, h2, h3, p, li, a, button, input, textarea)")].filter((e) => e.checkVisibility()).map((e) => box(e).bottom));
+    if (low > box(nav).top - 8) out.push(`the tabs cover the last ${Math.round(low - box(nav).top + 8)}px`);
+    scrollTo({ top: 0, behavior: "instant" });
+    if (say && box(say).bottom > box(nav).top - 4) out.push("the tabs cover the message box");
+    scrollTo({ top: y, behavior: "instant" });
+  }
   return out;
 };
 
@@ -68,6 +90,8 @@ const inspect = () => {
     await context.addInitScript((s) => { if (!sessionStorage.seen) { sessionStorage.seen = 1; if (s) localStorage.setItem("strings.v1", JSON.stringify(s)); } }, STATE);
     const check = async (page, name) => {
       checked++;
+      // Look at where things come to rest, not at how they get there.
+      await page.evaluate(() => document.getAnimations().forEach((a) => a.effect.getComputedTiming().endTime !== Infinity && a.finish()));
       for (const issue of await page.evaluate(inspect)) found.set(`${name}: ${issue}`, [...(found.get(`${name}: ${issue}`) || []), `${width}x${height}`]);
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name.replace("+", "-")}-${width}x${height}.png` });
     };
