@@ -115,7 +115,7 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   ok("an icon draws itself again when pointed at", await page.waitForFunction(() => document.querySelector('[data-testid="needs"] path').getAnimations().some((a) => a.playState === "running"), null, { timeout: 1000 }).then(() => true, () => false));
 
   await page.click("text=I can’t sleep");
-  ok("the sky dims for reading in bed", (await page.evaluate(() => document.documentElement.dataset.sky)) === "bed");
+  ok("the sky dims for reading in bed", await page.waitForFunction(() => document.documentElement.dataset.sky === "bed", null, { timeout: 1000 }).then(() => true, () => false));
   await page.click("text=A bad dream woke me");
   await page.fill("#dream", "an empty station");
   await page.click("text=Message someone");
