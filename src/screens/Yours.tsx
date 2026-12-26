@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Button, ButtonLink, Column, Row } from "../components/ui.tsx";
+import { PreviewTools } from "../components/PreviewTools.tsx";
 import { useStore, wipe, type Tool } from "../lib/store.ts";
 
 const NAMES: Record<Tool, string> = { pause: "Pausing", talk: "Talking to Twine", calm: "Calming down", untangle: "Untangling", write: "Writing", people: "Reaching out to someone", setoff: "Getting past a reminder" };
@@ -37,6 +38,9 @@ export function Yours() {
         <Setting title="Take it with you" body={copied === "yes" ? "Copied. Paste it somewhere private." : copied === "no" ? "This browser didn’t allow copying." : "A copy of everything you’ve written here."}>
           <Button look="quiet" onClick={copy}>Copy everything</Button>
         </Setting>
+        <PreviewTools>
+          {(tools) => <Setting title="This preview" body="Whoever you share it with starts fresh. They can’t see anything you’ve written.">{tools}</Setting>}
+        </PreviewTools>
         <Setting title="Start over" body={sure ? "This deletes every check-in, letter and chat. It can’t be undone." : "Clears Strings from this browser."}>
           {sure ? (
             <Row>
