@@ -38,7 +38,7 @@ export function recent(chat: ChatTurn[], max = 40): ChatTurn[] {
 }
 
 export function Talk() {
-  const { chat, profile, people } = useStore();
+  const { chat, profile, people, plan } = useStore();
   const [mode, setMode] = useState<Mode>(answersOf(profile!).helps.includes("laughing") ? "laugh" : "listen");
   const [draft, setDraft] = useDraft("say");
   const [reply, setReply] = useState<string | null>(null);
@@ -79,7 +79,7 @@ export function Talk() {
     let got = "";
     try {
       await askTwine(
-        { messages: recent(turns), mode, day: journeyDay(profile!), weights: profile!.weights, ...answersOf(profile!), late: isNight(), hasPeople: people.length > 0, signal: abort.signal },
+        { messages: recent(turns), mode, day: journeyDay(profile!), weights: profile!.weights, ...answersOf(profile!), late: isNight(), hasPeople: people.length > 0, hasPlan: plan !== null, signal: abort.signal },
         (ev) => {
           if (ev.type === "text") setReply((got += ev.text));
           if (ev.type === "risk") setRisk((r) => moreSerious(r, ev.risk));

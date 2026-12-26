@@ -1,18 +1,17 @@
 import type { ReactNode } from "react";
-import type { Need } from "../lib/personal.ts";
 import { Glyph } from "./Glyph.tsx";
-import { Icon } from "./Icon.tsx";
+import { Icon, type IconName } from "./Icon.tsx";
 import { cx } from "../lib/cx.ts";
 
-export interface Choice { title: string; body: ReactNode; icon?: Need; href?: string; onClick?: () => void }
+export interface Choice { title: string; body: ReactNode; icon?: IconName; href?: string; onClick?: () => void }
 
 /**
  * Big choices, each with a line of explanation. One with nowhere to go is only
- * for reading. `wide` puts them in two columns when there's room.
+ * for reading. `wide` puts them in columns when there's room.
  */
-export function Needs({ choices, wide = false }: { choices: Choice[]; wide?: boolean }) {
+export function Needs({ choices, wide = false, testid = "needs" }: { choices: Choice[]; wide?: boolean | 3; testid?: string }) {
   return (
-    <ul data-testid="needs" className={cx("w-full border-t border-hair", wide && "wide:grid wide:grid-cols-2 wide:gap-x-14 wide:border-t-0")}>
+    <ul data-testid={testid} className={cx("w-full border-t border-hair", wide && "wide:grid wide:gap-x-14 wide:border-t-0", wide === 3 ? "wide:grid-cols-3" : wide && "wide:grid-cols-2")}>
       {choices.map((c, i) => (
         <li key={c.title} className={cx("border-b border-hair", wide && "wide:border-t wide:border-b-0")}>
           <Item {...c} place={i} />

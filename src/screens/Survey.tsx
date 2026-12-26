@@ -72,6 +72,7 @@ export function Survey() {
             <Button type="submit">Start</Button>
             {!profile && <TextButton type="button" disabled={!d.adult} onClick={() => setStep("done")}>I need it now, skip the questions</TextButton>}
           </Row>
+          {!profile && <p className="text-sm text-soft">Used Strings before? <a href="#backup">Bring your words back</a></p>}
         </form>
       </Shell>
     );

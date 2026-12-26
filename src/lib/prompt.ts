@@ -52,7 +52,7 @@ When it's serious
 - If they talk about hurting someone else, stay calm, don't help with it, encourage distance from that person right now, and suggest talking to someone immediately.
 - If they say they're under 18, tell them kindly that Strings is for adults and encourage them to talk to an adult they trust or a helpline for young people.`;
 
-export interface Context extends Answers { mode: Mode; day: number; weights: Weight[]; late: boolean; hasPeople: boolean }
+export interface Context extends Answers { mode: Mode; day: number; weights: Weight[]; late: boolean; hasPeople: boolean; hasPlan: boolean }
 
 const WEIGHT_TEXT: Record<Weight, string> = {
   job: "they are also out of work",
@@ -83,7 +83,7 @@ const HELP_TEXT: Record<Help, string> = {
   laughing: "laughing",
 };
 
-export function contextFor({ mode, day, weights, late, hasPeople, since, hard, triggers, helps }: Context): string {
+export function contextFor({ mode, day, weights, late, hasPeople, hasPlan, since, hard, triggers, helps }: Context): string {
   const about = weights.map((w) => WEIGHT_TEXT[w]);
   if (since) about.push(SINCE_TEXT[since]);
   if (hard.length) about.push(`the hardest time is ${hard.map((h) => (h === "day" ? "daytime" : h)).join(" and ")}`);
@@ -94,6 +94,7 @@ export function contextFor({ mode, day, weights, late, hasPeople, since, hard, t
     `This is day ${day} of their time in Strings.`,
     late ? "It's the middle of the night where they are." : "",
     hasPeople ? "They've saved people they trust in the app, under “I need my people”." : "",
+    hasPlan ? "They've made a plan for bad nights, and the app has it. If tonight sounds hard, suggest opening it. You can't see what's in it." : "",
     about.length ? `They told the app that ${about.join("; ")}. Use it to choose what to suggest. Don't recite it back to them.` : "",
   ].filter(Boolean).join("\n");
 }

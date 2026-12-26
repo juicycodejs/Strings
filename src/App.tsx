@@ -3,16 +3,20 @@ import { Glyph } from "./components/Glyph.tsx";
 import { Header } from "./components/Header.tsx";
 import { cx } from "./lib/cx.ts";
 import { goBack, startTracking, useArrival } from "./lib/nav.ts";
+import { isNight } from "./lib/night.ts";
 import { setSky, skyFor } from "./lib/sky.ts";
 import { useStore } from "./lib/store.ts";
+import { Backup } from "./screens/Backup.tsx";
 import { Calm } from "./screens/Calm.tsx";
 import { Help } from "./screens/Help.tsx";
 import { Home } from "./screens/Home.tsx";
 import { Landing } from "./screens/Landing.tsx";
 import { Journey } from "./screens/Journey.tsx";
+import { Mute } from "./screens/Mute.tsx";
 import { Night } from "./screens/Night.tsx";
 import { Pause } from "./screens/Pause.tsx";
 import { People } from "./screens/People.tsx";
+import { Plan } from "./screens/Plan.tsx";
 import { SetOff } from "./screens/SetOff.tsx";
 import { Talk } from "./screens/Talk.tsx";
 import { Untangle } from "./screens/Untangle.tsx";
@@ -20,7 +24,7 @@ import { Survey } from "./screens/Survey.tsx";
 import { Write } from "./screens/Write.tsx";
 import { Yours } from "./screens/Yours.tsx";
 
-const SCREENS = { home: Home, pause: Pause, talk: Talk, calm: Calm, untangle: Untangle, write: Write, journey: Journey, help: Help, yours: Yours, night: Night, people: People, setoff: SetOff, survey: Survey, about: Landing };
+const SCREENS = { home: Home, pause: Pause, talk: Talk, calm: Calm, untangle: Untangle, write: Write, journey: Journey, help: Help, yours: Yours, night: Night, people: People, setoff: SetOff, survey: Survey, about: Landing, plan: Plan, mute: Mute, backup: Backup };
 type Name = keyof typeof SCREENS;
 
 const current = (): Name => {
@@ -42,8 +46,8 @@ export function App() {
     };
   }, []);
 
-  // Help never waits behind the survey.
-  const landing = screen === "about" || (!profile && screen !== "help" && screen !== "survey");
+  // Help never waits behind the survey, and nor does getting your words back.
+  const landing = screen === "about" || (!profile && !["help", "survey", "backup"].includes(screen));
   const Screen = landing ? Landing : SCREENS[screen];
   // The landing page and the survey stand on their own, even for someone who
   // is already set up and comes back to look.
@@ -52,7 +56,7 @@ export function App() {
   // The landing page paints its own sky as you scroll.
   useEffect(() => {
     if (landing) return;
-    const paint = () => setSky(screen === "night" ? "bed" : skyFor());
+    const paint = () => setSky(screen === "night" || (screen === "plan" && isNight()) ? "bed" : skyFor());
     paint();
     const t = setInterval(paint, 60_000);
     return () => clearInterval(t);

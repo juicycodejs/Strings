@@ -175,7 +175,7 @@ export function Landing() {
                   <>
                     <ButtonLink size="big" className="animate-glow" href="#survey">Take the survey</ButtonLink>
                     <p className="text-sm text-soft">
-                      {profile ? <>Already done it? <a href="#home">Open Strings</a></> : "Five quick questions. Skip any you like."}
+                      {profile ? <>Already done it? <a href="#home">Open Strings</a></> : <>Five quick questions. Used Strings before? <a href="#backup">Bring your words back</a></>}
                     </p>
                     <p className="max-w-[56ch] text-xs text-soft [@media(max-height:640px)]:hidden">For adults. Strings isn’t therapy or an emergency service. What you write stays in this browser, except your survey answers and anything you say to the AI.</p>
                   </>

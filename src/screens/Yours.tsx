@@ -2,22 +2,19 @@ import { useState, type ReactNode } from "react";
 import { Button, ButtonLink, Column, Row } from "../components/ui.tsx";
 import { PreviewTools } from "../components/PreviewTools.tsx";
 import { useStore, wipe, type Tool } from "../lib/store.ts";
+import { dated } from "./Backup.tsx";
 
 const NAMES: Record<Tool, string> = { pause: "Pausing", talk: "Talking to Twine", calm: "Calming down", untangle: "Untangling", write: "Writing", people: "Reaching out to someone", setoff: "Getting past a reminder" };
 
 export function Yours() {
   const s = useStore();
   const [sure, setSure] = useState(false);
-  const [copied, setCopied] = useState<"yes" | "no" | null>(null);
   const rows = (Object.keys(NAMES) as Tool[])
     .map((t) => {
       const all = s.outcomes.filter((o) => o.tool === t);
       return { t, n: all.length, lighter: all.filter((o) => o.felt === "lighter").length };
     })
     .filter((r) => r.n > 0);
-
-  const copy = () =>
-    navigator.clipboard.writeText(JSON.stringify(s, null, 2)).then(() => setCopied("yes"), () => setCopied("no"));
 
   return (
     <Column>
@@ -35,13 +32,16 @@ export function Yours() {
         <Setting title="Your answers" body="They decide what comes first, which small thing you get each day, and how Twine talks to you.">
           <ButtonLink look="quiet" href="#survey">Change my answers</ButtonLink>
         </Setting>
-        <Setting title="Take it with you" body={copied === "yes" ? "Copied. Paste it somewhere private." : copied === "no" ? "This browser didn’t allow copying." : "A copy of everything you’ve written here."}>
-          <Button look="quiet" onClick={copy}>Copy everything</Button>
+        <Setting title="Backup" body={s.savedAt ? `Last saved on ${dated(s.savedAt)}.` : "Your words are only in this browser. Save a copy, or bring one back."}>
+          <ButtonLink look="quiet" href="#backup">Save or bring back</ButtonLink>
+        </Setting>
+        <Setting title="Your plan for bad nights" body={s.plan ? "Open it to see it or change it." : "What helps, who to call and what to keep out of reach."}>
+          <ButtonLink look="quiet" href="#plan">{s.plan ? "Open my plan" : "Make a plan"}</ButtonLink>
         </Setting>
         <PreviewTools>
           {(tools) => <Setting title="This preview" body="Whoever you share it with starts fresh. They can’t see anything you’ve written.">{tools}</Setting>}
         </PreviewTools>
-        <Setting title="Start over" body={sure ? "This deletes every check-in, letter and chat. It can’t be undone." : "Clears Strings from this browser."}>
+        <Setting title="Start over" body={sure ? "This deletes everything you’ve written, and your plan. Only a backup could bring it back." : "Clears Strings from this browser."}>
           {sure ? (
             <Row>
               <Button onClick={() => { wipe(); location.hash = "home"; }}>Delete everything</Button>

@@ -32,7 +32,7 @@ The studies below were read as abstracts and summaries in search results, not in
 
 ## What to add next, and what to leave out
 
-A second round, for version 0.6. None of this has been built. It's here to help choose.
+A second round, for version 0.6. The first three were built in version 0.7, and the rest are still ideas.
 
 | Idea | Advice | Why |
 |---|---|---|
@@ -48,6 +48,21 @@ A second round, for version 0.6. None of this has been built. It's here to help 
 | An always-on AI companion | Leave out | In a four-week trial of 981 people, those who used a chatbot most fared worst, including on loneliness ([Fang et al., 2025](https://arxiv.org/html/2503.17473v2)) |
 | An AI that plays the ex | Leave out | It works against letting go, and no study testing it was found |
 | Volunteers, channels and voice rooms | Leave out for now | They need trained moderators at all hours. A 2024 Mashable investigation found safety problems on a large peer support service ([summary](https://healthjournalism.org/blog/2024/06/how-a-mashable-senior-reporter-exposed-hidden-dangers-of-online-teen-peer-support-forums/)) |
+
+### What building them turned up
+
+**The plan can't be the well-known one.** The Stanley-Brown Safety Plan is copyrighted, and putting it or a changed version of it in a website needs [written permission](https://suicidesafetyplan.com/forms/). Ours is four questions of our own. The studies above were about plans made with professionals, so they aren't evidence that ours works.
+
+**A Home Screen copy starts empty.** On an iPhone, a site opened from the Home Screen keeps its own storage, [separate from Safari's](https://openpwa.net/lab/behaviour/storage-isolation-and-cookie-copy/). Anyone who moves there without a backup would think they'd lost everything, so the app says to save one first.
+
+**Where the muting steps come from.** Each company's help pages, as shown in search results on 26 December 2026. Nobody has tried every step on a real phone yet.
+
+- [Instagram](https://about.instagram.com/blog/tips-and-tricks/restrict-mute-block-report-guide), [Snapchat](https://help.snapchat.com/hc/en-us/articles/7012323873940-How-to-Mute-a-Friend-s-Story-on-Snapchat) and [X](https://help.x.com/en/using-x/x-mute): each says the other person isn't told
+- WhatsApp: [muting a status](https://faq.whatsapp.com/2591456361101386/?locale=en_US) and [archiving a chat](https://faq.whatsapp.com/1426887324388733/?cms_platform=android)
+- Facebook: [unfollowing](https://www.messenger.com/help/190078864497547) and [taking a break](https://www.facebook.com/help/1638212473101795). These pages don't say whether the other person is told
+- [Google Photos](https://support.google.com/photos/answer/9454489?hl=en-GB&co=GENIE.Platform%3DAndroid) and [Photos on iPhone](https://support.apple.com/guide/personal-safety/feature-a-person-place-memory-ipsa4c9edc62/web)
+
+**Keep the evidence.** Advice for people facing abuse is to [save messages before deleting anything](https://www.techsafety.org/documentationtips). So the guide mutes instead of blocking, and says to take screenshots first.
 
 ## Other apps
 

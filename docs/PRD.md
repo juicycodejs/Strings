@@ -1,6 +1,6 @@
 # Strings: product brief
 
-Version 0.6, December 2026
+Version 0.7, December 2026
 
 ## Problem
 
@@ -32,6 +32,12 @@ Get through the next ten minutes, then the next thirty days.
 | Night worries come back in daylight, never before | Nothing gets solved at 3am, and writing down tasks at bedtime helped people fall asleep sooner in one study |
 | No rating question on the night screen | The right ending there is putting the phone down |
 | "I need my people" on the first screen | Friends and family should come before the AI |
+| A plan for bad nights is made by day, and comes first at night | Thinking is hard at 2am. At night it sits above everything else, with someone to call |
+| Asking for a plan at night gets a reminder in the morning | Nobody should be filling in forms at 3am |
+| The plan is our own four questions, not a clinical form | The best-known form needs written permission, and ours hasn't been checked by a clinician |
+| The muting guide appears where the urge does | After a pause for looking, after something online, and on the daily step about muting |
+| Backups are a file the person keeps | An iPhone can clear a site after a week away, and with no accounts there's nothing to recover from |
+| Bringing a backup back adds to what's there | An old file must never wipe out something written yesterday |
 | "Why me?" gets a different question, not an answer | Abstract "why" thinking feeds rumination. Concrete thinking eases it |
 | A pause for checking profiles as well as texting | Monitoring an ex online is linked to more distress and less growth |
 | No streaks. The count of urges ridden out only goes up | Losing a streak at a low point adds shame |

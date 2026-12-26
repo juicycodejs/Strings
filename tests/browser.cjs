@@ -13,7 +13,8 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   const page = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage();
   page.setDefaultTimeout(4000);
   page.on("pageerror", (e) => ok(`no page error: ${e}`, false));
-  const h1 = () => page.locator("h1").first().innerText();
+  // Waits for the heading, because a screen takes a moment to change after a tap.
+  const titled = (start, on = page) => on.waitForFunction((x) => document.querySelector("h1")?.textContent.startsWith(x), start).then(() => true, () => false);
   const backButton = page.getByRole("button", { name: "Back", exact: true });
   const tabs = page.getByRole("navigation");
   const back = () => backButton.click();
@@ -120,16 +121,16 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   await page.fill("#dream", "an empty station");
   await page.click("text=Message someone");
   await back();
-  ok("back to the step, not the start of the screen", (await h1()).startsWith("That was a dream"));
+  ok("back to the step, not the start of the screen", await titled("That was a dream"));
   ok("typed words are still there", (await page.inputValue("#dream")) === "an empty station");
   await back();
-  ok("then to the menu", (await h1()).startsWith("Nights are"));
+  ok("then to the menu", await titled("Nights are"));
   await page.click("text=My head won’t stop");
   await page.fill("#parked", "rent");
   await page.click('button:has-text("Leave it here")');
   ok("dull word shows", await see("keep until morning"));
   await back();
-  ok("a finished step is skipped", (await h1()).startsWith("Nights are"));
+  ok("a finished step is skipped", await titled("Nights are"));
   await back();
   ok("then home", await see("What do you need right now?"));
 
@@ -138,9 +139,9 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   await page.click("text=Next");
   await page.click("text=Next");
   await page.goBack();
-  ok("the browser's own back steps too", (await h1()).startsWith("Four things"));
+  ok("the browser's own back steps too", await titled("Four things"));
   await page.goForward();
-  ok("and forward", (await h1()).startsWith("Three things"));
+  ok("and forward", await titled("Three things"));
 
   await page.goto(URL + "#write");
   const corners = () => page.locator("#page").evaluate((e) => getComputedStyle(e).borderRadius);
@@ -195,6 +196,85 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   await fresh.goto(URL + "#journey");
   await fresh.getByRole("button", { name: "Back", exact: true }).click();
   ok("opened directly, Back goes home", await fresh.waitForSelector("text=What do you need right now?").then(() => true, () => false));
+  // A backup, lost and brought back. The browser is wiped in between, as an iPhone might.
+  const evening = new Date(2026, 11, 26, 19, 30).getTime();
+  const at = async (time, state) => {
+    const c = await browser.newContext({ viewport: { width: 375, height: 800 }, acceptDownloads: true });
+    const p = await c.newPage();
+    p.setDefaultTimeout(4000);
+    p.on("pageerror", (e) => ok(`no page error: ${e}`, false));
+    await p.clock.install({ time });
+    await p.goto(URL);
+    if (state) await p.evaluate((x) => localStorage.setItem("strings.v1", JSON.stringify(x)), state);
+    await p.goto(URL + "?b#home");
+    return p;
+  };
+  const text = (p, t) => p.waitForSelector(`text=${t}`).then(() => true, () => false);
+  const me = await at(evening, { v: 1, profile, pages: [{ id: "a", kind: "me", text: "The dog on the bus", at: evening - 1000 }], checkIns: [{ date: "2026-12-24", mood: 2, note: "" }] });
+  await me.getByTestId("calmer").getByText("Keep your words safe").click();
+  const [download] = await Promise.all([me.waitForEvent("download"), me.click('button:has-text("Save a backup")')]);
+  ok("a backup is saved with the date in its name", download.suggestedFilename() === "strings-backup-2026-12-26.json");
+  ok("and the screen says when", await text(me, "Last saved on Saturday"));
+  const file = await download.path();
+  await me.evaluate(() => localStorage.clear());
+  await me.goto(URL + "?c");
+  await me.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await me.clock.runFor(2000);
+  await me.click("text=Bring your words back");
+  ok("someone whose browser was cleared can get back in without the survey", await text(me, "Choose your backup"));
+  await me.setInputFiles("#backup-file", { name: "x.json", mimeType: "application/json", buffer: Buffer.from('{"a":1}') });
+  ok("the wrong file is turned away kindly", await text(me, "That doesn’t look like a Strings backup"));
+  await me.setInputFiles("#backup-file", file);
+  ok("the right one says what's in it", await text(me, "It has 1 page you wrote and 1 check-in."));
+  await me.click('button:has-text("Bring it back")');
+  await me.click("text=Open Strings");
+  ok("they carry on from the same day", await titled("Day 7.", me));
+  await me.goto(URL + "?d#write");
+  await me.click("summary >> nth=0");
+  ok("with their words", await text(me, "The dog on the bus"));
+
+  // A plan, made in the evening and there at night.
+  await me.goto(URL + "?e#plan");
+  await me.click("text=Make my plan");
+  await me.click("text=Breathe with the string");
+  await me.click('button:has-text("Next")');
+  await me.fill("#plan-person", "Riya");
+  await me.click('button:has-text("Add")');
+  await me.fill("#phone-0", "+91 98765 43210");
+  await me.click('button:has-text("Next")');
+  await me.click("text=Anything I could hurt myself with");
+  ok("helplines appear beside the hardest answer", await text(me, "Ask someone to hold on to it for you"));
+  await me.click('button:has-text("Next")');
+  await me.click("text=Don’t decide anything tonight.");
+  await me.click("text=Finish my plan");
+  ok("the plan has a number to tap", (await me.locator('a:has-text("Riya")').getAttribute("href")) === "tel:+919876543210");
+  const saved = await me.evaluate(() => JSON.parse(localStorage.getItem("strings.v1")));
+  await me.goto(URL + "?f#home");
+  await text(me, "For a calmer moment");
+  ok("it stays out of the way in the evening", (await me.locator("text=You planned for this.").count()) === 0);
+  const night = await at(new Date(2026, 11, 26, 23, 30).getTime(), saved);
+  ok("and comes first at night", await text(night, "You planned for this."));
+  ok("without scrolling, even on a small phone", await night.setViewportSize({ width: 375, height: 667 }).then(() => night.locator("text=Open my plan").evaluate((e) => e.getBoundingClientRect().bottom < document.querySelector("nav").getBoundingClientRect().top)));
+  ok("with someone to call", (await night.locator('a:has-text("Call Riya")').getAttribute("href")) === "tel:+919876543210");
+  ok("and nothing to sort out", (await night.locator("text=For a calmer moment").count()) === 0);
+
+  // No plan yet: ask at night, make it in the morning.
+  const wish = await at(new Date(2026, 11, 26, 23, 30).getTime(), { v: 1, profile });
+  await wish.goto(URL + "?g#night");
+  await wish.click("text=Remind me in the morning");
+  await text(wish, "Okay. It’ll be waiting");
+  const later = await at(new Date(2026, 11, 27, 8, 0).getTime(), await wish.evaluate(() => JSON.parse(localStorage.getItem("strings.v1"))));
+  ok("a reminder asked for at night arrives in the morning", await text(later, "You wanted a plan for nights like that"));
+  await later.click('button:has-text("Make my plan")');
+  ok("and opens the plan", await text(later, "A plan for bad nights."));
+
+  // The muting guide, from the step that suggests it.
+  await me.goto(URL + "?h#mute");
+  await me.click("text=Instagram");
+  await me.click("text=I’ve muted them on Instagram");
+  await me.goto(URL + "?i#home");
+  ok("muted apps are counted", await text(me, "Done in 1 app."));
+
   await page.goto(URL + "#people");
   await page.screenshot({ path: process.env.SHOT || "/dev/null", type: "png" }).catch(() => {});
   await browser.close();

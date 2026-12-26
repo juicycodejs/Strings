@@ -15,6 +15,8 @@ Strings is a web app for adults in the first weeks after a breakup. It opens wit
 | "Take my mind off it" | A puzzle about untangling knots |
 | "I need to get this out" | Unsent letters you can keep or let unravel |
 
+For calmer moments there's a plan for bad nights, a guide to muting an ex in seven places, and backups people can keep and bring back. A plan made by day comes first on the screen at night.
+
 New people see a landing page, then five questions they can skip. The answers, the time of day and what has left them lighter decide what comes first, which small task they get each day, and what Twine knows about them. A daily check-in and one small task a day run underneath. People who are also out of work get a version that covers that.
 
 **Strings is not therapy or an emergency service.** It hasn't been reviewed by a clinician yet. See [docs/SAFETY.md](docs/SAFETY.md) for what has to happen before a public launch.
@@ -47,6 +49,8 @@ The repository is laid out for Vercel, though it hasn't been deployed there yet:
 - React, TypeScript and Tailwind CSS in `src/`
 - One small endpoint in `server/chat.ts`, shared by local development, `npm start` and Vercel
 - No database and no accounts. Entries stay in the browser, and only messages to Twine, with the survey answers, leave the device
+- Browsers can clear what a site has saved, so people can keep a backup as a file. `src/lib/backup.ts` checks every part of a file before letting it in, and adds it to what's there instead of replacing it
+- The muting steps are in `src/lib/mute.ts`, and the questions in the plan are in `src/lib/plan.ts`. Read [docs/SAFETY.md](docs/SAFETY.md) before changing the plan
 - Styling is Tailwind classes in the components. `src/styles.css` holds the theme: colours, text sizes and animations. Buttons, text boxes and other shared pieces are in `src/components/ui.tsx`
 - Titles are set in Marcellus and everything else in Overlock. Both are open fonts that ship with the app, so nothing loads from another site
 - The menu is `src/components/Header.tsx`. On a phone the tabs sit at the bottom, where a thumb can reach them. "Get help" stays at the top on every screen

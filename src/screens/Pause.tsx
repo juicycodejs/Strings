@@ -34,6 +34,7 @@ export function Pause() {
             ? ridden > 1 ? `That’s ${ridden} times now. The number only goes up. There’s no streak to lose.` : "That’s one. The number only goes up. There’s no streak to lose."
             : "Nothing resets. If the reply hurts, or never comes, come back here first."}
         </p>
+        {waves.at(-1)?.kind === "look" && <p>Want fewer moments like this one? <a href="#mute">Make it harder to look</a>.</p>}
         <Felt tool="pause" />
       </Column>
     );

@@ -3,12 +3,13 @@ import { Felt } from "../components/Felt.tsx";
 import { Button, ButtonLink, Column, Row, TextButton } from "../components/ui.tsx";
 import { useStep } from "../lib/nav.ts";
 
+const ONLINE = "Something online";
 const WHAT: [string, string][] = [
   ["A couple", "Look somewhere else, or cross the road. You’re allowed to walk away from other people’s happiness for a while."],
   ["A film or a show", "Switch it off. You don’t have to finish it. Put on something with no love story: animals, cooking, football."],
   ["A song", "Skip it. If it’s on somewhere you can’t control, step outside until it’s over."],
   ["A place", "Leave if you can. If you can’t, find one thing here that has nothing to do with them."],
-  ["Something online", "Close the app and put the phone in another room for ten minutes. People post the good five seconds."],
+  [ONLINE, "Close the app and put the phone in another room for ten minutes. People post the good five seconds."],
 ];
 
 const THOUGHTS: [string, string, string][] = [
@@ -41,6 +42,7 @@ export function SetOff() {
       {what !== null && (
         <>
           <p role="status">{WHAT[what]![1]}</p>
+          {WHAT[what]![0] === ONLINE && <p>If it was them, <a href="#mute">mute them</a>, so it can’t happen twice.</p>}
           <h2>What’s it saying to you now?</h2>
           <Row role="group" aria-label="The thought">
             {THOUGHTS.map(([label], i) => <Button key={label} look="choice" aria-pressed={thought === i} onClick={() => setThought(i)}>{label}</Button>)}

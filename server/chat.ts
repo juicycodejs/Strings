@@ -18,6 +18,7 @@ const Body = z.object({
   helps: z.array(z.enum(["people", "writing", "busy", "quiet", "laughing"])).max(5).default([]),
   late: z.boolean().default(false),
   hasPeople: z.boolean().default(false),
+  hasPlan: z.boolean().default(false),
   messages: z
     .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(6000) }))
     .min(1)

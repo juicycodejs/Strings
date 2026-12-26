@@ -70,6 +70,16 @@ test("tells the AI when it's late, without naming anyone", async () => {
   expect(system).toContain("talking to people they love");
 });
 
+test("the AI hears that there's a plan, never what's in it", async () => {
+  const { client, seen } = await fake({});
+  await events(await handleChat(post("bad night", { hasPlan: true, plan: { line: "secret words", people: [{ name: "Riya", phone: "12345" }] } }), client));
+  await events(await handleChat(post("bad night"), client));
+  const [withPlan, without] = seen.filter((s) => s.stream).map((s) => JSON.stringify(s));
+  expect(withPlan).toContain("made a plan for bad nights");
+  expect(withPlan).not.toMatch(/secret words|Riya|12345/);
+  expect(without).not.toContain("made a plan for bad nights");
+});
+
 test("shows help before the AI answers when the words are plain", async () => {
   const { client } = await fake({});
   expect((await events(await handleChat(post("I want to kill myself"), client)))[0]).toEqual({ type: "risk", risk: "self_harm" });

@@ -9,7 +9,7 @@ const TABS: { to: string; label: string; icon: GlyphName }[] = [
   { to: "journey", label: "Journey", icon: "journey" },
 ];
 /** Screens you reach from Now keep it lit, so you can tell where you are. */
-const FROM_NOW = ["pause", "calm", "untangle", "night", "people", "setoff"];
+const FROM_NOW = ["pause", "calm", "untangle", "night", "people", "setoff", "plan", "mute", "backup"];
 
 /**
  * On a computer this is one row. On a phone the tabs float at the bottom,

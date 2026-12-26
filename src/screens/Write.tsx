@@ -14,7 +14,7 @@ const KINDS: Record<Page["kind"], { label: string; prompt: string; saved: string
 };
 
 export function Write() {
-  const { pages } = useStore();
+  const { pages, savedAt } = useStore();
   const [kind, setKind] = useState<Page["kind"]>("them");
   const [text, setText] = useDraft("page");
   const [going, setGoing] = useState<string | null>(null);
@@ -56,6 +56,9 @@ export function Write() {
       <Column>
         <h1>{step === "gone" ? "Gone. Nobody has it now, not even us." : "Kept, just for you."}</h1>
         <Felt tool="write" />
+        {step === "kept" && (savedAt ?? 0) < Date.now() - 7 * 86_400_000 && (
+          <p className="text-sm text-soft">It’s only in this browser. <a href="#backup">Save a backup</a>, so it can’t get lost.</p>
+        )}
         <TextButton onClick={() => history.back()}>Write something else</TextButton>
       </Column>
     );

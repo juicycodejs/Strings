@@ -34,6 +34,12 @@ function Dream({ dream }: { dream: Parked }) {
   );
 }
 
+const TITLES: Record<Parked["kind"], string> = {
+  worry: "You left this here in the night",
+  dream: "You had a bad dream",
+  plan: "You wanted a plan for nights like that",
+};
+
 /** What was put down in the night, handed back in daylight, one at a time. */
 export function Morning() {
   const { parked } = useStore();
@@ -43,8 +49,16 @@ export function Morning() {
   return (
     <div className="mx-auto mb-12 max-w-page animate-arrive px-gut">
       <Card className="max-w-read">
-        <h2>{item.kind === "dream" ? "You had a bad dream" : "You left this here in the night"}</h2>
-        {item.kind === "dream" ? <Dream key={item.id} dream={item} /> : (
+        <h2>{TITLES[item.kind]}</h2>
+        {item.kind === "dream" ? <Dream key={item.id} dream={item} /> : item.kind === "plan" ? (
+          <>
+            <p>It takes a few minutes: what helps, who to call, and what to keep out of reach. Then it’s ready when you need it.</p>
+            <Row>
+              <Button onClick={() => { drop(item.id); location.hash = "plan"; }}>Make my plan</Button>
+              <Button look="quiet" onClick={() => drop(item.id)}>Not today</Button>
+            </Row>
+          </>
+        ) : (
           <>
             <p className="wrap-anywhere whitespace-pre-wrap">{item.text}</p>
             <p>How does it look in daylight? If there’s one small thing to do about it, do that today. If not, let it go.</p>

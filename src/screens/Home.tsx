@@ -5,11 +5,13 @@ import { Morning } from "../components/Morning.tsx";
 import { Needs } from "../components/Needs.tsx";
 import { Stars } from "../components/Stars.tsx";
 import { Thread } from "../components/Thread.tsx";
-import { Button, Card, Chip, Column, Row } from "../components/ui.tsx";
+import { Button, ButtonLink, Card, Chip, Column, Row } from "../components/ui.tsx";
 import { stepFor } from "../lib/journey.ts";
 import { answered, answersOf, headline, rankNeeds, slotAt, type Need } from "../lib/personal.ts";
-import { journeyDay, update, useStore } from "../lib/store.ts";
+import { dial, wantsPlan } from "../lib/plan.ts";
+import { journeyDay, localDate, update, useStore, type Plan } from "../lib/store.ts";
 import { useNow } from "../lib/useNow.ts";
+import { dated } from "./Backup.tsx";
 
 export const NEEDS: Record<Need, { to: string; title: string; body: string }> = {
   night: { to: "night", title: "I can’t sleep", body: "For a loud head, a bad dream, or lying there for ages." },
@@ -28,7 +30,8 @@ export function clock(ms: number): string {
 }
 
 export function Home() {
-  const { profile, pause, stepsDone, outcomes } = useStore();
+  const state = useStore();
+  const { profile, pause, stepsDone, outcomes, plan, muted, savedAt } = state;
   const now = useNow(pause !== null);
   const answers = answersOf(profile!);
   const slot = slotAt();
@@ -44,6 +47,8 @@ export function Home() {
       <div className="mx-auto max-w-page px-gut pt-[clamp(1.75rem,6vw,4rem)] pb-2 short:pt-3">
         <h1>{slot === "night" ? "Night" : "Day"} {day}. {headline(answers, slot, day)}</h1>
       </div>
+      {/* Above the thread, so nobody has to scroll for it on a bad night. */}
+      {wantsPlan(state, slot === "night", localDate()) && <Planned plan={plan!} night={slot === "night"} />}
       <div className="relative isolate">
         <Stars className="inset-y-0 -z-1" />
         <Thread tangle={tangle} label={`A thread, ${Math.round(tangle * 100)} percent tangled`} />
@@ -76,17 +81,51 @@ export function Home() {
           <p className="text-soft">One small thing for today</p>
           <h2>{step.title}</h2>
           <p>{step.body}</p>
-          <Button
-            look={done ? "quiet" : "solid"}
-            className="mt-auto"
-            aria-pressed={done}
-            onClick={() => update((s) => ({ ...s, stepsDone: done ? s.stepsDone.filter((d) => d !== stepId) : [...s.stepsDone, stepId] }))}
-          >
-            {done ? <><Glyph of="check" className="-ml-1 size-5 stroke-2 text-thread" />Done today</> : "Mark as done"}
-          </Button>
+          <Row className="mt-auto">
+            <Button
+              look={done ? "quiet" : "solid"}
+              aria-pressed={done}
+              onClick={() => update((s) => ({ ...s, stepsDone: done ? s.stepsDone.filter((d) => d !== stepId) : [...s.stepsDone, stepId] }))}
+            >
+              {done ? <><Glyph of="check" className="-ml-1 size-5 stroke-2 text-thread" />Done today</> : "Mark as done"}
+            </Button>
+            {step.guide && !done && <ButtonLink look="quiet" href={`#${step.guide}`}>Show me how</ButtonLink>}
+          </Row>
         </Card>
         <CheckInForm />
       </div>
+      {/* Nobody should be sorting things out in the middle of the night. */}
+      {slot !== "night" && (
+        <Column full className="mt-14">
+          <h2>For a calmer moment</h2>
+          <Needs
+            wide={3}
+            testid="calmer"
+            choices={[
+              { icon: "plan", href: "#plan", title: "A plan for bad nights", body: plan ? "It’s made. Strings puts it first when night comes." : "What helps and who to call, ready before you need it." },
+              { icon: "mute", href: "#mute", title: "Make it harder to look", body: muted.length ? `Done in ${muted.length} ${muted.length === 1 ? "app" : "apps"}. They can’t surprise you there.` : "Mute them in the apps you use. They aren’t told." },
+              { icon: "keep", href: "#backup", title: "Keep your words safe", body: savedAt ? `Last saved on ${dated(savedAt)}.` : "Save a copy, in case this browser clears them." },
+            ]}
+          />
+        </Column>
+      )}
     </>
+  );
+}
+
+/** What they decided on a better day, before anything else. */
+function Planned({ plan, night }: { plan: Plan; night: boolean }) {
+  const ally = plan.people.find((a) => dial(a.phone));
+  return (
+    <div className="mx-auto max-w-page animate-arrive px-gut py-5 short:py-3">
+      <Card className="max-w-read">
+        <h2>{night ? "You planned for this." : "You have a plan for days like this."}</h2>
+        {plan.line.trim() && <p className="border-l-2 border-thread pl-5 font-display text-lg leading-[1.35] wrap-anywhere">{plan.line}</p>}
+        <Row>
+          <ButtonLink href="#plan">Open my plan</ButtonLink>
+          {ally && <ButtonLink look="quiet" href={dial(ally.phone)!}><Glyph of="phone" className="-ml-1 size-5" />Call {ally.name}</ButtonLink>}
+        </Row>
+      </Card>
+    </div>
   );
 }

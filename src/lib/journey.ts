@@ -3,14 +3,14 @@ import { answersOf } from "./personal.ts";
 import type { Profile, Weight } from "./store.ts";
 
 type Tag = Help | Slot | Trigger | Weight;
-/** `fixed` steps belong to their day. `tags` say who should get a step sooner. */
-export interface Step { title: string; body: string; fixed?: true; tags?: Tag[] }
+/** `fixed` steps belong to their day. `tags` say who should get a step sooner. `guide` is a screen that shows how. */
+export interface Step { title: string; body: string; fixed?: true; tags?: Tag[]; guide?: "mute" }
 
 /** Small, finishable things. Doing beats analysing. */
 export const STEPS: Step[] = [
   { title: "Drink a glass of water", body: "Then eat something, even if it’s toast. Today only has to be got through.", fixed: true },
   { title: "Tell one person who loves you", body: "Four words will do: “We broke up. Rough.” You don’t have to explain, and you don’t have to be alone with it.", tags: ["people", "alone"] },
-  { title: "Mute, don’t stalk", body: "Mute their profile and stories. You can undo it later. Nobody gets told.", tags: ["profile"] },
+  { title: "Mute, don’t stalk", body: "Mute their profile and stories. You can undo it later. Nobody gets told.", tags: ["profile"], guide: "mute" },
   { title: "Change your sheets", body: "Fresh bed, tidier corner. Make the place you cry in a little kinder.", tags: ["night"] },
   { title: "Pick three things with no love story", body: "A nature series, a heist film, a cooking channel. Have them ready, so tonight doesn’t surprise you with a wedding.", tags: ["couples"] },
   { title: "Move the photos", body: "Not delete. Move them to a folder you’d have to go looking for.", tags: ["profile", "songs"] },

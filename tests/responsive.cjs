@@ -17,11 +17,16 @@ const STATE = {
   pages: [{ id: "a", kind: "them", text: "word ".repeat(80), at: now }, { id: "b", kind: "me", text: "W".repeat(90), at: now }],
   outcomes: [{ tool: "calm", felt: "lighter", at: now }], waves: [{ kind: "text", rode: true, at: now }], stepsDone: [1, 2],
   chat: [{ role: "user", content: "Averylongwordwithoutanyspaces".repeat(4) }, { role: "assistant", content: "What happened today, before the message? ".repeat(3) }],
-  people: ["Mum", "Alexandria-Josephine", "Sam", "Priyanka", "Uncle Bartholomew"], parked: [], pause: null,
+  people: ["Mum", "Alexandria-Josephine", "Sam", "Priyanka", "Uncle Bartholomew"], parked: [], pause: null, savedAt: now, muted: ["x"],
+  plan: { helps: ["Breathe with the string", "A lamp on and something dull to watch"], people: [{ name: "Alexandria-Josephine", phone: "+44 7700 900123" }, { name: "Uncle Bartholomew", phone: "" }], away: ["Alcohol", "Anything I could hurt myself with", "Averylongwordwithoutanyspaces"], line: "Averylongwordwithoutanyspaces ".repeat(3), at: 1 },
 };
+/** The main screen differs by hour, so look at both. */
+const HOURS = { "home+day": 13, "home+night": 23, "plan+night": 23 };
 const click = (t) => async (p) => p.click(t);
 const VIEWS = {
-  home: [], pause: [], "pause+running": [click("text=Start ten minutes")], talk: [], "talk+help": [async (p) => { await p.fill("#say", "he keeps threatening to post my pictures"); await p.click("[aria-label=Send]"); await p.waitForSelector("#support"); }],
+  "home+day": [], "home+night": [], "plan+night": [], plan: [], "plan+helps": [click("text=Change my plan")], "plan+people": [click("text=Change my plan"), click('button:has-text("Next")')], "plan+away": [click("text=Change my plan"), click('button:has-text("Next")'), click('button:has-text("Next")')],
+  "plan+line": [click("text=Change my plan"), click('button:has-text("Next")'), click('button:has-text("Next")'), click('button:has-text("Next")')], mute: [], "mute+open": [click("text=Google Photos")], backup: [], "backup+paste": [click("text=Paste a copy instead"), async (p) => p.fill("#backup-text", JSON.stringify(STATE))],
+  pause: [], "pause+running": [click("text=Start ten minutes")], talk: [], "talk+help": [async (p) => { await p.fill("#say", "he keeps threatening to post my pictures"); await p.click("[aria-label=Send]"); await p.waitForSelector("#support"); }],
   calm: [], "calm+breathe": [click("text=Breathe with the string")], untangle: [], write: [], "write+open": [click("summary >> nth=0")], journey: [], "journey+list": [click("text=See check-ins as a list")], help: [], yours: [], about: [], night: [],
   "night+dream": [click("text=A bad dream")], "night+word": [click("text=My head"), click("text=Skip this")], people: [], "setoff+all": [click("text=Something online"), click("text=Will I always")],
 };
@@ -98,6 +103,7 @@ const inspect = () => {
     for (const [name, steps] of Object.entries(VIEWS)) {
       const page = await context.newPage();
       page.setDefaultTimeout(5000);
+      if (HOURS[name]) await page.clock.setFixedTime(new Date().setHours(HOURS[name], 0));
       await page.goto(`${URL}#${name.split("+")[0]}`);
       const early = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (early > 0) found.set(`${name}: jumps sideways while loading`, [...(found.get(`${name}: jumps sideways while loading`) || []), `${width}x${height}`]);
@@ -115,6 +121,8 @@ const inspect = () => {
       await plain.waitForTimeout(1300);
       await check(plain, `landing+${i}`);
     }
+    await plain.goto(URL + "#backup");
+    await check(plain, "backup+new");
     await plain.goto(URL + "#survey");
     await check(plain, "survey");
     await plain.check("#adult");

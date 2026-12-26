@@ -19,8 +19,12 @@ export interface Profile {
 }
 export interface CheckIn { date: string; mood: number; note: string }
 export interface Page { id: string; kind: "them" | "me" | "facts" | "dream"; text: string; at: number }
-/** Something put down at night, to look at in daylight. */
-export interface Parked { id: string; kind: "worry" | "dream"; text: string; at: number }
+/** Something put down at night, to look at in daylight. "plan" is a wish to make a plan for bad nights. */
+export interface Parked { id: string; kind: "worry" | "dream" | "plan"; text: string; at: number }
+/** Someone to reach on a bad night. The number is optional. */
+export interface Ally { name: string; phone: string }
+/** Made on a calmer day, for a bad night. Saved as they go, so any part may be empty. */
+export interface Plan { helps: string[]; people: Ally[]; away: string[]; line: string; at: number }
 export interface Outcome { tool: Tool; felt: Felt; at: number }
 export interface Wave { kind: "text" | "look"; rode: boolean; at: number }
 export interface ChatTurn { role: "user" | "assistant"; content: string }
@@ -39,10 +43,16 @@ export interface State {
   parked: Parked[];
   /** A pause in progress, kept here so it survives leaving the screen. */
   pause: { kind: Wave["kind"]; until: number } | null;
+  plan: Plan | null;
+  /** Apps where they've muted their ex. */
+  muted: string[];
+  /** When they last saved a backup. */
+  savedAt: number | null;
 }
 
 export const EMPTY: State = {
   v: 1, profile: null, checkIns: [], pages: [], outcomes: [], waves: [], stepsDone: [], chat: [], people: [], parked: [], pause: null,
+  plan: null, muted: [], savedAt: null,
 };
 const KEY = "strings.v1";
 

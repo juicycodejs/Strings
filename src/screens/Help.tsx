@@ -6,7 +6,7 @@ import { DIRECTORY, HELP, guessCountry, type Country } from "../lib/helplines.ts
 import { useStore } from "../lib/store.ts";
 
 export function Help() {
-  const { profile } = useStore();
+  const { profile, plan } = useStore();
   const [country, setCountry] = useState<Country>(profile?.country ?? guessCountry());
   const h = HELP[country];
   return (
@@ -22,6 +22,7 @@ export function Help() {
       </div>
       {h.crisis.length > 0 && <><h2>If it feels like too much</h2><Lines lines={h.crisis} /></>}
       {h.abuse.length > 0 && <><h2>If someone is hurting or scaring you</h2><Lines lines={h.abuse} /></>}
+      {plan && <p>You made a plan for bad nights. <a href="#plan">Open it</a>.</p>}
       <h2>{h.crisis.length ? "Something else" : "Find a line near you"}</h2>
       <Lines lines={[DIRECTORY]} />
       <Field>

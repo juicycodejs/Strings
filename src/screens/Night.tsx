@@ -5,7 +5,7 @@ import { Button, ButtonLink, Column, Field, Input, Row, TextArea, TextButton } f
 import { useDraft, useStep } from "../lib/nav.ts";
 import { WORDS } from "../lib/night.ts";
 import { checkRisk } from "../lib/safety.ts";
-import { update, type Parked } from "../lib/store.ts";
+import { update, useStore, type Parked } from "../lib/store.ts";
 
 const park = (kind: Parked["kind"], text: string) =>
   update((s) => ({ ...s, parked: [...s.parked, { id: crypto.randomUUID(), kind, text: text.trim(), at: Date.now() }] }));
@@ -34,6 +34,7 @@ export function Night() {
     setLead(to);
     setView("word", { replace: putDown });
   };
+  const { plan, parked } = useStore();
   const now = new Date();
 
   if (view === "word") return <Word lead={lead} />;
@@ -95,12 +96,20 @@ export function Night() {
       <h1>Nights are the loud part.</h1>
       <Needs
         choices={[
+          ...(plan ? [{ title: "Open my plan", body: "You made it for a night like this.", href: "#plan" }] : []),
           { title: "My head won’t stop", body: "Put it down here, then think about something dull.", onClick: () => setView("racing") },
           { title: "A bad dream woke me", body: "Come back to the room first.", onClick: () => setView("dream") },
           { title: "I’ve been lying here for ages", body: "What to do when sleep won’t come.", onClick: () => setView("awake") },
           { title: "I don’t want to be alone with this", body: "Send one of your people a message.", href: "#people" },
         ]}
       />
+      {!plan && (
+        <p className="text-sm text-soft" role="status">
+          {parked.some((p) => p.kind === "plan")
+            ? "Okay. It’ll be waiting on your first screen in the morning."
+            : <>A plan makes nights like this easier, and daylight is the time to make one. <TextButton inline className="text-sm" onClick={() => park("plan", "")}>Remind me in the morning</TextButton></>}
+        </p>
+      )}
       <p className="text-sm text-soft">If bad nights or nightmares go on for a few weeks, or you’re scared to fall asleep, tell a doctor. There are treatments that work for both. If tonight feels unsafe, <a href="#help">call someone now</a>.</p>
     </Column>
   );
