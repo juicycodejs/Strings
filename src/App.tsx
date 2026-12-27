@@ -29,6 +29,7 @@ type Name = keyof typeof SCREENS;
 
 const current = (): Name => {
   const h = location.hash.slice(1);
+  if (h === "") return "about";
   return Object.hasOwn(SCREENS, h) ? (h as Name) : "home";
 };
 
@@ -50,7 +51,7 @@ export function App() {
   const landing = screen === "about" || (!profile && !["help", "survey", "backup"].includes(screen));
   const Screen = landing ? Landing : SCREENS[screen];
   // The landing page and the survey stand on their own, even for someone who
-  // is already set up and comes back to look.
+  // is already set up.
   const tabs = profile !== null && !landing && screen !== "survey";
 
   // The landing page paints its own sky as you scroll.

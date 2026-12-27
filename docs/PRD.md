@@ -1,6 +1,6 @@
 # Strings: product brief
 
-Version 0.7, December 2026
+Version 0.7.1, December 2026
 
 ## Problem
 
@@ -20,6 +20,7 @@ Get through the next ten minutes, then the next thirty days.
 |---|---|
 | Open with "What do you need right now?" | Nobody browses features in a bad moment |
 | A landing page, then five questions that can all be skipped | People should know what this is before answering anything personal, and someone in a bad moment can go straight in |
+| The landing page opens every time, even for someone who's set up | The product owner's choice: it says what this is and sets the mood. "Open Strings" is on its first scene, so a bad night is one tap away. Reloading a screen keeps your place |
 | The landing page is a short story from night to morning | It shows what the app is for in six short lines, without a wall of text |
 | Colours follow the time of day, and stay dim at night | People use this in bed. A bright screen at 2am is unkind |
 | The thread has four loops, and one comes undone every five or six days | Progress people can see, that missing a day can't undo |

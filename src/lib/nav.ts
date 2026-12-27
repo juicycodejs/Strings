@@ -10,6 +10,16 @@ const entry = (): Entry => (history.state as Entry | null) ?? {};
 
 let depth = 0;
 
+/**
+ * Opening Strings starts at the landing page, for everyone, every time. That
+ * includes a fresh visit to an address that ends in #home. Reloading, or coming
+ * back to a tab the phone put to sleep, carries on where they were.
+ */
+export function startAtTheFront(): void {
+  const [visit] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  if (location.hash === "#home" && visit?.type === "navigate") history.replaceState(history.state, "", location.pathname + location.search);
+}
+
 /** Numbers each new entry, so we know whether there's anywhere to go back to. */
 export function track(): void {
   const e = entry();

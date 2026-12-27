@@ -17,7 +17,7 @@ Strings is a web app for adults in the first weeks after a breakup. It opens wit
 
 For calmer moments there's a plan for bad nights, a guide to muting an ex in seven places, and backups people can keep and bring back. A plan made by day comes first on the screen at night.
 
-New people see a landing page, then five questions they can skip. The answers, the time of day and what has left them lighter decide what comes first, which small task they get each day, and what Twine knows about them. A daily check-in and one small task a day run underneath. People who are also out of work get a version that covers that.
+Opening Strings always starts at the landing page. New people go on to five questions they can skip, and anyone who's set up can go straight in from its first scene. The answers, the time of day and what has left them lighter decide what comes first, which small task they get each day, and what Twine knows about them. A daily check-in and one small task a day run underneath. People who are also out of work get a version that covers that.
 
 **Strings is not therapy or an emergency service.** It hasn't been reviewed by a clinician yet. See [docs/SAFETY.md](docs/SAFETY.md) for what has to happen before a public launch.
 

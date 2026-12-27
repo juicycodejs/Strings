@@ -27,7 +27,7 @@ const VIEWS = {
   "home+day": [], "home+night": [], "plan+night": [], plan: [], "plan+helps": [click("text=Change my plan")], "plan+people": [click("text=Change my plan"), click('button:has-text("Next")')], "plan+away": [click("text=Change my plan"), click('button:has-text("Next")'), click('button:has-text("Next")')],
   "plan+line": [click("text=Change my plan"), click('button:has-text("Next")'), click('button:has-text("Next")'), click('button:has-text("Next")')], mute: [], "mute+open": [click("text=Google Photos")], backup: [], "backup+paste": [click("text=Paste a copy instead"), async (p) => p.fill("#backup-text", JSON.stringify(STATE))],
   pause: [], "pause+running": [click("text=Start ten minutes")], talk: [], "talk+help": [async (p) => { await p.fill("#say", "he keeps threatening to post my pictures"); await p.click("[aria-label=Send]"); await p.waitForSelector("#support"); }],
-  calm: [], "calm+breathe": [click("text=Breathe with the string")], untangle: [], write: [], "write+open": [click("summary >> nth=0")], journey: [], "journey+list": [click("text=See check-ins as a list")], help: [], yours: [], about: [], night: [],
+  calm: [], "calm+breathe": [click("text=Breathe with the string")], untangle: [], write: [], "write+open": [click("summary >> nth=0")], journey: [], "journey+list": [click("text=See check-ins as a list")], help: [], yours: [], about: [], "about+end": [async (p) => { await p.evaluate(() => scrollTo(0, 5 * innerHeight)); await p.waitForFunction(() => [...document.querySelectorAll("[data-scene]")].at(-1).hasAttribute("data-on")); await p.waitForTimeout(1300); }], night: [],
   "night+dream": [click("text=A bad dream")], "night+word": [click("text=My head"), click("text=Skip this")], people: [], "setoff+all": [click("text=Something online"), click("text=Will I always")],
 };
 
@@ -104,9 +104,12 @@ const inspect = () => {
       const page = await context.newPage();
       page.setDefaultTimeout(5000);
       if (HOURS[name]) await page.clock.setFixedTime(new Date().setHours(HOURS[name], 0));
-      await page.goto(`${URL}#${name.split("+")[0]}`);
+      // The main screen is opened as people open it: from the plain address, through the landing page.
+      const main = name.startsWith("home");
+      await page.goto(main ? URL : `${URL}#${name.split("+")[0]}`);
       const early = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (early > 0) found.set(`${name}: jumps sideways while loading`, [...(found.get(`${name}: jumps sideways while loading`) || []), `${width}x${height}`]);
+      if (main) await page.getByTestId("enter").click();
       for (const step of steps) await step(page);
       await page.waitForTimeout(120);
       await check(page, name);

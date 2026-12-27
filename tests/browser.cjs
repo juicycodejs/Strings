@@ -21,6 +21,9 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   const scene = "[data-scene][data-on]"; // The landing scene on show.
   const choices = page.getByTestId("needs").locator("b");
   const see = (text) => page.waitForSelector(`text=${text}`).then(() => true, () => false);
+  // Opening the app always shows the landing page first. This goes on to the main screen.
+  let visit = 0;
+  const open = async (p) => { await p.goto(`${URL}?v${visit++}`); await p.getByTestId("enter").click(); await p.waitForSelector("text=What do you need right now?"); };
 
   await page.goto(URL);
   ok("no Back on the landing page", (await backButton.count()) === 0);
@@ -71,6 +74,7 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   const wait = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage();
   await wait.clock.install();
   await wait.goto(URL);
+  ok("a new visitor is offered the survey, not a way past it", (await wait.getByTestId("enter").count()) === 0 && await wait.isVisible("text=Skip to the survey"));
   await wait.evaluate(() => scrollTo(0, innerHeight));
   await wait.clock.runFor(200);
   const left = () => wait.getByTestId("countdown").innerText();
@@ -88,8 +92,22 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   ok("can skip every question", await quick.waitForSelector("text=Answer five quick questions").then(() => true, () => false));
 
   await page.evaluate((p) => localStorage.setItem("strings.v1", JSON.stringify({ v: 1, profile: p })), profile);
-  await page.goto(URL + "?a#home");
+  await page.goto(URL + "?set-up");
+  ok("opening the app starts at the landing page, even once set up", await see("one big knot"));
+  await page.setViewportSize({ width: 320, height: 568 });
+  ok("with a way in on its first scene, on a small phone too", await page.getByTestId("enter").evaluate((e) => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight && e.checkVisibility(); }));
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.getByTestId("enter").click();
+  ok("one tap goes in", await see("What do you need right now?"));
   await page.reload();
+  ok("reloading carries on where they were", await see("What do you need right now?") && (await page.locator("text=one big knot").count()) === 0);
+  await page.goBack();
+  ok("going back from there returns to the landing page", await see("one big knot"));
+  await page.goto("about:blank");
+  await page.goto(URL + "#home");
+  ok("a fresh visit to an old address starts there too", await see("one big knot"));
+  await page.getByTestId("enter").click();
+  await see("What do you need right now?");
   ok("no Back on the first screen", (await backButton.count()) === 0);
 
   // Someone already set up gets the same landing page as a new visitor.
@@ -206,7 +224,7 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
     await p.clock.install({ time });
     await p.goto(URL);
     if (state) await p.evaluate((x) => localStorage.setItem("strings.v1", JSON.stringify(x)), state);
-    await p.goto(URL + "?b#home");
+    if (state) await open(p);
     return p;
   };
   const text = (p, t) => p.waitForSelector(`text=${t}`).then(() => true, () => false);
@@ -249,7 +267,7 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   await me.click("text=Finish my plan");
   ok("the plan has a number to tap", (await me.locator('a:has-text("Riya")').getAttribute("href")) === "tel:+919876543210");
   const saved = await me.evaluate(() => JSON.parse(localStorage.getItem("strings.v1")));
-  await me.goto(URL + "?f#home");
+  await open(me);
   await text(me, "For a calmer moment");
   ok("it stays out of the way in the evening", (await me.locator("text=You planned for this.").count()) === 0);
   const night = await at(new Date(2026, 11, 26, 23, 30).getTime(), saved);
@@ -272,7 +290,7 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   await me.goto(URL + "?h#mute");
   await me.click("text=Instagram");
   await me.click("text=I’ve muted them on Instagram");
-  await me.goto(URL + "?i#home");
+  await open(me);
   ok("muted apps are counted", await text(me, "Done in 1 app."));
 
   await page.goto(URL + "#people");

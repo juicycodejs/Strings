@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
 import { Stars } from "../components/Stars.tsx";
-import { Button, ButtonLink } from "../components/ui.tsx";
+import { Button, ButtonLink, Row } from "../components/ui.tsx";
 import { cx } from "../lib/cx.ts";
 import { slotAt, type Slot } from "../lib/personal.ts";
 import { setSky, skyFor } from "../lib/sky.ts";
@@ -173,10 +173,11 @@ export function Landing() {
                 <p className="max-w-[34ch] text-[clamp(1.1875rem,2vw,1.4375rem)] text-soft short:max-w-none short:text-[1.0625rem]">{s.body}</p>
                 {i === LAST && (
                   <>
-                    <ButtonLink size="big" className="animate-glow" href="#survey">Take the survey</ButtonLink>
-                    <p className="text-sm text-soft">
-                      {profile ? <>Already done it? <a href="#home">Open Strings</a></> : <>Five quick questions. Used Strings before? <a href="#backup">Bring your words back</a></>}
-                    </p>
+                    <div className="grid justify-items-center gap-4.5 short:flex short:items-center short:gap-5">
+                      <ButtonLink size="big" className="animate-glow" href="#survey">Take the survey</ButtonLink>
+                      {profile && <ButtonLink look="quiet" href="#home">Open Strings</ButtonLink>}
+                    </div>
+                    {!profile && <p className="text-sm text-soft">Five quick questions. Used Strings before? <a href="#backup">Bring your words back</a></p>}
                     <p className="max-w-[56ch] text-xs text-soft [@media(max-height:640px)]:hidden">For adults. Strings isn’t therapy or an emergency service. What you write stays in this browser, except your survey answers and anything you say to the AI.</p>
                   </>
                 )}
@@ -185,10 +186,10 @@ export function Landing() {
           })}
         </div>
         <div
-          className={cx("absolute inset-x-gut bottom-[clamp(1rem,4vh,2.5rem)] flex flex-wrap items-center justify-center gap-x-6 gap-y-2 transition-opacity duration-500 short:inset-x-6 short:bottom-2", at === LAST && "opacity-0")}
+          className={cx("absolute inset-x-gut bottom-[clamp(1rem,4vh,2.5rem)] flex flex-wrap items-center justify-center gap-x-6 transition-opacity duration-500 short:inset-x-6 short:bottom-2", profile ? "gap-y-4" : "gap-y-2", at === LAST && "opacity-0")}
           inert={at === LAST}
         >
-          <div className="flex items-center" aria-hidden="true">
+          <div className={cx("flex items-center justify-center", profile && "max-sm:basis-full short:basis-auto")} aria-hidden="true">
             {SCENES.map((s, i) => (
               <Fragment key={s.title}>
                 {i > 0 && <i className="mx-px w-3.5 border-t-[1.5px] border-edge" />}
@@ -196,8 +197,12 @@ export function Landing() {
               </Fragment>
             ))}
           </div>
-          <Button look="quiet" onClick={next}>Keep going</Button>
-          <a data-tap className="inline-flex min-h-11 items-center text-sm text-soft" href="#survey">Skip to the survey</a>
+          {/* Everyone sees this page every time, so someone who's set up can go in from its first scene. */}
+          <Row className="justify-center">
+            {profile && <ButtonLink data-testid="enter" href="#home">Open Strings</ButtonLink>}
+            <Button look="quiet" onClick={next}>Keep going</Button>
+          </Row>
+          {!profile && <a data-tap className="inline-flex min-h-11 items-center text-sm text-soft" href="#survey">Skip to the survey</a>}
         </div>
       </div>
     </section>
