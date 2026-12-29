@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Felt } from "../components/Felt.tsx";
 import { Button, ButtonLink, ChipButton, Column, Field, Input, Row, TextArea, TextButton } from "../components/ui.tsx";
 import { isNight } from "../lib/night.ts";
-import { update, useStore } from "../lib/store.ts";
+import { heavyAlone, update, useStore } from "../lib/store.ts";
 
 const DAY = [
   "Rough day. Can I call you?",
@@ -14,11 +14,14 @@ const LATE = [
   "No need to reply now. Can I call you tomorrow?",
   "Can’t sleep. Tell me something boring about your day?",
 ];
+/** For a day they've called heavy and told nobody about. Admitting that is the hard part. */
+const HEAVY = "Today’s heavier than I’ve been letting on. Can we talk?";
+const HEAVY_LATE = "Tonight’s heavier than I’ve been letting on. If you’re up, can you talk?";
 
 export function People() {
-  const { people } = useStore();
+  const { people, checkIns } = useStore();
   const late = isNight();
-  const lines = late ? LATE : DAY;
+  const lines = [...(heavyAlone(checkIns) ? [late ? HEAVY_LATE : HEAVY] : []), ...(late ? LATE : DAY)];
   const [name, setName] = useState("");
   const [to, setTo] = useState<string | null>(people[0] ?? null);
   const [text, setText] = useState(lines[0]!);

@@ -65,7 +65,7 @@ const readCheckIn = (x: unknown): CheckIn | null => {
   const c = bag(x);
   const date = day(c?.date);
   const mood = c?.mood;
-  return c && date && typeof mood === "number" && [1, 2, 3, 4, 5].includes(mood) ? { date, mood, note: words(c.note, 1000) ?? "" } : null;
+  return c && date && typeof mood === "number" && [1, 2, 3, 4, 5].includes(mood) ? { date, mood, note: words(c.note, 1000) ?? "", ...(c.known === true && { known: true }) } : null;
 };
 const written = <K extends string>(kinds: readonly K[]) => (x: unknown): { id: string; kind: K; text: string; at: number } | null => {
   const p = bag(x);

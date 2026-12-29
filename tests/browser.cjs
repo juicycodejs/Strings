@@ -293,6 +293,85 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   await open(me);
   ok("muted apps are counted", await text(me, "Done in 1 app."));
 
+  // A heavy day, and whether anyone knows.
+  const heavy = await at(evening, { v: 1, profile, people: ["Riya"] });
+  const checkIn = async (p, mood, note = "") => { await p.click(`label:has-text("${mood}")`); await p.fill("#note", note); await p.click('button:has-text("Save check-in")'); await text(p, "Change today’s check-in"); };
+  const asked = (p) => p.locator("text=Does anyone know it’s this heavy?").count();
+  await checkIn(heavy, "Getting by");
+  ok("an ordinary day isn't asked about", (await asked(heavy)) === 0);
+  await heavy.click("text=Change today’s check-in");
+  await checkIn(heavy, "Heavy");
+  ok("a heavy one is", (await asked(heavy)) === 1);
+  await heavy.click('a:has-text("Tell someone")');
+  await text(heavy, "Who feels safe right now?");
+  ok("the message already admits it", (await heavy.inputValue("#reach")) === "Today’s heavier than I’ve been letting on. Can we talk?");
+  ok("and goes to WhatsApp as written", decodeURIComponent(await heavy.locator('a:has-text("Open WhatsApp")').getAttribute("href")).endsWith("letting on. Can we talk?"));
+  await open(heavy);
+  await heavy.click('button:has-text("Someone knows")');
+  await open(heavy);
+  ok("once someone knows, it stops asking", (await text(heavy, "You’re not the only one carrying it.")) && (await asked(heavy)) === 0);
+  await heavy.goto(URL + "?i#people");
+  ok("and the usual messages are back", (await heavy.inputValue("#reach")).startsWith("Rough day."));
+  await open(heavy);
+  await heavy.click("text=Change today’s check-in");
+  await checkIn(heavy, "Unbearable", "I want to die");
+  ok("in real danger, helplines come instead", (await text(heavy, "Please talk to a person now")) && (await asked(heavy)) === 0);
+
+  // A new version of a claude.ai preview arrives while someone is writing.
+  const swap = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage();
+  swap.setDefaultTimeout(4000);
+  await swap.addInitScript((p) => {
+    localStorage.setItem("strings.v1", JSON.stringify({ v: 1, profile: p }));
+    window.claude = { hot: { snapshot: (take) => { window.take = take; }, ready: (start) => setTimeout(() => start({ drafts: { page: "Dear you" } }), 50) } };
+  }, profile);
+  await swap.goto(URL + "#write");
+  ok("half a letter survives a new version of the preview", (await swap.inputValue("#page")) === "Dear you");
+  await swap.click('button:has-text("Not out loud")');
+  await swap.fill("#unsaid", "nobody knows this");
+  const handed = await swap.evaluate(() => JSON.stringify(window.take()));
+  ok("what they don't say out loud isn't handed on", handed.includes("Dear you") && !handed.includes("nobody knows"));
+
+  // What they don't say out loud.
+  const hush = await at(evening, { v: 1, profile });
+  const stored = () => hush.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + JSON.stringify(history.state));
+  const letGo = async (words) => { if (words) await hush.fill("#unsaid", words); await hush.click('button:has-text("Let it unravel")'); await hush.clock.runFor(3400); return text(hush, "Gone. Nobody has it now"); };
+  const again = async () => { await hush.click("text=Write something else"); await text(hush, "What don’t you say out loud?"); };
+  const question = () => hush.locator("text=was any of it about one of these?").count();
+  await hush.goto(URL + "?k#write");
+  await hush.fill("#page", "a letter");
+  await hush.click('button:has-text("Not out loud")');
+  ok("a letter doesn't follow you to Not out loud", (await hush.inputValue("#unsaid")) === "");
+  ok("nothing said there can be kept", (await hush.locator('button:has-text("Keep it")').count()) === 0);
+  ok("it always says where to turn", await text(hush, "this page isn’t enough"));
+  await hush.click('button:has-text("I’m furious")');
+  ok("a feeling gets an answer", await text(hush, "Feeling angry and acting on it are two different things"));
+  await hush.fill("#unsaid", "I hope it rains on their wedding");
+  const during = await stored();
+  await letGo();
+  ok("the words are never stored, before or after", !during.includes("rains") && !(await stored()).includes("rains"));
+  ok("then it asks, because the check can miss things", (await question()) === 1);
+  await hush.click('button:has-text("None of these")');
+  ok("anger is offered slow breathing", await text(hush, "Breathe with the string"));
+  await again();
+  ok("and the box is empty again", (await hush.inputValue("#unsaid")) === "");
+  await letGo("I read all his messages");
+  await hush.click('button:has-text("Hurting myself")');
+  ok("saying yes brings helplines", await text(hush, "Please talk to a person now"));
+  await again();
+  await hush.fill("#unsaid", "I deserve to die for what I did");
+  ok("so does the check, as they type", await text(hush, "Please talk to a person now"));
+  await letGo();
+  ok("the words go and the help stays", (await hush.locator("#support").count()) === 1 && (await question()) === 0);
+  await again();
+  await hush.click('button:has-text("I’m relieved")');
+  await letGo();
+  ok("a feeling alone can be let go, with nothing to ask about", (await question()) === 0);
+  await hush.goto(URL + "?l#setoff");
+  await hush.click("text=A couple");
+  await hush.click("text=Why does everyone else get this?");
+  await hush.click("text=Say it, then let it go");
+  ok("Something set me off leads there", (await text(hush, "What don’t you say out loud?")) && (await hush.locator('nav [aria-current]').innerText()) === "Write");
+
   await page.goto(URL + "#people");
   await page.screenshot({ path: process.env.SHOT || "/dev/null", type: "png" }).catch(() => {});
   await browser.close();

@@ -13,11 +13,11 @@ Strings is a web app for adults in the first weeks after a breakup. It opens wit
 | "I need to talk" | Twine, an AI that listens, helps you think, or makes you laugh |
 | "Calm me down" | A string to breathe with, or five prompts to come back to the room |
 | "Take my mind off it" | A puzzle about untangling knots |
-| "I need to get this out" | Unsent letters you can keep or let unravel |
+| "Get it out of my head" | Unsent letters you can keep or let unravel, and a place for what you don't say out loud |
 
 For calmer moments there's a plan for bad nights, a guide to muting an ex in seven places, and backups people can keep and bring back. A plan made by day comes first on the screen at night.
 
-Opening Strings always starts at the landing page. New people go on to five questions they can skip, and anyone who's set up can go straight in from its first scene. The answers, the time of day and what has left them lighter decide what comes first, which small task they get each day, and what Twine knows about them. A daily check-in and one small task a day run underneath. People who are also out of work get a version that covers that.
+Opening Strings always starts at the landing page. New people go on to five questions they can skip, and anyone who's set up can go straight in from its first scene. The answers, the time of day and what has left them lighter decide what comes first, which small task they get each day, and what Twine knows about them. A daily check-in and one small task a day run underneath. After a heavy day, the check-in asks whether anyone knows, with a message ready to send. People who are also out of work get a version that covers that.
 
 **Strings is not therapy or an emergency service.** It hasn't been reviewed by a clinician yet. See [docs/SAFETY.md](docs/SAFETY.md) for what has to happen before a public launch.
 
@@ -38,7 +38,7 @@ Add an Anthropic API key to `.env` to turn on Twine. Everything else works witho
 | `npm test` | Runs the tests. No key needed |
 | `npm run test:browser` | Walks through the app and checks every screen at 14 sizes, in a real browser. Needs the app running and Playwright installed. To save time, run `node tests/responsive.cjs` twice at once with `PART=1/2` and `PART=2/2` |
 | `npm run build` then `npm start` | Runs the production version |
-| `npm run eval:safety` | Measures the AI safety check on 100 messages. Needs a key and costs a little |
+| `npm run eval:safety` | Measures the AI safety check on 235 made-up messages. Needs a key and costs a little |
 
 ## Put it online
 

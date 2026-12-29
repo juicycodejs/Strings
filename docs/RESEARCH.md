@@ -64,6 +64,26 @@ A second round, for version 0.6. The first three were built in version 0.7, and 
 
 **Keep the evidence.** Advice for people facing abuse is to [save messages before deleting anything](https://www.techsafety.org/documentationtips). So the guide mutes instead of blocking, and says to take screenshots first.
 
+## What we took from Jung
+
+Carl Jung's theory of personality was read for version 0.8. Most of his own writing was blocked from here, so this rests on excerpts, and on studies of similar modern ideas found through PubMed. His ideas suggested the questions. They aren't the evidence: a 2013 review found [no controlled trials of Jungian therapy](https://doi.org/10.3390/bs3040562).
+
+| Jung's idea | In Strings | Why |
+|---|---|---|
+| Persona, the face we show others | Added: "Does anyone know it's this heavy?" | New students who hid their feelings [got less support and felt less close to people](https://doi.org/10.1037/a0014755) |
+| Shadow, the side we disown | Added: "Not out loud" | People who accept bad feelings without judging themselves [tended to do better six months later](https://doi.org/10.1037/pspp0000157) |
+| Individuation, becoming yourself | Left out for now, by the product owner | The evidence is good. In 70 students, feeling less like themselves [came before a worse week](https://doi.org/10.1111/j.1475-6811.2011.01378.x), and people asked regularly about their breakup [recovered better](https://www.eurekalert.org/news-releases/493814) |
+| Personality types | Left out | Jung called using them to label people ["a childish parlour game"](https://www.academia.edu/34071899/Psychological_Types) |
+| The 12 archetypes | Left out | They come from [Carol Pearson](https://carolspearson.com/about/the-pearson-12-archetype-system-human-development-and-evolution), not Jung |
+| Dream meanings and "signs" | Left out | Someone missing their ex could take either as a reason to text them |
+| Talking to imagined figures | Left out | Jung [warned against doing it without an expert](https://jungiancenter.org/jung-on-active-imagination-features-methods-and-warnings/) |
+
+### What shaped "Not out loud"
+
+**Letting go beats keeping.** In two experiments, people wrote down why they were angry. Those who threw the page away or shredded it [calmed right down, and those who kept it stayed angrier](https://doi.org/10.1038/s41598-024-57916-z). That was on paper, so a screen may work less well. *In Strings: there's no way to keep what's said there.*
+
+**Venting doesn't calm anger. Slowing down does.** A review of 154 studies found that [breathing and relaxation lowered anger, while activities that get the heart going didn't](https://doi.org/10.1016/j.cpr.2024.102414). *In Strings: one line is enough, and after anger it offers slow breathing.*
+
 ## Other apps
 
 Several no-contact trackers exist, and many put core features behind a subscription. One charges [$7.99 a week](https://apps.apple.com/us/app/-/id6753717164). Reviewers of Mend complained about [an almost immediate paywall](https://justuseapp.com/en/app/1074475992/mend-go-within/reviews). No tracker found in this search was built around breakup plus job loss.

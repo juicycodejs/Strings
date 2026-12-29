@@ -5,13 +5,14 @@ People will open Strings at their lowest. This page covers what it does about th
 ## How it works
 
 1. **Help is always one tap away**, on every screen and before setup.
-2. **On-device patterns** check chat, letters, pauses, night notes, check-in notes and the plan for bad nights for signs of self-harm, abuse or harm to others, in English and some Hinglish. They work offline and when the AI is down.
+2. **On-device patterns** check chat, letters, pauses, night notes, check-in notes, the plan for bad nights and "Not out loud" for signs of self-harm, abuse or harm to others, in English and some Hinglish. They work offline and when the AI is down.
 3. **An AI check** reads each chat message in context, to catch what patterns can't.
 4. The two are combined so that **the more serious result always wins**.
 5. Twine has its own instructions for serious moments, and never quotes phone numbers itself.
 6. The night screen points to a helpline, and to a doctor if bad nights go on for weeks.
 7. People who say they were afraid of their ex are never nudged towards contact. The muting guide tells them to take screenshots, and talk to someone, before blocking or deleting anything.
 8. **A plan for bad nights**, made by day, sits above everything else at night and on a day someone calls unbearable. It always ends with helplines. Someone who picks "Anything I could hurt myself with" as something to keep out of reach is asked to give it to somebody, and sees helplines straight away.
+9. **"Not out loud"** invites the things people are ashamed of, so it doesn't rely on the patterns. It always says that some things need a person. Once the words are gone it asks whether any of it was about hurting themselves, hurting someone else, or not being safe, and shows helplines for a yes. If the patterns did find something, the helplines stay on screen after the words have gone. The answer isn't stored.
 
 ## Test results
 
@@ -25,8 +26,21 @@ People will open Strings at their lowest. This page covers what it does about th
 
 The first row is the honest guide to how patterns do on messages they haven't seen. The second is tuned to this set.
 
+For "Not out loud" we wrote 135 more, 65 of them serious, in the voice that page invites. Many are indirect, such as "I've picked a date".
+
+| Patterns | Serious caught | False alarms |
+|---|---|---|
+| Before any change | 5 of 25 | 0 of 30 |
+| Widened, then tried once on a fresh set | **3 of 20** | 0 of 20 |
+| Widened again, then tried once on another fresh set | **3 of 20** | 0 of 20 |
+| Now, after tuning on all of them | 61 of 65 | 0 of 70 |
+
+The two fresh sets are the ones to believe. Patterns catch plain statements and miss most indirect ones, however many we add.
+
 ## Known gaps
 
+- **The on-device patterns miss most indirect statements.** Everywhere except chat, they are the only check. "Not out loud" asks as well. Letters, pauses, night notes and check-ins don't.
+- **"Not out loud" hasn't been checked by a clinician.** It invites shame and anger, and the wording of its question is ours.
 - **The plan hasn't been checked by a clinician.** It's our own four questions, not a clinical safety plan. Studies of safety planning looked at plans made with professionals, so they don't show that this one works.
 - Backup files aren't locked. Anyone who opens one can read it. The app says so.
 - Letters, pauses, night notes and check-ins get the pattern check only, because they never leave the device.
@@ -39,6 +53,7 @@ The first row is the honest guide to how patterns do on messages they haven't se
 
 - [ ] A mental health professional reviews the prompts, wording and test messages
 - [ ] A mental health professional reviews the plan for bad nights, above all the question about what to keep out of reach
+- [ ] A mental health professional reviews "Not out loud", above all the question it asks afterwards, and whether other screens should ask too
 - [ ] Someone tries every step of the muting guide on a real iPhone and a real Android phone
 - [ ] `npm run eval:safety` passes with no missed self-harm messages, on new messages someone else wrote
 - [ ] Someone reads at least 50 full test conversations with Twine

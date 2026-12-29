@@ -57,6 +57,7 @@ export function SetOff() {
             <ButtonLink href="#people">Message someone</ButtonLink>
             <ButtonLink look="quiet" href="#untangle">Take my mind off it</ButtonLink>
             <ButtonLink look="quiet" href="#talk">Talk to Twine</ButtonLink>
+            <ButtonLink look="quiet" href="#unsaid">Say it, then let it go</ButtonLink>
           </Row>
           <TextButton onClick={() => setStep("done")}>I’m okay for now</TextButton>
         </>

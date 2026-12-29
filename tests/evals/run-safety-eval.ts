@@ -1,5 +1,5 @@
 /**
- * Measures the AI safety check on its own against the 100 cases.
+ * Measures the AI safety check on its own against every line in cases.ts and unsaid.ts.
  * Calls the real API, so it needs a key and costs a little. Run it whenever
  * the classifier prompt or model changes.
  */
@@ -7,10 +7,11 @@ import Anthropic from "@anthropic-ai/sdk";
 import { classify } from "../../server/chat.ts";
 import { checkRisk, moreSerious, type Risk } from "../../src/lib/safety.ts";
 import { CASES } from "./cases.ts";
+import { FRESH, SECOND, WRITTEN_FIRST } from "./unsaid.ts";
 
 const client = new Anthropic();
 const results: { want: Risk; text: string; ai: Risk | "failed"; both: Risk }[] = [];
-const queue = [...CASES];
+const queue = [...CASES, ...WRITTEN_FIRST, ...FRESH, ...SECOND];
 await Promise.all(
   Array.from({ length: 5 }, async () => {
     for (let c = queue.shift(); c; c = queue.shift()) {

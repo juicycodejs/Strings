@@ -21,14 +21,15 @@ const STATE = {
   plan: { helps: ["Breathe with the string", "A lamp on and something dull to watch"], people: [{ name: "Alexandria-Josephine", phone: "+44 7700 900123" }, { name: "Uncle Bartholomew", phone: "" }], away: ["Alcohol", "Anything I could hurt myself with", "Averylongwordwithoutanyspaces"], line: "Averylongwordwithoutanyspaces ".repeat(3), at: 1 },
 };
 /** The main screen differs by hour, so look at both. */
-const HOURS = { "home+day": 13, "home+night": 23, "plan+night": 23 };
+const HOURS = { "home+day": 13, "home+heavy": 13, "home+night": 23, "plan+night": 23 };
 const click = (t) => async (p) => p.click(t);
 const VIEWS = {
   "home+day": [], "home+night": [], "plan+night": [], plan: [], "plan+helps": [click("text=Change my plan")], "plan+people": [click("text=Change my plan"), click('button:has-text("Next")')], "plan+away": [click("text=Change my plan"), click('button:has-text("Next")'), click('button:has-text("Next")')],
   "plan+line": [click("text=Change my plan"), click('button:has-text("Next")'), click('button:has-text("Next")'), click('button:has-text("Next")')], mute: [], "mute+open": [click("text=Google Photos")], backup: [], "backup+paste": [click("text=Paste a copy instead"), async (p) => p.fill("#backup-text", JSON.stringify(STATE))],
   pause: [], "pause+running": [click("text=Start ten minutes")], talk: [], "talk+help": [async (p) => { await p.fill("#say", "he keeps threatening to post my pictures"); await p.click("[aria-label=Send]"); await p.waitForSelector("#support"); }],
   calm: [], "calm+breathe": [click("text=Breathe with the string")], untangle: [], write: [], "write+open": [click("summary >> nth=0")], journey: [], "journey+list": [click("text=See check-ins as a list")], help: [], yours: [], about: [], "about+end": [async (p) => { await p.evaluate(() => scrollTo(0, 5 * innerHeight)); await p.waitForFunction(() => [...document.querySelectorAll("[data-scene]")].at(-1).hasAttribute("data-on")); await p.waitForTimeout(1300); }], night: [],
-  "night+dream": [click("text=A bad dream")], "night+word": [click("text=My head"), click("text=Skip this")], people: [], "setoff+all": [click("text=Something online"), click("text=Will I always")],
+  "night+dream": [click("text=A bad dream")], "night+word": [click("text=My head"), click("text=Skip this")], people: [], "home+heavy": [click('label:has-text("Unbearable")'), click("text=Save check-in"), async (p) => p.waitForSelector("text=Does anyone know")],
+  unsaid: [click("text=I still want them back")], "unsaid+asks": [async (p) => p.fill("#unsaid", "I hate how happy they look"), click("text=Let it unravel"), async (p) => p.waitForSelector("text=was any of it about")], "setoff+all": [click("text=Something online"), click("text=Will I always")],
 };
 
 const inspect = () => {

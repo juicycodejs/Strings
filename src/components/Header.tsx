@@ -47,7 +47,7 @@ export function Header({ screen, bare, over }: { screen: string; bare: boolean; 
 }
 
 function Tabs({ screen }: { screen: string }) {
-  const at = TABS.findIndex((t) => t.to === screen || (t.to === "home" && FROM_NOW.includes(screen)));
+  const at = TABS.findIndex((t) => t.to === screen || (t.to === "home" && FROM_NOW.includes(screen)) || (t.to === "write" && screen === "unsaid"));
   return (
     <>
       <span className="sky pointer-events-none fixed inset-x-0 bottom-0 -z-1 hidden h-30 bg-bottom mask-t-from-55% dock:block" aria-hidden="true" />

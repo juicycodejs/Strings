@@ -24,7 +24,10 @@ import { Survey } from "./screens/Survey.tsx";
 import { Write } from "./screens/Write.tsx";
 import { Yours } from "./screens/Yours.tsx";
 
-const SCREENS = { home: Home, pause: Pause, talk: Talk, calm: Calm, untangle: Untangle, write: Write, journey: Journey, help: Help, yours: Yours, night: Night, people: People, setoff: SetOff, survey: Survey, about: Landing, plan: Plan, mute: Mute, backup: Backup };
+/** The writing screen, opened at what they don't say out loud. */
+const Unsaid = () => <Write start="unsaid" />;
+
+const SCREENS = { home: Home, pause: Pause, talk: Talk, calm: Calm, untangle: Untangle, write: Write, unsaid: Unsaid, journey: Journey, help: Help, yours: Yours, night: Night, people: People, setoff: SetOff, survey: Survey, about: Landing, plan: Plan, mute: Mute, backup: Backup };
 type Name = keyof typeof SCREENS;
 
 const current = (): Name => {

@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { cx } from "../lib/cx.ts";
 import { checkRisk } from "../lib/safety.ts";
-import { localDate, update, useStore } from "../lib/store.ts";
+import { localDate, update, useStore, type CheckIn } from "../lib/store.ts";
 import { Support } from "./Support.tsx";
-import { Button, Card, Field, Input, Nudge } from "./ui.tsx";
+import { Button, ButtonLink, Card, Field, Input, Nudge, Row } from "./ui.tsx";
 
 export const MOODS = ["Unbearable", "Heavy", "Getting by", "Okay", "Light"];
 
@@ -22,11 +22,9 @@ export function CheckInForm() {
         <h2>Today: {MOODS[saved.mood - 1]!.toLowerCase()}</h2>
         <Beads mood={saved.mood} />
         {saved.note && <p className="wrap-anywhere whitespace-pre-wrap text-soft">{saved.note}</p>}
-        <Button look="quiet" onClick={() => setEditing(true)}>Change today’s check-in</Button>
         <Support risk={risk} />
-        {risk === "none" && saved.mood === 1 && (
-          <Nudge>Unbearable is a lot to carry by yourself. You don’t need an emergency to <a href="#help">call someone</a>.</Nudge>
-        )}
+        {risk === "none" && saved.mood <= 2 && <Heavy today={saved} />}
+        <Button look="quiet" onClick={() => setEditing(true)}>Change today’s check-in</Button>
       </Card>
     );
   }
@@ -35,7 +33,7 @@ export function CheckInForm() {
     e.preventDefault();
     update((s) => ({
       ...s,
-      checkIns: [...s.checkIns.filter((c) => c.date !== today), { date: today, mood, note: note.trim() }],
+      checkIns: [...s.checkIns.filter((c) => c.date !== today), { date: today, mood, note: note.trim(), ...(saved?.known && { known: true }) }],
     }));
     setEditing(false);
   };
@@ -54,6 +52,25 @@ export function CheckInForm() {
         <Button type="submit" disabled={!mood}>Save check-in</Button>
       </form>
     </Card>
+  );
+}
+
+/** People who hide how bad it is get less support, so ask whether anyone knows. */
+function Heavy({ today }: { today: CheckIn }) {
+  const known = () => update((s) => ({ ...s, checkIns: s.checkIns.map((c) => (c.date === today.date ? { ...c, known: true } : c)) }));
+  return (
+    <div className="grid w-full animate-arrive justify-items-start gap-4 border-y border-hair py-5">
+      {today.known ? <p role="status">Good. You’re not the only one carrying it.</p> : (
+        <>
+          <p className="font-display text-lg leading-[1.25]" id="known">Does anyone know it’s this heavy?</p>
+          <Row role="group" aria-labelledby="known">
+            <ButtonLink href="#people">Tell someone</ButtonLink>
+            <Button look="quiet" onClick={known}>Someone knows</Button>
+          </Row>
+        </>
+      )}
+      {today.mood === 1 && <Nudge>Unbearable is a lot to carry by yourself. You don’t need an emergency to <a href="#help">call someone</a>.</Nudge>}
+    </div>
   );
 }
 

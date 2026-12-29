@@ -3,7 +3,7 @@ import { STEPS, planFor, stepFor } from "../src/lib/journey.ts";
 import { WORDS, dueThisMorning, isNight } from "../src/lib/night.ts";
 import { NO_ANSWERS } from "../src/lib/personal.ts";
 import { recent } from "../src/screens/Talk.tsx";
-import { daysBetween, journeyDay, localDate, shouldSuggestFacts, type Page, type Profile, type Weight } from "../src/lib/store.ts";
+import { daysBetween, heavyAlone, journeyDay, localDate, shouldSuggestFacts, type Page, type Profile, type Weight } from "../src/lib/store.ts";
 
 const person = (p: Partial<Profile>): Profile => ({ startedOn: "2026-12-24", weights: [], country: "IN", ...p });
 
@@ -60,6 +60,13 @@ test("suggests plain facts after three letters to them in a week", () => {
   expect(shouldSuggestFacts([page("them", 1), page("them", 2)], now)).toBe(false);
   expect(shouldSuggestFacts([page("them", 1), page("them", 2), page("them", 3)], now)).toBe(true);
   expect(shouldSuggestFacts([page("them", 1), page("them", 2), page("them", 9), page("me", 1)], now)).toBe(false);
+});
+
+test("only a heavy day nobody knows about asks whether anyone knows", () => {
+  const day = (mood: number, known?: boolean, date = "2026-12-26") => [{ date, mood, note: "", ...(known && { known }) }];
+  expect([1, 2, 3, 4, 5].map((m) => heavyAlone(day(m), "2026-12-26"))).toEqual([true, true, false, false, false]);
+  expect(heavyAlone(day(1, true), "2026-12-26")).toBe(false);
+  expect(heavyAlone(day(1, false, "2026-12-25"), "2026-12-26")).toBe(false);
 });
 
 test("things parked at night come back in the morning, not before", () => {

@@ -17,7 +17,8 @@ export interface Profile {
   weights: Weight[];
   country: Country;
 }
-export interface CheckIn { date: string; mood: number; note: string }
+/** `known` means they said somebody knows how heavy that day was. */
+export interface CheckIn { date: string; mood: number; note: string; known?: boolean }
 export interface Page { id: string; kind: "them" | "me" | "facts" | "dream"; text: string; at: number }
 /** Something put down at night, to look at in daylight. "plan" is a wish to make a plan for bad nights. */
 export interface Parked { id: string; kind: "worry" | "dream" | "plan"; text: string; at: number }
@@ -113,6 +114,11 @@ export function daysBetween(from: string, to: string): number {
 /** Day 1 is the day they opened Strings, however long ago the breakup was. */
 export function journeyDay(p: Profile, today = localDate()): number {
   return Math.max(1, daysBetween(p.startedOn, today) + 1);
+}
+
+/** Today is one of the two heaviest moods, and as far as we know nobody has been told. */
+export function heavyAlone(checkIns: CheckIn[], today = localDate()): boolean {
+  return checkIns.some((c) => c.date === today && c.mood <= 2 && !c.known);
 }
 
 /**

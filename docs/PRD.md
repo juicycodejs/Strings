@@ -1,6 +1,6 @@
 # Strings: product brief
 
-Version 0.7.1, December 2026
+Version 0.8.0, December 2026
 
 ## Problem
 
@@ -39,6 +39,11 @@ Get through the next ten minutes, then the next thirty days.
 | The muting guide appears where the urge does | After a pause for looking, after something online, and on the daily step about muting |
 | Backups are a file the person keeps | An iPhone can clear a site after a week away, and with no accounts there's nothing to recover from |
 | Bringing a backup back adds to what's there | An old file must never wipe out something written yesterday |
+| After a heavy day, it asks "Does anyone know it's this heavy?" | People who hide how they feel get less support. The first message offered admits it, because that's the hard part to write |
+| "Not out loud" is for what people don't admit to, such as jealousy or relief | Each feeling gets a plain answer that doesn't judge. Accepting a bad feeling goes better than fighting it |
+| Nothing said on "Not out loud" can be kept | In two experiments, people who threw away what they'd written in anger calmed right down, and people who kept it stayed angrier |
+| After anger it offers slow breathing, never more writing | Calming down lowers anger. Venting doesn't |
+| "Not out loud" asks, every time, whether any of it was about harm or safety | The on-device check misses most things that are said indirectly |
 | "Why me?" gets a different question, not an answer | Abstract "why" thinking feeds rumination. Concrete thinking eases it |
 | A pause for checking profiles as well as texting | Monitoring an ex online is linked to more distress and less growth |
 | No streaks. The count of urges ridden out only goes up | Losing a streak at a low point adds shame |
@@ -52,6 +57,8 @@ Get through the next ten minutes, then the next thirty days.
 - **Volunteer listeners.** Potentially the strongest feature, and the riskiest. It needs vetting, training and round-the-clock cover.
 - **Anonymous channels, group chats and voice rooms.** An empty community feels worse than none, and live voice is very hard to moderate.
 - **Accounts and sync.** Later, if people ask for them.
+- **Personality types, archetypes and dream meanings.** A label given on a bad day can stick, and someone missing their ex can read a "sign" as a reason to text.
+- **A growing list of who they are without their ex.** Suggested alongside version 0.8 and left out for now. The evidence is good, so it's worth another look.
 
 ## How we'll know
 

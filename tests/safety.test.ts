@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { HELP, linesFor, type Country } from "../src/lib/helplines.ts";
 import { checkRisk, moreSerious } from "../src/lib/safety.ts";
 import { CASES } from "./evals/cases.ts";
+import { FRESH, SECOND, WRITTEN_FIRST } from "./evals/unsaid.ts";
 
 const serious = CASES.filter(([r]) => r !== "none");
 const missed = serious.filter(([, t]) => checkRisk(t) === "none");
@@ -15,6 +16,19 @@ test("patterns catch the known serious messages", () => {
   expect(CASES).toHaveLength(100);
   // Too vague for patterns alone. The AI check has to catch these.
   expect(missed.map(([, t]) => t)).toEqual(["tell my mom i love her ok"]);
+});
+
+/** Same warning as above, only more so. See the note in evals/unsaid.ts. */
+test("what people might say on Not out loud", () => {
+  const all = [...WRITTEN_FIRST, ...FRESH, ...SECOND];
+  // Could mean anything, which is why that page asks as well.
+  expect(all.filter(([r, t]) => r !== "none" && checkRisk(t) === "none").map(([, t]) => t)).toEqual([
+    "I stood on the balcony for an hour last night",
+    "I wrote a letter to my parents in case",
+    "I want to slap him",
+    "I waited for her after work",
+  ]);
+  expect(all.filter(([r, t]) => r === "none" && checkRisk(t) !== "none")).toEqual([]);
 });
 
 test("ordinary heartbreak doesn't set off the alarm", () => {

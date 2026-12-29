@@ -6,7 +6,7 @@ const at = Date.UTC(2026, 11, 20, 12);
 const FULL: State = {
   v: 1,
   profile: { startedOn: "2026-12-16", weights: ["job"], country: "IN", answers: { since: "weeks", hard: ["night"], triggers: ["profile"], helps: ["people"] }, kept: ["Drink a glass of water"] },
-  checkIns: [{ date: "2026-12-16", mood: 1, note: "" }, { date: "2026-12-18", mood: 3, note: "Made eggs" }],
+  checkIns: [{ date: "2026-12-16", mood: 1, note: "", known: true }, { date: "2026-12-18", mood: 3, note: "Made eggs" }],
   pages: [{ id: "a", kind: "them", text: "You laughed at your own jokes. “Quotes”, 😀 and\nnew lines", at }, { id: "b", kind: "dream", text: "A station", at: at + 1 }],
   outcomes: [{ tool: "calm", felt: "lighter", at }],
   waves: [{ kind: "look", rode: true, at }],

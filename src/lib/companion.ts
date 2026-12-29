@@ -16,9 +16,14 @@ type Sample = (
   input: ChatTurn[],
   opts: { onText: (t: { text: string }) => void; signal: AbortSignal; cache: false },
 ) => Promise<{ text: string }>;
+interface Kept { drafts?: unknown }
 declare global {
   interface Window {
-    claude?: { use?: (name: string) => Promise<unknown> };
+    claude?: {
+      use?: (name: string) => Promise<unknown>;
+      /** Carries something from one version of a preview to the next. */
+      hot?: { snapshot?: (take: () => Kept) => void; ready?: (start: (kept?: Kept) => void) => void; data?: Kept };
+    };
   }
 }
 

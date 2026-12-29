@@ -21,7 +21,7 @@ export const NEEDS: Record<Need, { to: string; title: string; body: string }> = 
   talk: { to: "talk", title: "I need to talk", body: "Twine is an AI that listens, helps you think, or makes you laugh." },
   calm: { to: "calm", title: "Calm me down", body: "Breathe along with a string for a minute." },
   untangle: { to: "untangle", title: "Take my mind off it", body: "A small puzzle about undoing knots." },
-  write: { to: "write", title: "Get it out of my head", body: "A letter you’ll never send, or just what happened today." },
+  write: { to: "write", title: "Get it out of my head", body: "A letter you’ll never send, or what you don’t say out loud." },
 };
 
 export function clock(ms: number): string {

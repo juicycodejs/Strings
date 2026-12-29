@@ -88,6 +88,13 @@ export function useStep(first: string): [string, (next: string, opts?: { replace
 const drafts = new Map<string, string>();
 export const clearDrafts = () => drafts.clear();
 
+/** Half-written words, to hand to a new version of the page. Never what they don't say out loud. */
+export const takeDrafts = () => Object.fromEntries([...drafts].filter(([id, text]) => text && id !== "unsaid"));
+export function giveDrafts(kept: unknown): void {
+  if (typeof kept !== "object" || kept === null) return;
+  for (const [id, text] of Object.entries(kept)) if (typeof text === "string") drafts.set(id, text);
+}
+
 /** Unsaved words survive going back and forth. Held in memory, never stored. */
 export function useDraft(id: string): [string, (text: string) => void] {
   const [text, setText] = useState(() => drafts.get(id) ?? "");
