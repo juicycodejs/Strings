@@ -68,35 +68,13 @@ final class JourneyTests: XCTestCase {
         picture("5-still-there")
     }
 
-    /// Counts how often the very first tap is lost, and says what was going on.
-    func testHelpOpensOnTheFirstTap() {
-        continueAfterFailure = true
-        var notes: [String] = []
-        for round in 1...10 {
-            app.launch()
-            let link = find("Get help", 60)
-            let before = link.frame
-            link.tap()
-            let tapped = Date()
-            let page = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Talk to a real person.")).firstMatch
-            if page.waitForExistence(timeout: 10) {
-                notes.append("\(round) took \(String(format: "%.1f", Date().timeIntervalSince(tapped)))s from \(Int(before.minY))")
-            } else {
-                let after = link.frame
-                let there = scene
-                link.tap()
-                let again = page.waitForExistence(timeout: 10)
-                notes.append("\(round) LOST, the link went from \(before) to \(after), a second tap \(again ? "worked" : "was lost too"). \(there)")
-            }
-            app.terminate()
-        }
-        XCTFail("Measured: " + notes.joined(separator: "; "))
-    }
-
     func testHelpIsAlwaysThere() {
-        app.launch()
-        find("Get help", 60).tap()
-        _ = find("Talk to a real person.")
+        for time in 1...3 { // The first tap has to count, every time the app opens.
+            if time > 1 { app.terminate() }
+            app.launch()
+            find("Get help", 60).tap()
+            _ = find("Talk to a real person.")
+        }
         picture("6-help")
         app.webViews.firstMatch.swipeRight(velocity: .slow)
         find("Back").tap()
