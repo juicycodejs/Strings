@@ -70,6 +70,16 @@ test("tells the AI when it's late, without naming anyone", async () => {
   expect(system).toContain("talking to people they love");
 });
 
+test("the AI hears that someone can't think of anyone, and never who anyone is", async () => {
+  const { client, seen } = await fake({});
+  await events(await handleChat(post("so lonely", { nobody: true, people: [{ name: "Riya", phone: "98765" }] }), client));
+  await events(await handleChat(post("so lonely", { hasPeople: true }), client));
+  const [alone, not] = seen.filter((s) => s.stream).map((s) => JSON.stringify(s));
+  expect(alone).toContain("couldn't think of anyone right now");
+  expect(alone).not.toMatch(/Riya|98765/);
+  expect(not).not.toContain("couldn't think of anyone right now");
+});
+
 test("the AI hears that there's a plan, never what's in it", async () => {
   const { client, seen } = await fake({});
   await events(await handleChat(post("bad night", { hasPlan: true, plan: { line: "secret words", people: [{ name: "Riya", phone: "12345" }] } }), client));

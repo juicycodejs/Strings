@@ -1,6 +1,6 @@
 import type { Help, Slot, Trigger } from "./personal.ts";
 import { answersOf } from "./personal.ts";
-import type { Profile, Weight } from "./store.ts";
+import { journeyDay, localDate, type Profile, type Weight } from "./store.ts";
 
 type Tag = Help | Slot | Trigger | Weight;
 /** `fixed` steps belong to their day. `tags` say who should get a step sooner. `guide` is a screen that shows how. */
@@ -54,6 +54,12 @@ const AFRAID: Record<string, Step> = {
   "Box up their things": { title: "Tighten your privacy", body: "Change your passwords and check who can see your location. Ask someone you trust to help.", tags: ["afraid"] },
 };
 
+/** For someone who can't think of anyone to talk to. "One person who loves you" would only hurt. */
+const ALONE: Record<string, Step> = {
+  "Tell one person who loves you": { title: "Think of one person", body: "A cousin, an old friend, someone at work who asks how you are. You don’t have to message them today. Just have a name.", tags: ["people", "alone"] },
+  "Guard the last hour": { title: "Fill the last hour", body: "Bedtime is often the hardest. Pick something small for it tonight: a shower, a podcast, clean sheets.", tags: ["evening", "night"] },
+};
+
 /** Titles saved by earlier versions have straight apostrophes. */
 const plain = (title: string): string => title.replaceAll("’", "'");
 
@@ -64,9 +70,9 @@ const plain = (title: string): string => title.replaceAll("’", "'");
 export function planFor(p: Profile): Step[] {
   const a = answersOf(p);
   const mine = new Set<Tag>([...p.weights, ...a.hard, ...a.triggers, ...a.helps]);
-  const pool = STEPS.map((s) => (p.weights.includes("afraid") && AFRAID[s.title]) || (p.weights.includes("job") && JOB[s.title]) || s);
+  const pool = STEPS.map((s) => (p.weights.includes("afraid") && AFRAID[s.title]) || (p.nobody && ALONE[s.title]) || (p.weights.includes("job") && JOB[s.title]) || s);
   const score = (s: Step) => (s.tags?.includes("afraid") ? 10 : 0) + (s.tags ?? []).filter((t) => mine.has(t)).length;
-  const every = [...STEPS, ...Object.values(JOB), ...Object.values(AFRAID)];
+  const every = [...STEPS, ...Object.values(JOB), ...Object.values(AFRAID), ...Object.values(ALONE)];
   const past = (p.kept ?? []).map((title) => every.find((s) => plain(s.title) === plain(title))!).filter(Boolean);
   const moving = pool.filter((s) => !s.fixed && !past.includes(s)).sort((x, y) => score(y) - score(x));
   return pool.map((s, i) => past[i] ?? (s.fixed ? s : moving.shift()!));
@@ -75,3 +81,6 @@ export function planFor(p: Profile): Step[] {
 export function stepFor(day: number, p: Profile): Step {
   return planFor(p)[Math.min(Math.max(day, 1), STEPS.length) - 1]!;
 }
+
+/** The steps for days already lived, so a new answer can't rewrite them. */
+export const lived = (p: Profile, today = localDate()): string[] => planFor(p).slice(0, journeyDay(p, today)).map((s) => s.title);

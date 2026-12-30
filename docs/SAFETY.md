@@ -13,6 +13,7 @@ People will open Strings at their lowest. This page covers what it does about th
 7. People who say they were afraid of their ex are never nudged towards contact. The muting guide tells them to take screenshots, and talk to someone, before blocking or deleting anything.
 8. **A plan for bad nights**, made by day, sits above everything else at night and on a day someone calls unbearable. It always ends with helplines. Someone who picks "Anything I could hurt myself with" as something to keep out of reach is asked to give it to somebody, and sees helplines straight away.
 9. **"Not out loud"** invites the things people are ashamed of, so it doesn't rely on the patterns. It always says that some things need a person. Once the words are gone it asks whether any of it was about hurting themselves, hurting someone else, or not being safe, and shows helplines for a yes. If the patterns did find something, the helplines stay on screen after the words have gone. The answer isn't stored.
+10. **Someone who can't think of anyone to talk to** is shown people who'll pick up, wherever the app would otherwise say to tell someone. Twine is told that too, so it doesn't assume.
 
 ## Test results
 
@@ -42,6 +43,8 @@ The two fresh sets are the ones to believe. Patterns catch plain statements and 
 - **The on-device patterns miss most indirect statements.** Everywhere except chat, they are the only check. "Not out loud" asks as well. Letters, pauses, night notes and check-ins don't.
 - **"Not out loud" hasn't been checked by a clinician.** It invites shame and anger, and the wording of its question is ours.
 - **The plan hasn't been checked by a clinician.** It's our own four questions, not a clinical safety plan. Studies of safety planning looked at plans made with professionals, so they don't show that this one works.
+- **Names and numbers belong to other people.** They stay in the browser, and Twine never gets them. They're also in backup files.
+- Numbers aren't checked. A mistyped one could open a message to a stranger, though nothing goes until they press send.
 - Backup files aren't locked. Anyone who opens one can read it. The app says so.
 - Letters, pauses, night notes and check-ins get the pattern check only, because they never leave the device.
 - If the AI check fails during a chat, only the patterns are protecting that message.
@@ -58,7 +61,7 @@ The two fresh sets are the ones to believe. Patterns catch plain statements and 
 - [ ] `npm run eval:safety` passes with no missed self-harm messages, on new messages someone else wrote
 - [ ] Someone reads at least 50 full test conversations with Twine
 - [ ] Every helpline is called or checked on its official site
-- [ ] A privacy policy is written and checked for each country you launch in
+- [ ] A privacy policy is written and checked for each country you launch in. It covers the names and numbers of other people
 - [ ] The rate limit moves to a shared store, and the API key has a spend limit
 
 ## Helplines

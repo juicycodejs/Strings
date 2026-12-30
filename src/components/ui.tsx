@@ -92,9 +92,9 @@ export function Select({ className, ...rest }: ComponentProps<"select">) {
 }
 
 /** Something that opens to show more. */
-export function Disclosure({ title, className, children }: { title: ReactNode; className?: string; children: ReactNode }) {
+export function Disclosure({ title, className, open, children }: { title: ReactNode; className?: string; open?: boolean; children: ReactNode }) {
   return (
-    <details className={cx("group w-full", className)}>
+    <details open={open} className={cx("group w-full", className)}>
       <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
         {title}
         <Glyph of="down" className="size-5 text-soft transition-[rotate] duration-300 group-open:rotate-180" />

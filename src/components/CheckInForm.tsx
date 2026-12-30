@@ -8,7 +8,7 @@ import { Button, ButtonLink, Card, Field, Input, Nudge, Row } from "./ui.tsx";
 export const MOODS = ["Unbearable", "Heavy", "Getting by", "Okay", "Light"];
 
 export function CheckInForm() {
-  const { checkIns } = useStore();
+  const { checkIns, profile } = useStore();
   const today = localDate();
   const saved = checkIns.find((c) => c.date === today);
   const [editing, setEditing] = useState(false);
@@ -23,7 +23,7 @@ export function CheckInForm() {
         <Beads mood={saved.mood} />
         {saved.note && <p className="wrap-anywhere whitespace-pre-wrap text-soft">{saved.note}</p>}
         <Support risk={risk} />
-        {risk === "none" && saved.mood <= 2 && <Heavy today={saved} />}
+        {risk === "none" && saved.mood <= 2 && (profile?.nobody ? <Alone /> : <Heavy today={saved} />)}
         <Button look="quiet" onClick={() => setEditing(true)}>Change today’s check-in</Button>
       </Card>
     );
@@ -70,6 +70,16 @@ function Heavy({ today }: { today: CheckIn }) {
         </>
       )}
       {today.mood === 1 && <Nudge>Unbearable is a lot to carry by yourself. You don’t need an emergency to <a href="#help">call someone</a>.</Nudge>}
+    </div>
+  );
+}
+
+/** For someone who can't think of anyone to tell. Asking who knows would only hurt. */
+function Alone() {
+  return (
+    <div className="grid w-full animate-arrive justify-items-start gap-4 border-y border-hair py-5">
+      <p>That’s a lot to hold alone. There are people who’ll listen, and you don’t need an emergency to call.</p>
+      <ButtonLink href="#people">See who’ll pick up</ButtonLink>
     </div>
   );
 }

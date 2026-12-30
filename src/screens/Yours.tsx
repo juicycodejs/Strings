@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Button, ButtonLink, Column, Row } from "../components/ui.tsx";
 import { PreviewTools } from "../components/PreviewTools.tsx";
+import { inWords } from "../lib/backup.ts";
 import { useStore, wipe, type Tool } from "../lib/store.ts";
 import { dated } from "./Backup.tsx";
 
@@ -19,7 +20,7 @@ export function Yours() {
   return (
     <Column>
       <h1>Yours, and only here.</h1>
-      <p>Check-ins, letters, names and chats are stored in this browser. There’s no account and no tracking. Only messages to Twine leave your device, along with your survey answers so it knows what helps.</p>
+      <p>Check-ins, letters, chats, and the names and numbers of your people are stored in this browser. There’s no account and no tracking. Only messages to Twine leave your device, along with your survey answers so it knows what helps.</p>
       {rows.length > 0 && (
         <>
           <h2>What’s been helping</h2>
@@ -31,6 +32,9 @@ export function Yours() {
       <div className="w-full border-b border-hair">
         <Setting title="Your answers" body="They decide what comes first, which small thing you get each day, and how Twine talks to you.">
           <ButtonLink look="quiet" href="#survey">Change my answers</ButtonLink>
+        </Setting>
+        <Setting title="Your people" body={s.people.length ? `${inWords(s.people.map((p) => p.name))}. Their numbers are only in this browser.` : "Nobody added yet. You can add someone whenever they come to mind."}>
+          <ButtonLink look="quiet" href="#people">{s.people.length ? "See or change" : "Add someone"}</ButtonLink>
         </Setting>
         <Setting title="Backup" body={s.savedAt ? `Last saved on ${dated(s.savedAt)}.` : "Your words are only in this browser. Save a copy, or bring one back."}>
           <ButtonLink look="quiet" href="#backup">Save or bring back</ButtonLink>

@@ -8,7 +8,8 @@ import { Thread } from "../components/Thread.tsx";
 import { Button, ButtonLink, Card, Chip, Column, Row } from "../components/ui.tsx";
 import { stepFor } from "../lib/journey.ts";
 import { answered, answersOf, headline, rankNeeds, slotAt, type Need } from "../lib/personal.ts";
-import { dial, wantsPlan } from "../lib/plan.ts";
+import { dial } from "../lib/phone.ts";
+import { wantsPlan } from "../lib/plan.ts";
 import { journeyDay, localDate, update, useStore, type Plan } from "../lib/store.ts";
 import { useNow } from "../lib/useNow.ts";
 import { dated } from "./Backup.tsx";
@@ -24,6 +25,10 @@ export const NEEDS: Record<Need, { to: string; title: string; body: string }> = 
   write: { to: "write", title: "Get it out of my head", body: "A letter you’ll never send, or what you don’t say out loud." },
 };
 
+/** "I need my people" would only hurt someone who can't think of anyone right now. */
+export const needFor = (n: Need, nobody = false) =>
+  n === "people" && nobody ? { ...NEEDS.people, title: "I need a person", body: "Someone who’ll pick up, day or night." } : NEEDS[n];
+
 export function clock(ms: number): string {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -31,11 +36,12 @@ export function clock(ms: number): string {
 
 export function Home() {
   const state = useStore();
-  const { profile, pause, stepsDone, outcomes, plan, muted, savedAt } = state;
+  const { profile, pause, stepsDone, outcomes, plan, muted, people, savedAt } = state;
   const now = useNow(pause !== null);
   const answers = answersOf(profile!);
   const slot = slotAt();
   const { first, more } = rankNeeds(answers, slot, outcomes);
+  const need = (n: Need) => needFor(n, profile!.nobody);
   const day = journeyDay(profile!);
   const step = stepFor(day, profile!);
   const stepId = Math.min(day, 30);
@@ -59,21 +65,21 @@ export function Home() {
         <Needs
           wide
           choices={first.map((k) => ({
-            title: NEEDS[k].title,
+            title: need(k).title,
             body: k === "pause" && pause
               ? pause.until > now ? `${clock(pause.until - now)} left on your pause.` : "Your ten minutes are up. See how you feel."
-              : NEEDS[k].body,
+              : need(k).body,
             icon: k,
             href: `#${NEEDS[k].to}`,
           }))}
         />
         <Row>
-          {more.map((k) => <Chip key={k} className="group" href={`#${NEEDS[k].to}`}><NeedMark of={k} className="size-5 stroke-3" />{NEEDS[k].title}</Chip>)}
+          {more.map((k) => <Chip key={k} className="group" href={`#${NEEDS[k].to}`}><NeedMark of={k} className="size-5 stroke-3" />{need(k).title}</Chip>)}
         </Row>
         <p className="max-w-[75ch] text-sm text-soft">
           {answered(answers)
             ? <>In this order because of what you told us and what’s helped so far. <a href="#survey">Change your answers</a></>
-            : <>This is the same order everyone gets. <a href="#survey">Answer five quick questions</a> to make it yours.</>}
+            : <>This is the same order everyone gets. <a href="#survey">Answer six quick questions</a> to make it yours.</>}
         </p>
       </Column>
       <div className="mx-auto mt-14 grid max-w-page gap-5 px-gut pair:grid-cols-[2fr_3fr]">
@@ -99,9 +105,10 @@ export function Home() {
         <Column full className="mt-14">
           <h2>For a calmer moment</h2>
           <Needs
-            wide={3}
+            wide={people.length || profile!.nobody ? 3 : true}
             testid="calmer"
             choices={[
+              ...(people.length || profile!.nobody ? [] : [{ icon: "people" as const, href: "#people", title: "Someone to talk to", body: "Add a name and a number, ready for when you need them." }]),
               { icon: "plan", href: "#plan", title: "A plan for bad nights", body: plan ? "It’s made. Strings puts it first when night comes." : "What helps and who to call, ready before you need it." },
               { icon: "mute", href: "#mute", title: "Make it harder to look", body: muted.length ? `Done in ${muted.length} ${muted.length === 1 ? "app" : "apps"}. They can’t surprise you there.` : "Mute them in the apps you use. They aren’t told." },
               { icon: "keep", href: "#backup", title: "Keep your words safe", body: savedAt ? `Last saved on ${dated(savedAt)}.` : "Save a copy, in case this browser clears them." },

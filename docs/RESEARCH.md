@@ -22,6 +22,10 @@ The studies below were read as abstracts and summaries in search results, not in
 
 **Nightmares can be rewritten.** Imagery rehearsal, where you change a nightmare and picture the new version, is the recommended first treatment for nightmare disorder in adults. ([AASM position paper, 2018](https://pubmed.ncbi.nlm.nih.gov/29852917/)) *In Strings: a dream saved at night can be given a new ending in the daytime.* This is a light self-help version, not the therapy, and it tells people to leave real traumatic events to a professional.
 
+**Having the number isn't enough.** In one set of studies, fewer than a third of people messaged an old friend, even when they wanted to, had the number and were given time to write. ([Aknin and Sandstrom, 2024](https://doi.org/10.1038/s44271-024-00075-8)) *In Strings: a saved number opens WhatsApp, a text or a call with the message already written.*
+
+**People are gladder to hear from you than you'd think.** Across several experiments, people underestimated how much a message would be appreciated, above all by someone they weren't close to. ([Liu et al., 2023](https://doi.org/10.1037/pspi0000402)) *In Strings: someone who can't think of anyone is reminded of cousins, colleagues and friends they've lost touch with.*
+
 **If sleep won't come, get up.** Sleep clinics advise leaving bed after roughly 20 minutes awake, going back when sleepy, and not watching the clock. ([Penn handout](https://www.med.upenn.edu/cbti/assets/user-content/documents/btsd--stimuluscontrol-bsmtxprotocols.pdf)) *In Strings: "I've been lying here for ages".*
 
 **Put tomorrow on paper.** Fifty-seven young adults fell asleep faster after writing a to-do list than after writing about what they'd finished. None had sleep problems. ([Scullin et al., 2018](https://pubmed.ncbi.nlm.nih.gov/29058942/)) *In Strings: the prompt asks what you could do about a worry, not how it feels.*

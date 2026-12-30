@@ -1,7 +1,8 @@
 import { HELP, type Country } from "./helplines.ts";
+import { withPeople } from "./people.ts";
 import type { Help, Since, Slot, Trigger } from "./personal.ts";
 import {
-  EMPTY, daysBetween, localDate,
+  EMPTY, daysBetween, localDate, numbered,
   type Ally, type ChatTurn, type CheckIn, type Felt, type Outcome, type Page, type Parked, type Plan, type Profile, type State, type Tool, type Wave, type Weight,
 } from "./store.ts";
 
@@ -58,6 +59,7 @@ function readProfile(x: unknown): Profile | null {
       },
     }),
     ...(Array.isArray(p.kept) && { kept: list(p.kept, (t) => words(t, 120), 30) }),
+    ...(p.nobody === true && { nobody: true }),
   };
 }
 
@@ -93,8 +95,9 @@ const readTurn = (x: unknown): ChatTurn | null => {
   const content = words(t?.content, 20_000);
   return role && content ? { role, content } : null;
 };
+/** Up to version 0.8, people were only names. */
 const readAlly = (x: unknown): Ally | null => {
-  const a = bag(x);
+  const a = typeof x === "string" ? { name: x } : bag(x);
   const name = words(a?.name, 40);
   return name ? { name, phone: words(a?.phone, 30) ?? "" } : null;
 };
@@ -123,6 +126,7 @@ export function readBackup(raw: string): Backup | null {
   }
   if (!x) return null;
   const s = bag(x.state) ?? x;
+  const plan = readPlan(s.plan);
   const state: State = {
     ...EMPTY,
     profile: readProfile(s.profile),
@@ -132,9 +136,9 @@ export function readBackup(raw: string): Backup | null {
     waves: list(s.waves, readWave, 5000),
     stepsDone: unique(list(s.stepsDone, (d) => (typeof d === "number" && Number.isInteger(d) && d >= 1 && d <= 30 ? d : null), 100)),
     chat: list(s.chat, readTurn, 2000),
-    people: unique(list(s.people, (n) => words(n, 40) || null, 12)),
+    people: numbered(unique(list(s.people, readAlly, 12), (a) => a.name), plan),
     parked: unique(list(s.parked, written(PARKED), 500), (p) => p.id),
-    plan: readPlan(s.plan),
+    plan,
     muted: unique(list(s.muted, (m) => words(m, 20) || null, 30)),
   };
   if (!contents(state).length && !state.profile) return null;
@@ -152,7 +156,7 @@ export function contents(s: State): string[] {
     s.pages.length && many(s.pages.length, "page") + " you wrote",
     s.checkIns.length && many(s.checkIns.length, "check-in"),
     s.parked.length && many(s.parked.length, "thought") + " left for morning",
-    s.people.length && many(s.people.length, "name"),
+    s.people.length && (s.people.length === 1 ? "1 person" : `${s.people.length} people`),
     s.chat.length > 0 && "a chat with Twine",
     s.plan && "your plan for bad nights",
   ].filter((x): x is string => Boolean(x));
@@ -168,7 +172,11 @@ export function merge(here: State, old: State): State {
   const older = old.profile && (!here.profile || old.profile.startedOn < here.profile.startedOn);
   const sameStart = here.profile?.startedOn === old.profile?.startedOn;
   const byTime = <T extends { at: number }>(xs: T[], key: (x: T) => unknown) => unique(xs, key).sort((a, b) => a.at - b.at);
-  return {
+  const people = [
+    ...here.people.map((p) => ({ ...p, phone: p.phone || old.people.find((o) => o.name === p.name)?.phone || "" })),
+    ...old.people.filter((o) => !here.people.some((p) => p.name === o.name)),
+  ];
+  const both: State = {
     ...here,
     // The journey that began first carries on, with its own steps and ticks.
     profile: older ? old.profile : here.profile,
@@ -179,10 +187,11 @@ export function merge(here: State, old: State): State {
     outcomes: byTime([...old.outcomes, ...here.outcomes], (o) => `${o.tool} ${o.at}`),
     waves: byTime([...old.waves, ...here.waves], (w) => `${w.kind} ${w.at}`),
     chat: here.chat.length ? here.chat : old.chat,
-    people: unique([...here.people, ...old.people]),
     plan: !here.plan || (old.plan && old.plan.at > here.plan.at) ? old.plan : here.plan,
     muted: unique([...here.muted, ...old.muted]),
   };
+  // Someone they'd saved means there is somebody after all.
+  return withPeople(both, people, both.profile?.nobody);
 }
 
 /* ---- Handing the file over ---- */

@@ -1,4 +1,4 @@
-import { EMPTY, update, type Plan, type State } from "./store.ts";
+import { update, type Plan, type State } from "./store.ts";
 
 /*
  * Our own short set of questions, not a clinical safety plan. The best-known
@@ -28,19 +28,12 @@ export const LINES = [
 
 export const toolFor = (help: string): string | undefined => HELPS.find((h) => h.label === help)?.to;
 
-/** Something a phone can dial, or null if it isn't a number yet. */
-export function dial(phone: string): string | null {
-  const digits = phone.replace(/\D/g, "");
-  return digits.length >= 3 ? `tel:${phone.trim().startsWith("+") ? "+" : ""}${digits}` : null;
-}
+/** An empty plan is no plan. */
+export const tidy = (p: Plan): Plan | null => (p.helps.length || p.people.length || p.away.length || p.line.trim() ? p : null);
 
 /** Every change is kept straight away, so a half-made plan still helps. Emptying it removes it. */
 export function setPlan(part: Partial<Plan>): void {
-  update((s) => {
-    const plan = { ...BLANK, ...s.plan, ...part, at: Date.now() };
-    const empty = !plan.helps.length && !plan.people.length && !plan.away.length && !plan.line.trim();
-    return { ...s, plan: empty ? EMPTY.plan : plan };
-  });
+  update((s) => ({ ...s, plan: tidy({ ...BLANK, ...s.plan, ...part, at: Date.now() }) }));
 }
 
 /** Shown first at night, and on a day someone called unbearable. */

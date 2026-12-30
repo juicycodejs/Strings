@@ -5,9 +5,11 @@ import { Button, ButtonLink, ChipButton, Column, Field, Input, Row, TextArea } f
 import { linesFor } from "../lib/helplines.ts";
 import { useStep } from "../lib/nav.ts";
 import { isNight } from "../lib/night.ts";
-import { AWAY, BLANK, HARM, HELPS, LINES, dial, setPlan, toolFor } from "../lib/plan.ts";
+import { addPerson, setPhone } from "../lib/people.ts";
+import { dial } from "../lib/phone.ts";
+import { AWAY, BLANK, HARM, HELPS, LINES, setPlan, toolFor } from "../lib/plan.ts";
 import { checkRisk } from "../lib/safety.ts";
-import { update, useStore, type Plan as Made } from "../lib/store.ts";
+import { useStore, type Plan as Made } from "../lib/store.ts";
 
 const STEPS = ["helps", "people", "away", "line"] as const;
 
@@ -51,22 +53,22 @@ export function Plan() {
 
   if (step === "people") {
     const names = p.people.map((a) => a.name);
-    const set = (names: string[]) => setPlan({ people: names.map((name) => p.people.find((a) => a.name === name) ?? { name, phone: "" }) });
+    const set = (names: string[]) => setPlan({ people: names.map((name) => people.find((a) => a.name === name) ?? p.people.find((a) => a.name === name) ?? { name, phone: "" }) });
     return ask("Who could you call, even late?", "Someone who’d want you to ring. Not your ex.", p.people.length > 0, (
       <>
-        {people.length + names.length > 0 && pick(people, names, set)}
+        {people.length + names.length > 0 && pick(people.map((a) => a.name), names, set)}
         <Add
           id="plan-person"
           label={people.length + names.length ? "Add someone else" : "A friend, a sister, your dad. First names are fine."}
           onAdd={(name) => {
-            update((s) => ({ ...s, people: [...new Set([...s.people, name])] }));
+            addPerson({ name, phone: "" });
             set([...new Set([...names, name])]);
           }}
         />
         {p.people.map((a, i) => (
           <Field key={a.name}>
             {a.name}’s number, if you want to call from here
-            <Input id={`phone-${i}`} type="tel" autoComplete="off" maxLength={24} value={a.phone} onChange={(e) => setPlan({ people: p.people.map((b) => (b.name === a.name ? { ...b, phone: e.target.value } : b)) })} />
+            <Input id={`phone-${i}`} type="tel" autoComplete="off" maxLength={24} value={a.phone} onChange={(e) => setPhone(a.name, e.target.value)} />
           </Field>
         ))}
         <p className="text-sm text-soft">Names and numbers stay in this browser.</p>

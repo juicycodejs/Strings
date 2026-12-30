@@ -79,7 +79,7 @@ export function Talk() {
     let got = "";
     try {
       await askTwine(
-        { messages: recent(turns), mode, day: journeyDay(profile!), weights: profile!.weights, ...answersOf(profile!), late: isNight(), hasPeople: people.length > 0, hasPlan: plan !== null, signal: abort.signal },
+        { messages: recent(turns), mode, day: journeyDay(profile!), weights: profile!.weights, ...answersOf(profile!), late: isNight(), hasPeople: people.length > 0, nobody: profile!.nobody === true, hasPlan: plan !== null, signal: abort.signal },
         (ev) => {
           if (ev.type === "text") setReply((got += ev.text));
           if (ev.type === "risk") setRisk((r) => moreSerious(r, ev.risk));

@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
 import { STEPS } from "../src/lib/journey.ts";
 import { APPS } from "../src/lib/mute.ts";
-import { HELPS, HARM, AWAY, dial, toolFor, wantsPlan } from "../src/lib/plan.ts";
+import { dial } from "../src/lib/phone.ts";
+import { HELPS, HARM, AWAY, toolFor, wantsPlan } from "../src/lib/plan.ts";
 import { checkRisk } from "../src/lib/safety.ts";
 import { EMPTY, type State } from "../src/lib/store.ts";
 

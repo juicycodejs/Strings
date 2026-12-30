@@ -1,6 +1,6 @@
 # Strings: product brief
 
-Version 0.8.0, December 2026
+Version 0.9.0, December 2026
 
 ## Problem
 
@@ -19,7 +19,7 @@ Get through the next ten minutes, then the next thirty days.
 | Decision | Reason |
 |---|---|
 | Open with "What do you need right now?" | Nobody browses features in a bad moment |
-| A landing page, then five questions that can all be skipped | People should know what this is before answering anything personal, and someone in a bad moment can go straight in |
+| A landing page, then six questions that can all be skipped | People should know what this is before answering anything personal, and someone in a bad moment can go straight in |
 | The landing page opens every time, even for someone who's set up | The product owner's choice: it says what this is and sets the mood. "Open Strings" is on its first scene, so a bad night is one tap away. Reloading a screen keeps your place |
 | The landing page is a short story from night to morning | It shows what the app is for in six short lines, without a wall of text |
 | Colours follow the time of day, and stay dim at night | People use this in bed. A bright screen at 2am is unkind |
@@ -32,6 +32,10 @@ Get through the next ten minutes, then the next thirty days.
 | Nights get their own first option | Lying awake is when memories replay and nobody is around |
 | Night worries come back in daylight, never before | Nothing gets solved at 3am, and writing down tasks at bedtime helped people fall asleep sooner in one study |
 | No rating question on the night screen | The right ending there is putting the phone down |
+| The last question asks who they could talk to, with a number if they like | A number saved on a calmer day is one tap on a bad one. In one set of studies, fewer than a third of people messaged an old friend even with the number and the time to do it |
+| "I can't think of anyone right now" is an answer, not a skip | Telling someone with nobody in mind to message "someone who loves you" would hurt. They get "I need a person", helplines first, and different daily steps |
+| Adding someone later puts it all back, without rewriting the days already lived | "Right now" isn't forever |
+| WhatsApp only opens straight to a person when the country code is certain | A wrong guess would open a private message to a stranger |
 | "I need my people" on the first screen | Friends and family should come before the AI |
 | A plan for bad nights is made by day, and comes first at night | Thinking is hard at 2am. At night it sits above everything else, with someone to call |
 | Asking for a plan at night gets a reminder in the morning | Nobody should be filling in forms at 3am |

@@ -54,7 +54,7 @@ export function Backup() {
               : copied === "yes" ? "Copied. Paste it into a private note or an email to yourself."
               : s.savedAt ? `Last saved on ${dated(s.savedAt)}.` : "Not saved yet."}
           </p>
-          <p className="text-sm text-soft">The file isn’t locked. Anyone who opens it can read it, so keep it somewhere private.</p>
+          <p className="text-sm text-soft">The file isn’t locked. Anyone who opens it can read it{s.people.some((p) => p.phone) && ", phone numbers included"}, so keep it somewhere private.</p>
         </Card>
       )}
 

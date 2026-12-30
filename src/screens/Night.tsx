@@ -34,7 +34,7 @@ export function Night() {
     setLead(to);
     setView("word", { replace: putDown });
   };
-  const { plan, parked } = useStore();
+  const { plan, parked, profile } = useStore();
   const now = new Date();
 
   if (view === "word") return <Word lead={lead} />;
@@ -100,7 +100,7 @@ export function Night() {
           { title: "My head won’t stop", body: "Put it down here, then think about something dull.", onClick: () => setView("racing") },
           { title: "A bad dream woke me", body: "Come back to the room first.", onClick: () => setView("dream") },
           { title: "I’ve been lying here for ages", body: "What to do when sleep won’t come.", onClick: () => setView("awake") },
-          { title: "I don’t want to be alone with this", body: "Send one of your people a message.", href: "#people" },
+          { title: "I don’t want to be alone with this", body: profile?.nobody ? "Talk to someone who’s awake." : "Send one of your people a message.", href: "#people" },
         ]}
       />
       {!plan && (

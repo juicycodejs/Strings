@@ -12,7 +12,7 @@ const FULL: State = {
   waves: [{ kind: "look", rode: true, at }],
   stepsDone: [1, 3],
   chat: [{ role: "user", content: "I saw them" }, { role: "assistant", content: "Oh no" }],
-  people: ["Riya", "Mum"],
+  people: [{ name: "Riya", phone: "+91 98765 43210" }, { name: "Mum", phone: "" }],
   parked: [{ id: "p", kind: "worry", text: "Rent", at }, { id: "q", kind: "plan", text: "", at }],
   pause: { kind: "text", until: at },
   plan: { helps: ["A hot shower"], people: [{ name: "Riya", phone: "+91 98765 43210" }], away: ["Alcohol"], line: "They end.", at },
@@ -36,6 +36,19 @@ test("the older “Copy everything” text still works", () => {
   expect(back.state.plan).toBeNull();
 });
 
+test("people saved as names only keep the number that was in the plan", () => {
+  const back = readBackup(JSON.stringify({ ...FULL, people: ["Riya", "Mum"] }))!;
+  expect(back.state.people).toEqual(FULL.people);
+  expect(merge(EMPTY, back.state).plan!.people).toEqual([{ name: "Riya", phone: "+91 98765 43210" }]);
+});
+
+test("bringing back someone they'd saved ends “I can't think of anyone”", () => {
+  const nobody = from({ profile: { ...FULL.profile!, nobody: true } });
+  expect(merge(nobody, from({})).profile!.nobody).toBe(true);
+  expect(merge(nobody, from({ people: FULL.people })).profile!.nobody).toBe(false);
+  expect(readBackup(makeBackup(nobody))!.state.profile!.nobody).toBe(true);
+});
+
 test("anything else is turned away", () => {
   for (const x of ["", "hello", "null", "[]", "42", "{}", '{"state":{}}', '{"state":null}', '{"profile":{"startedOn":"soon"}}', "{\"pages\":\"none\"}"]) expect(readBackup(x), x).toBeNull();
 });
@@ -56,7 +69,7 @@ test("a damaged or tampered file can't put anything unexpected in", () => {
   expect(back.state.checkIns).toEqual([{ date: "2026-12-18", mood: 2, note: "" }]);
   expect(back.state.pages).toEqual([{ id: `me-${at}`, kind: "me", text: "kept", at }]);
   expect(back.state.stepsDone).toEqual([1]);
-  expect(back.state.people).toEqual(["Mum"]);
+  expect(back.state.people).toEqual([{ name: "Mum", phone: "" }]);
   expect(back.state.chat).toEqual([{ role: "user", content: "hi" }]);
   expect(back.state.plan).toEqual({ helps: ["Tea"], people: [], away: [], line: "", at: 1 });
   expect(back.state.muted).toEqual(["x"]);
@@ -69,13 +82,13 @@ test("bringing one back never loses what was written since", () => {
   const here = from({
     profile: { startedOn: "2026-12-25", weights: [], country: "GB" },
     checkIns: [{ date: "2026-12-18", mood: 5, note: "here" }, { date: "2026-12-25", mood: 2, note: "" }],
-    pages: [{ id: "new", kind: "me", text: "Today", at: at + 9 }], stepsDone: [1], people: ["Sam", "Riya"], muted: ["x"],
+    pages: [{ id: "new", kind: "me", text: "Today", at: at + 9 }], stepsDone: [1], people: [{ name: "Sam", phone: "07700 900123" }, { name: "Riya", phone: "" }], muted: ["x"],
     chat: [{ role: "user", content: "new chat" }],
   });
   const both = merge(here, readBackup(makeBackup(FULL))!.state);
   expect(both.pages.map((p) => p.id)).toEqual(["a", "b", "new"]);
   expect(both.checkIns.map((c) => [c.date, c.note])).toEqual([["2026-12-16", ""], ["2026-12-18", "here"], ["2026-12-25", ""]]);
-  expect(both.people).toEqual(["Sam", "Riya", "Mum"]);
+  expect(both.people).toEqual([{ name: "Sam", phone: "07700 900123" }, { name: "Riya", phone: "+91 98765 43210" }, { name: "Mum", phone: "" }]);
   expect(both.muted).toEqual(["x", "instagram"]);
   expect(both.chat).toEqual(here.chat);
   // The journey that started first carries on, with its own ticks.
@@ -94,8 +107,8 @@ test("an old backup doesn't take over a newer plan or an older journey", () => {
 });
 
 test("says plainly what's in it", () => {
-  expect(inWords(contents(FULL))).toBe("2 pages you wrote, 2 check-ins, 2 thoughts left for morning, 2 names, a chat with Twine and your plan for bad nights");
-  expect(inWords(contents(from({ people: ["Mum"] })))).toBe("1 name");
+  expect(inWords(contents(FULL))).toBe("2 pages you wrote, 2 check-ins, 2 thoughts left for morning, 2 people, a chat with Twine and your plan for bad nights");
+  expect(inWords(contents(from({ people: [{ name: "Mum", phone: "" }] })))).toBe("1 person");
   expect(contents(EMPTY)).toEqual([]);
   expect(fileName(new Date(2026, 11, 26, 23, 50))).toBe("strings-backup-2026-12-26.json");
 });

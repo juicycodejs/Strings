@@ -16,13 +16,15 @@ export interface Profile {
   startedOn: string; // first day in Strings
   weights: Weight[];
   country: Country;
+  /** They said they can't think of anyone to talk to right now. */
+  nobody?: boolean;
 }
 /** `known` means they said somebody knows how heavy that day was. */
 export interface CheckIn { date: string; mood: number; note: string; known?: boolean }
 export interface Page { id: string; kind: "them" | "me" | "facts" | "dream"; text: string; at: number }
 /** Something put down at night, to look at in daylight. "plan" is a wish to make a plan for bad nights. */
 export interface Parked { id: string; kind: "worry" | "dream" | "plan"; text: string; at: number }
-/** Someone to reach on a bad night. The number is optional. */
+/** Someone they're comfortable talking to. The number is optional. */
 export interface Ally { name: string; phone: string }
 /** Made on a calmer day, for a bad night. Saved as they go, so any part may be empty. */
 export interface Plan { helps: string[]; people: Ally[]; away: string[]; line: string; at: number }
@@ -39,8 +41,8 @@ export interface State {
   waves: Wave[];
   stepsDone: number[];
   chat: ChatTurn[];
-  /** First names of people they trust. Never sent anywhere. */
-  people: string[];
+  /** People they can talk to about this. Never sent anywhere. */
+  people: Ally[];
   parked: Parked[];
   /** A pause in progress, kept here so it survives leaving the screen. */
   pause: { kind: Wave["kind"]; until: number } | null;
@@ -57,10 +59,18 @@ export const EMPTY: State = {
 };
 const KEY = "strings.v1";
 
+/** Up to version 0.8, people were only names, and any numbers were in the plan. */
+export const numbered = (people: Ally[], plan?: Plan | null): Ally[] =>
+  people.map((p) => ({ name: p.name, phone: p.phone || plan?.people.find((a) => a.name === p.name)?.phone || "" }));
+export const upgrade = (old: State): State => {
+  const people = ((old.people ?? []) as (Ally | string)[]).map((p) => (typeof p === "string" ? { name: p, phone: "" } : p));
+  return { ...EMPTY, ...old, people: numbered(people, old.plan) };
+};
+
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...EMPTY, ...(JSON.parse(raw) as State) };
+    if (raw) return upgrade(JSON.parse(raw) as State);
   } catch {
     // Storage blocked or damaged: carry on in memory.
   }

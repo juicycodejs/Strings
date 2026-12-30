@@ -1,13 +1,16 @@
 import { useState, type FormEvent, type ReactNode } from "react";
+import { AddPerson } from "../components/AddPerson.tsx";
 import { Needs } from "../components/Needs.tsx";
 import { Thread } from "../components/Thread.tsx";
 import { Button, Field, Nudge, Row, Select, TextButton } from "../components/ui.tsx";
 import { HELP, guessCountry, type Country } from "../lib/helplines.ts";
-import { planFor, stepFor } from "../lib/journey.ts";
+import { inWords } from "../lib/backup.ts";
+import { lived, stepFor } from "../lib/journey.ts";
 import { useStep } from "../lib/nav.ts";
+import { MOST, NOBODY, join, withPeople } from "../lib/people.ts";
 import { NO_ANSWERS, answersOf, rankNeeds, slotAt, type Answers, type Help, type Since, type Slot, type Trigger } from "../lib/personal.ts";
-import { journeyDay, localDate, update, useStore, type Profile, type Weight } from "../lib/store.ts";
-import { NEEDS } from "./Home.tsx";
+import { journeyDay, localDate, update, useStore, type Ally, type Profile, type Weight } from "../lib/store.ts";
+import { needFor } from "./Home.tsx";
 
 const HARD: [Slot, string][] = [["morning", "Morning"], ["day", "Daytime"], ["evening", "Evening"], ["night", "Night"]];
 const TRIGGERS: [Trigger, string][] = [
@@ -21,21 +24,23 @@ const WEIGHTS: [Weight, string][] = [
   ["job", "I’m out of work too"], ["home", "We lived together"], ["friends", "We share friends"], ["family", "Family is hard right now"], ["afraid", "I was sometimes afraid of them"],
 ];
 
-interface Draft extends Answers { weights: Weight[]; country: Country; adult: boolean }
+interface Draft extends Answers { weights: Weight[]; country: Country; adult: boolean; people: Ally[]; nobody: boolean; /** Typed, and not added yet. */ who: Ally }
 /** Survives a detour to Get help and back. Cleared once it's saved. */
 let draft: Draft | null = null;
 
-const STEPS = ["start", "since", "hard", "triggers", "helps", "else", "done"];
+const STEPS = ["start", "since", "hard", "triggers", "helps", "else", "people", "done"];
+const ASKED = STEPS.length - 2;
 
 export function Survey() {
-  const { profile } = useStore();
+  const { profile, people } = useStore();
   const [step, setStep] = useStep("start");
   const [d, setD] = useState<Draft>(() => draft ?? {
     ...NO_ANSWERS, ...(profile ? answersOf(profile) : {}),
-    weights: profile?.weights ?? [], country: profile?.country ?? guessCountry(), adult: profile !== null,
+    weights: profile?.weights ?? [], country: profile?.country ?? guessCountry(), adult: profile !== null, people, nobody: profile?.nobody ?? false, who: NOBODY,
   });
+  // Builds on the draft, because two changes can land before the next render.
   const set = (part: Partial<Draft>) => {
-    draft = { ...d, ...part };
+    draft = { ...(draft ?? d), ...part };
     setD(draft);
   };
   const at = Math.max(0, STEPS.indexOf(step));
@@ -44,8 +49,9 @@ export function Survey() {
 
   const { since, hard, triggers, helps } = d;
   const today = localDate();
-  const kept = profile ? planFor(profile).slice(0, journeyDay(profile, today)).map((s) => s.title) : undefined;
-  const made: Profile = { startedOn: profile?.startedOn ?? today, weights: d.weights, country: d.country, answers: { since, hard, triggers, helps }, kept };
+  const nobody = d.nobody && d.people.length === 0;
+  const kept = profile ? lived(profile, today) : undefined;
+  const made: Profile = { startedOn: profile?.startedOn ?? today, weights: d.weights, country: d.country, answers: { since, hard, triggers, helps }, kept, nobody };
 
   // After a reload the steps are remembered but the tick isn't.
   if (at === 0 || !d.adult) {
@@ -53,7 +59,7 @@ export function Survey() {
       <Shell tangle={1}>
         <form className="grid w-full max-w-160 content-start justify-items-start gap-6" onSubmit={(e: FormEvent) => { e.preventDefault(); if (at === 0) next(); }}>
           <h1>{profile ? "Let’s see what’s changed." : "Let’s make this yours."}</h1>
-          <p>Five quick questions, about a minute. Skip anything you don’t feel like answering.</p>
+          <p>Six quick questions, about a minute. Skip anything you don’t feel like answering.</p>
           <Field>
             Where are you? This sets which helplines you see.
             <Select id="country" value={d.country} onChange={(e) => set({ country: e.target.value as Country })}>
@@ -88,17 +94,19 @@ export function Survey() {
         <div className="grid w-full gap-10 wide:grid-cols-2 wide:gap-16">
           <div className="grid content-start justify-items-start gap-6">
             <h2>First on your screen {slot === "night" ? "tonight" : "right now"}</h2>
-            <Needs choices={first.map((n) => ({ title: NEEDS[n].title, body: NEEDS[n].body, icon: n }))} />
+            <Needs choices={first.map((n) => ({ title: needFor(n, nobody).title, body: needFor(n, nobody).body, icon: n }))} />
           </div>
           <div className="grid content-start justify-items-start gap-6">
             <h2>Your one small thing today</h2>
             <p><b>{thing.title}.</b> {thing.body}</p>
             <h2>And after that</h2>
             <p>The order changes with the time of day, and with what leaves you lighter. You can change your answers whenever you like.</p>
+            {d.people.length > 0 && <p>{inWords(d.people.map((p) => p.name))} {d.people.length === 1 ? "is" : "are"} one tap away, under “I need my people”.</p>}
+            {nobody && <p>If someone comes to mind, you can add them under “I need a person”.</p>}
             {d.weights.includes("afraid") && <Nudge>You said you were sometimes afraid of them. Strings won’t nudge you towards contact, and <a href="#help">Get help</a> lists people who deal with exactly this.</Nudge>}
             <Button
               onClick={() => {
-                update((s) => ({ ...s, profile: made }));
+                update((s) => withPeople({ ...s, profile: made }, d.people, nobody));
                 draft = null;
                 location.replace("#home");
               }}
@@ -112,8 +120,8 @@ export function Survey() {
   }
 
   const question = (title: string, hint: string, options: ReactNode, any: boolean) => (
-    <Shell tangle={1 - at * 0.12}>
-      <p className="text-sm text-soft">Question {at} of 5</p>
+    <Shell tangle={1 - at * 0.11}>
+      <p className="text-sm text-soft">Question {at} of {ASKED}</p>
       <h1>{title}</h1>
       <p>{hint}</p>
       <div className="flex max-w-190 flex-wrap gap-3 max-[30rem]:grid max-[30rem]:w-full" role="group" aria-label={title}>{options}</div>
@@ -127,7 +135,33 @@ export function Survey() {
   if (step === "hard") return question("When is it hardest?", "Pick as many as you like. Strings will be ready for those hours.", list(HARD, hard, (v) => set({ hard: many(hard, v) })), hard.length > 0);
   if (step === "triggers") return question("What tends to set it off?", "Pick as many as you like.", list(TRIGGERS, triggers, (v) => set({ triggers: many(triggers, v) })), triggers.length > 0);
   if (step === "helps") return question("What helps, even a little?", "Pick as many as you like. These move to the top.", list(HELPS, helps, (v) => set({ helps: many(helps, v) })), helps.length > 0);
-  return question("Is anything else sitting on top of it?", "This changes your daily steps, and what Strings will never suggest.", list(WEIGHTS, d.weights, (v) => set({ weights: many(d.weights, v) })), d.weights.length > 0);
+  if (step === "else") return question("Is anything else sitting on top of it?", "This changes your daily steps, and what Strings will never suggest.", list(WEIGHTS, d.weights, (v) => set({ weights: many(d.weights, v) })), d.weights.length > 0);
+
+  const typed = d.who.name.trim() !== "";
+  const some = d.people.length > 0 || typed;
+  return (
+    <Shell tangle={1 - at * 0.11}>
+      <p className="text-sm text-soft">Question {at} of {ASKED}</p>
+      <h1>Who could you talk to about this?</h1>
+      <p>People you love and feel comfortable with. Not your ex.</p>
+      {d.people.length > 0 && (
+        <ul className="w-full max-w-160 border-t border-hair">
+          {d.people.map((p) => (
+            <li key={p.name} className="flex items-center justify-between gap-4 border-b border-hair py-1.5">
+              <span className="wrap-anywhere"><b>{p.name}</b> <span className="whitespace-nowrap text-soft">{p.phone}</span></span>
+              <TextButton className="flex-none" aria-label={`Remove ${p.name}`} onClick={() => set({ people: d.people.filter((q) => q.name !== p.name) })}>Remove</TextButton>
+            </li>
+          ))}
+        </ul>
+      )}
+      {d.people.length < MOST && <AddPerson who={d.who} onWho={(who) => set({ who })} onAdd={(who) => set({ people: join(d.people, who), nobody: false, who: NOBODY })} />}
+      {!some && <Button look="choice" size="answer" aria-pressed={d.nobody} onClick={() => set({ nobody: !d.nobody })}>I can’t think of anyone right now</Button>}
+      {!some && d.nobody && <Nudge>That’s okay. It’s hard to think of people on a bad day, and you can add someone later. Until then, Strings will show you people who’ll pick up.</Nudge>}
+      <p className="text-sm text-soft">With a number, reaching them takes one tap. Names and numbers stay in this browser. Strings never contacts anyone for you, and Twine never sees them.</p>
+      {/* A name that was typed and never added still counts. */}
+      <Button look={some || d.nobody ? "solid" : "quiet"} onClick={() => { if (typed) set({ people: join(d.people, d.who), nobody: false, who: NOBODY }); next(); }}>{some || d.nobody ? "Next" : "Skip this one"}</Button>
+    </Shell>
+  );
 }
 
 /** The thread loosens with every question answered. */
