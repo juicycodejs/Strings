@@ -199,7 +199,7 @@ const api = createServer(async (req, res) => {
     ok("and from there it leaves", (await p.evaluate(() => window.stepBack())) === false);
     await p.getByTestId("enter").click();
     const tabs = p.getByRole("navigation");
-    ok("the tabs are there", await tabs.isVisible());
+    ok("the tabs are there", await tabs.waitFor({ state: "visible" }).then(() => true, () => false));
     await p.setViewportSize({ width: 393, height: 520 });
     ok("they make room for the keyboard", await tabs.waitFor({ state: "hidden" }).then(() => true, () => false));
     await p.setViewportSize({ width: 393, height: 852 });
