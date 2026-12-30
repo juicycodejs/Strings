@@ -35,7 +35,7 @@ We aim for **OWASP MASVS-L1 and MASVS-P** (standard security, and privacy), with
 | The guide asks for | What Strings does |
 |---|---|
 | Clear layers, strict types | The phone's side sits behind one interface. TypeScript, Kotlin and Swift, all strict, with warnings treated as errors |
-| Separate environments | Developing, testing and real versions have their own app IDs, names and signing, and install side by side |
+| Separate environments | On Android, versions for developing, testing and real use have their own IDs, names and signing, and install side by side. On iPhone, developing and real use |
 | Versioned API with a schema | `/api/v1`, checked with Zod. Old apps keep working |
 | Platform conventions | Room for notches and home bars, back gestures, the phone's own file pickers |
 | Offline first, retries with backoff and jitter | Everything but Twine works offline. A dropped message is tried three times, then put back in the box |
@@ -46,7 +46,7 @@ We aim for **OWASP MASVS-L1 and MASVS-P** (standard security, and privacy), with
 | Hidden from the app switcher and recordings | `FLAG_SECURE` on private screens on Android, a cover on iPhone |
 | Keyboard and clipboard hygiene | Android keyboards are asked not to learn from what's typed. Copies are marked private, and on iPhone they expire in ten minutes |
 | Encrypted connections only | Plain connections are blocked on both |
-| Hardened web view | Loads only its own pages, stores nothing, can't read files, and may only contact its own server |
+| Hardened web view | Loads only its own pages, stores nothing, can't read files, refuses injected code, and may only contact its own server |
 | Outside links on a list | Calls, texts, `wa.me` and `findahelpline.com`. Everything else goes nowhere |
 | Overlay and task hijacking | Taps through another app's window are ignored where one tap could delete everything. No other app can slip a screen into ours |
 | Protection from fake accessibility services | On Android 14 and newer, only real ones can read the screen |
@@ -55,6 +55,7 @@ We aim for **OWASP MASVS-L1 and MASVS-P** (standard security, and privacy), with
 | Off switch and oldest allowed version | `STRINGS_TWINE=off` and `STRINGS_OLDEST_APP`. They work within minutes |
 | Data export and deletion in the app | Save a backup, and Delete everything, which destroys the key too |
 | Lockfiles, parts list, secret and code scans | On every change, and weekly |
+| MobSF on the finished file | 78 out of 100 on 30 December 2026, with no trackers. Its one "high" finding is the throwaway key test versions are signed with |
 | Tests on real systems | An Android emulator and an iPhone simulator, on every change |
 
 ### Done differently, on purpose
@@ -66,6 +67,7 @@ We aim for **OWASP MASVS-L1 and MASVS-P** (standard security, and privacy), with
 | Sentry or Crashlytics, and analytics | None. We tell people there's no tracking. Google Play and App Store Connect already report crashes without extra code, and only from people who agreed to that |
 | Block rooted and jailbroken phones | We don't. There's no money or shared secret to protect, and it would shut out people who need help |
 | Keys that stop working if a new fingerprint is added | We don't use fingerprints. If we add a lock later, it also has to open with the phone's own PIN, or a new fingerprint would destroy someone's letters |
+| Formatters and commit hooks | The checks run on GitHub, on every change. A hook on one computer is easy to skip |
 | Change keys regularly | A new key whenever someone deletes everything. Changing one that can't leave the phone protects against very little |
 
 ### Not needed while Strings has no accounts
@@ -83,7 +85,7 @@ Sign-in standards, tokens, permission checks on the server, fingerprint login, p
 | A way to report one of Twine's replies | Google Play requires it for AI chat. Twine isn't on yet |
 | Staged rollout, 5% to 100% | A store account |
 | An outside security test | Money, and a finished version |
-| MobSF and OWASP ZAP | MobSF on the finished file, ZAP once there's a server |
+| OWASP ZAP | Twine's server to have an address |
 
 ## Trying it out
 

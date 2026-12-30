@@ -2,7 +2,7 @@
 
 Get through the next ten minutes, then the next thirty days.
 
-Strings is a web app for adults in the first weeks after a breakup. It opens with one question, "What do you need right now?", and gives you one thing to do about it.
+Strings is for adults in the first weeks after a breakup. It runs in a browser, and as an app for Android and iPhone. It opens with one question, "What do you need right now?", and gives you one thing to do about it.
 
 | When you're thinking | Strings gives you |
 |---|---|
@@ -40,6 +40,10 @@ Add an Anthropic API key to `.env` to turn on Twine. Everything else works witho
 | `npm run build` then `npm start` | Runs the production version |
 | `npm run eval:safety` | Measures the AI safety check on 235 made-up messages. Needs a key and costs a little |
 
+## The phone apps
+
+Both are in `/mobile`, and carry the same screens as the web app. [docs/MOBILE.md](docs/MOBILE.md) covers how to build them, how they keep people's words private, and what has to happen before they go to a store.
+
 ## Put it online
 
 The repository is laid out for Vercel, though it hasn't been deployed there yet: import it, add `ANTHROPIC_API_KEY` as an environment variable, and deploy. Any host that runs Node also works, with `npm run build` and `npm start`. Set a monthly spend limit on the key first. The built-in rate limit is only a first line of defence.
@@ -58,6 +62,7 @@ The repository is laid out for Vercel, though it hasn't been deployed there yet:
 - Colours follow the time of day, chosen in `src/lib/sky.ts`. Use the theme's own names, such as `text-soft` or `bg-raw`, instead of Tailwind's fixed colours. They change with the sky, and a test keeps them readable
 - The thread is drawn in `src/lib/thread.ts`. It starts with four loops, and they come undone on days 5, 11, 17 and 22. Animation is reduced for people who ask their device for less motion
 - What each person sees first is decided in `src/lib/personal.ts`
+- `src/lib/native.ts` is the one place the phone apps plug into. In a browser it stays empty
 - Prompts in `src/lib/prompt.ts`, on-device safety patterns in `src/lib/safety.ts`
 
 ## Read more
@@ -65,3 +70,4 @@ The repository is laid out for Vercel, though it hasn't been deployed there yet:
 - [Product brief](docs/PRD.md): who it's for, what's in, what's out, how we'll know
 - [Research](docs/RESEARCH.md): what shaped it, and the gaps
 - [Safety](docs/SAFETY.md): how risk is handled, test results, launch checklist
+- [Phone apps](docs/MOBILE.md): how they're built, the security checklist, and what the stores need

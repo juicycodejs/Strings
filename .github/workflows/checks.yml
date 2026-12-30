@@ -102,13 +102,7 @@ jobs:
       - name: Look inside the finished app for every protection
         run: mobile/scripts/inspect-apk.sh mobile/android/app/build/outputs/apk/staging/app-staging.apk
       - name: No weak spots in the Android and iPhone code
-        run: |
-          pip install --quiet mobsfscan==1.2.0 semgrep==1.190.0
-          mkdir "$RUNNER_TEMP/code"
-          cp -r mobile/android/app/src/main/java mobile/android/app/src/main/res/xml/network.xml mobile/ios/App/App/*.swift mobile/ios/App/App/Info.plist "$RUNNER_TEMP/code"
-          cp mobile/android/app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml "$RUNNER_TEMP/code"
-          mobsfscan --exit-warning --json --output found.json "$RUNNER_TEMP/code" || { jq -r '.results | to_entries[] | select(.value.metadata.severity != "INFO") | "::error::\(.key): \(.value.metadata.description)"' found.json; exit 1; }
-          jq --exit-status '.errors == []' found.json # Without its helper it reads nothing, and says nothing's wrong.
+        run: mobile/scripts/scan-code.sh
       - name: Let the emulator run at full speed
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

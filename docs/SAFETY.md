@@ -14,6 +14,8 @@ People will open Strings at their lowest. This page covers what it does about th
 8. **A plan for bad nights**, made by day, sits above everything else at night and on a day someone calls unbearable. It always ends with helplines. Someone who picks "Anything I could hurt myself with" as something to keep out of reach is asked to give it to somebody, and sees helplines straight away.
 9. **"Not out loud"** invites the things people are ashamed of, so it doesn't rely on the patterns. It always says that some things need a person. Once the words are gone it asks whether any of it was about hurting themselves, hurting someone else, or not being safe, and shows helplines for a yes. If the patterns did find something, the helplines stay on screen after the words have gone. The answer isn't stored.
 10. **Someone who can't think of anyone to talk to** is shown people who'll pick up, wherever the app would otherwise say to tell someone. Twine is told that too, so it doesn't assume.
+11. **On phones, Get help works whatever else fails.** It opens with no signal, before setup, while another app covers the screen, and even if someone's words can't be unlocked.
+12. **Twine can be switched off for everyone within minutes**, on the web and on phones, with `STRINGS_TWINE=off`.
 
 ## Test results
 
@@ -61,6 +63,8 @@ The two fresh sets are the ones to believe. Patterns catch plain statements and 
 - [ ] `npm run eval:safety` passes with no missed self-harm messages, on new messages someone else wrote
 - [ ] Someone reads at least 50 full test conversations with Twine
 - [ ] Every helpline is called or checked on its official site
+- [ ] Someone uses both phone apps on real phones, and rings a helpline from each
+- [ ] Before Twine is switched on for phones: a way to report its replies, and proof that requests come from the real app. See [MOBILE.md](MOBILE.md)
 - [ ] A privacy policy is written and checked for each country you launch in. It covers the names and numbers of other people
 - [ ] The rate limit moves to a shared store, and the API key has a spend limit
 

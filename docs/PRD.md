@@ -1,6 +1,6 @@
 # Strings: product brief
 
-Version 0.9.0, December 2026
+Version 0.10.0, December 2026
 
 ## Problem
 
@@ -54,6 +54,12 @@ Get through the next ten minutes, then the next thirty days.
 | A "Just today" diary, offered after three letters to the ex in a week | For people who ruminate, plain notes did better than emotional writing in one trial |
 | A puzzle on the first screen | Distraction improved mood in a small lab study |
 | Job-loss steps | Losing a job around the same time takes away daily structure too, and no tracker we found covers both |
+| The phone apps carry the web app's own screens | Writing them again would mean three versions of every sentence, in an app where the sentences matter most |
+| On a phone, words are locked with a key only it has, and left out of cloud backups | An ex may still share someone's Google or Apple account. Losing the phone then loses the words, so the app says so and offers a backup |
+| On Android, private screens can't be screenshotted | The same setting hides them from the app switcher, screen recorders and stalkerware. The landing page and Get help can be |
+| On phones, nothing goes to an AI until someone says yes, and they can take it back | They should know before they pour it all out. Apple also requires it |
+| Twine can be switched off everywhere within minutes | An app store can take days, and this is the riskiest part of Strings |
+| An old version loses Twine, and never Get help | Someone might open it for the first time in months on a very bad night |
 | Entries stay on the device | People won't write honestly if they don't trust where it goes |
 
 ## What's out, and why
@@ -61,6 +67,8 @@ Get through the next ten minutes, then the next thirty days.
 - **Volunteer listeners.** Potentially the strongest feature, and the riskiest. It needs vetting, training and round-the-clock cover.
 - **Anonymous channels, group chats and voice rooms.** An empty community feels worse than none, and live voice is very hard to moderate.
 - **Accounts and sync.** Later, if people ask for them.
+- **A fingerprint or face lock on the phone apps.** Worth asking people about. It has to open with the phone's PIN too, or a new fingerprint could cost someone their letters, and Get help has to stay outside it.
+- **Reminders.** The phone apps ask for no permissions at all, and that's worth something.
 - **Personality types, archetypes and dream meanings.** A label given on a bad day can stick, and someone missing their ex can read a "sign" as a reason to text.
 - **A growing list of who they are without their ex.** Suggested alongside version 0.8 and left out for now. The evidence is good, so it's worth another look.
 
