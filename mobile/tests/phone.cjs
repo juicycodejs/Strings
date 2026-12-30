@@ -192,6 +192,12 @@ const api = createServer(async (req, res) => {
     ok("code that isn't ours doesn't run", await p.evaluate(() => { try { const s = document.createElement("script"); s.textContent = "window.got = 1"; document.body.append(s); } catch { /* Refused before it could even be added. */ } return window.got !== 1; }));
     ok("and nor does code hidden inside words", await p.evaluate(() => { try { document.createElement("div").innerHTML = "<img src=x onerror=alert(1)>"; return false; } catch { return true; } }));
     ok("the page can't send anything to another address", await p.evaluate(() => fetch("https://example.com", { mode: "no-cors" }).then(() => false, () => true)));
+    await p.evaluate(() => { location.hash = "calm"; });
+    await text(p, "Breathe with the string");
+    ok("Android's back gesture goes back a step", (await p.evaluate(() => window.stepBack())) && (await text(p, "What do you need right now?")));
+    ok("then to the landing page", (await p.evaluate(() => window.stepBack())) && (await text(p, "It feels like one big knot")));
+    ok("and from there it leaves", (await p.evaluate(() => window.stepBack())) === false);
+    await p.getByTestId("enter").click();
     const tabs = p.getByRole("navigation");
     ok("the tabs are there", await tabs.isVisible());
     await p.setViewportSize({ width: 393, height: 520 });

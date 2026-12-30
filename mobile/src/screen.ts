@@ -31,8 +31,22 @@ export async function followTextSize(): Promise<void> {
   html.toggleAttribute("data-big", scale > 1.1);
 }
 
+declare global {
+  interface Window {
+    /** Android's back gesture. False when there's nowhere to go back to, and the app should step aside. */
+    stepBack?: () => boolean;
+  }
+}
+
 export function followThePhone(): void {
   const html = document.documentElement;
+
+  // nav.ts numbers every step, and the landing page is 0.
+  window.stepBack = () => {
+    const { depth = 0 } = (history.state ?? {}) as { depth?: number };
+    if (depth > 0) history.back();
+    return depth > 0;
+  };
 
   const care = () => void Shell.screen(careFor(location.hash)).catch(() => {});
   addEventListener("hashchange", care);

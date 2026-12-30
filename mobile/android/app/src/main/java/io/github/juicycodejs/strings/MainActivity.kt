@@ -14,11 +14,15 @@ class MainActivity : BridgeActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Every screen in Strings is a step in the web view's history, so the
-        // back gesture, the Back button and the page's own Back all agree.
+        // The page knows whether there's a step to go back to. The web view would
+        // skip any step it didn't see a finger make, and leave the app instead.
         onBackPressedDispatcher.addCallback(this) {
             val web = bridge?.webView
-            if (web != null && web.canGoBack()) web.goBack() else moveTaskToBack(true)
+            if (web == null) {
+                moveTaskToBack(true)
+            } else {
+                web.evaluateJavascript("window.stepBack ? stepBack() : false") { stepped -> if (stepped != "true") moveTaskToBack(true) }
+            }
         }
     }
 }

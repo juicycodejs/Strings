@@ -43,7 +43,7 @@ We aim for **OWASP MASVS-L1 and MASVS-P** (standard security, and privacy), with
 | Keys in hardware, AES-256-GCM, a new nonce every time | `Vault`. The key is in Android Keystore or the iPhone Keychain, and never leaves the phone |
 | Nothing secret in the app | The AI's key is only on the server. Checked on every change, in all of the history |
 | No sensitive data in backups | Left out of Google and iCloud backups and phone-to-phone transfers |
-| Hidden from the app switcher and recordings | `FLAG_SECURE` on private screens on Android, a cover on iPhone |
+| Hidden from the app switcher and recordings | On Android, `FLAG_SECURE` hides private screens from both. On iPhone, a cover hides every screen from the app switcher. A recording someone starts themselves would still show it |
 | Keyboard and clipboard hygiene | Android keyboards are asked not to learn from what's typed. Copies are marked private, and on iPhone they expire in ten minutes |
 | Encrypted connections only | Plain connections are blocked on both |
 | Hardened web view | Loads only its own pages, stores nothing, can't read files, refuses injected code, and may only contact its own server |
