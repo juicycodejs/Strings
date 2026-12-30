@@ -12,7 +12,7 @@ export interface ShellPlugin {
    * `guarded` ignores taps that came through another app's window.
    */
   screen(o: { hidden: boolean; guarded: boolean }): Promise<void>;
-  /** The colours at the top and bottom of the sky, for the places a page can't reach: behind the clock on older Androids, and the keyboard's corners. */
+  /** The colours at the edges of the sky, for the places a page can't reach: `top` behind the clock on older Androids, and `low` behind the corners of an iPhone's keyboard. */
   sky(o: { top: number; low: number }): Promise<void>;
   /** How big they like their text, chosen in the phone's settings. 1 is the usual size. */
   textSize(): Promise<{ scale: number }>;

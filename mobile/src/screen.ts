@@ -65,7 +65,7 @@ export function followThePhone(): void {
   // The page eases from one sky to the next. This has the new colours straight away.
   const sample = Object.assign(document.createElement("i"), { className: "phone-sky", ariaHidden: "true" });
   document.body.append(sample);
-  const paint = async () => {
+  const paint = async (changed: boolean) => {
     sample.dataset.sky = html.dataset.sky ?? "night";
     const css = getComputedStyle(sample);
     const get = (name: string) => css.getPropertyValue(name);
@@ -75,12 +75,12 @@ export function followThePhone(): void {
     const top = edge("--sky-top", 0);
     const low = edge("--sky-low", 1);
     // Capacitor paints its own colour when it sets the style, so ours goes on afterwards.
-    await SystemBars.setStyle({ style: barsFor(html.dataset.sky) }).catch(() => {});
+    if (changed) await SystemBars.setStyle({ style: barsFor(html.dataset.sky) }).catch(() => {});
     await Shell.sky({ top, low }).catch(() => {});
   };
-  new MutationObserver(() => void paint()).observe(html, { attributeFilter: ["data-sky"] });
-  addEventListener("resize", () => void paint());
-  void paint();
+  new MutationObserver(() => void paint(true)).observe(html, { attributeFilter: ["data-sky"] });
+  addEventListener("resize", () => void paint(false));
+  void paint(true);
 
   const view = window.visualViewport!;
   const tallest = new Map<number, number>(); // One for each way of holding it.

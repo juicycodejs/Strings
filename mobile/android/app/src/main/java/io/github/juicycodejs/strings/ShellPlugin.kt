@@ -7,7 +7,6 @@ import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Intent
-import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.PersistableBundle
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
@@ -78,12 +77,16 @@ class ShellPlugin : Plugin() {
         }
     }
 
-    /** Older web views stop short of the clock and the home bar. What shows there should look like the same sky. */
+    /**
+     * Older web views stop short of the clock and the home bar. What shows there
+     * should look like the same sky. This has to stay a plain colour: giving the
+     * window any other background makes Android forget the room it keeps for the
+     * clock and the keyboard, and the page slides underneath them.
+     */
     @PluginMethod
     fun sky(call: PluginCall) {
-        val colours = intArrayOf(call.getInt("top")!!, call.getInt("low")!!)
         activity.runOnUiThread {
-            activity.window.decorView.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colours)
+            activity.window.decorView.setBackgroundColor(call.getInt("top")!!)
             call.resolve()
         }
     }

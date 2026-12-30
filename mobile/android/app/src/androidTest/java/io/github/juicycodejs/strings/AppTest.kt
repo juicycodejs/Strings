@@ -3,6 +3,7 @@ package io.github.juicycodejs.strings
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.MotionEvent
+import android.view.WindowInsets
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import android.view.inputmethod.EditorInfo
 import androidx.lifecycle.Lifecycle
@@ -148,6 +149,23 @@ class AppTest {
             val info = EditorInfo()
             it.getBridge().webView.onCreateInputConnection(info)
             assertTrue(info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0)
+        }
+    }
+
+    /** Whatever else changes, a tap on Get help has to reach it. Under the clock, it wouldn't. */
+    @Test
+    fun nothingHidesBehindTheClock() {
+        setUp()
+        for (screen in listOf("home", "help", "about", "yours", "night")) { // Every sky the window gets painted with.
+            page("location.hash = '$screen'")
+            Thread.sleep(800)
+            val top = page("document.querySelector('header a[href=\"#help\"]').getBoundingClientRect().top").toFloat()
+            app.onActivity {
+                val web = it.getBridge().webView
+                val y = IntArray(2).also(web::getLocationOnScreen)[1] + top * it.resources.displayMetrics.density
+                val clock = it.window.decorView.rootWindowInsets.getInsets(WindowInsets.Type.statusBars()).top
+                assertTrue("$screen: Get help starts at $y, and the clock ends at $clock", clock > 0 && y >= clock - 1)
+            }
         }
     }
 
