@@ -54,7 +54,7 @@ We aim for **OWASP MASVS-L1 and MASVS-P** (standard security, and privacy), with
 | Shrinking, scrambled names, no logs, debugging off | In every version but the developers' one. `scripts/inspect-apk.sh` checks the finished file |
 | Off switch and oldest allowed version | `STRINGS_TWINE=off` and `STRINGS_OLDEST_APP`. They work within minutes |
 | Data export and deletion in the app | Save a backup, and Delete everything, which destroys the key too |
-| Lockfiles, parts list, secret and code scans | On every change, and weekly |
+| Lockfiles, parts list, secret and code scans | On every change, and weekly. Every Android package with code in it has to match a recorded fingerprint |
 | MobSF on the finished file | 78 out of 100 on 30 December 2026, with no trackers. Its one "high" finding is the throwaway key test versions are signed with |
 | Tests on real systems | An Android emulator and an iPhone simulator, on every change |
 
