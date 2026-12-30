@@ -84,8 +84,10 @@ test("asks the server whether Twine is there", async () => {
   expect(await askServer("https://x", "0.10.0", (async () => { throw new TypeError("offline"); }) as unknown as typeof fetch)).toBe("on");
 });
 
-test("the iPhone project carries the same version as everything else", () => {
-  const { version } = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version: string };
+test("everything carries the same version", () => {
+  const versionIn = (path: string) => (JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as { version: string }).version;
+  const version = versionIn("../../package.json");
+  expect(versionIn("../package.json")).toBe(version);
   const [major, minor, patch] = version.split(".").map(Number) as [number, number, number];
   const project = readFileSync(new URL("../ios/App/App.xcodeproj/project.pbxproj", import.meta.url), "utf8");
   expect(new Set(project.match(/MARKETING_VERSION = [^;]+/g))).toEqual(new Set([`MARKETING_VERSION = ${version}`]));

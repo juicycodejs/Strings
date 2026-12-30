@@ -57,8 +57,15 @@ android {
         abortOnError = true
         warningsAsErrors = true
         checkReleaseBuilds = true
+        lintConfig = file('lint.xml')
         // Newer versions of libraries are a job for the weekly scan, not a reason to fail a build.
         disable 'GradleDependency', 'AndroidGradlePluginVersion', 'NewerVersionAvailable', 'OldTargetApi'
+    }
+}
+
+kotlin {
+    compilerOptions {
+        allWarningsAsErrors = true
     }
 }
 

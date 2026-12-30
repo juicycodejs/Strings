@@ -1,5 +1,6 @@
 package io.github.juicycodejs.strings
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -79,7 +80,8 @@ class ShellPlugin : Plugin() {
     @PluginMethod
     fun textSize(call: PluginCall) = answer(call) { JSObject().put("scale", context.resources.configuration.fontScale.toDouble()) }
 
-    /** Marked private, so Android doesn't show it in a pop-up or keep it for long. */
+    /** Marked private, so Android 13 and newer don't show it in a pop-up or keep it for long. Older ones ignore the mark. */
+    @SuppressLint("InlinedApi")
     @PluginMethod
     fun copy(call: PluginCall) = answer(call) {
         val clip = ClipData.newPlainText("Strings", call.getString("text")!!)
