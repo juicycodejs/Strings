@@ -199,6 +199,23 @@ const api = createServer(async (req, res) => {
     ok("and from there it leaves", (await p.evaluate(() => window.stepBack())) === false);
     await p.getByTestId("enter").click();
     const tabs = p.getByRole("navigation");
+    // Take a picture of the page, and see what colour its edges really are.
+    const viewer = await browser.newPage();
+    for (const sky of ["night", "evening", "morning", "day", "bed"]) {
+      await p.evaluate((name) => { document.documentElement.dataset.sky = name; document.querySelector("header").style.visibility = "hidden"; document.querySelector("main").style.visibility = "hidden"; }, sky);
+      await p.waitForTimeout(sky === "night" ? 1700 : 2600);
+      const picture = (await p.screenshot()).toString("base64");
+      const [top, low] = await viewer.evaluate(async (data) => {
+        const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+        const paper = new OffscreenCanvas(image.width, image.height).getContext("2d");
+        paper.drawImage(image, 0, 0);
+        return [0, image.height - 1].map((y) => [...paper.getImageData(image.width / 2, y, 1, 1).data.slice(0, 3)]);
+      }, picture);
+      const sent = (await calls(p, "sky")).at(-1);
+      const near = (number, rgb) => rgb.every((c, i) => Math.abs(((number >> (16 - 8 * i)) & 255) - c) <= 4);
+      ok(`the phone paints its edges the same ${sky} sky`, near(sent.top, top) && near(sent.low, low));
+    }
+    await p.evaluate(() => { document.querySelector("header").style.visibility = document.querySelector("main").style.visibility = ""; });
     ok("the tabs are there", await tabs.waitFor({ state: "visible" }).then(() => true, () => false));
     await p.setViewportSize({ width: 393, height: 520 });
     ok("they make room for the keyboard", await tabs.waitFor({ state: "hidden" }).then(() => true, () => false));

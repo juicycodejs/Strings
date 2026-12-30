@@ -7,6 +7,7 @@ import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.PersistableBundle
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
@@ -73,6 +74,16 @@ class ShellPlugin : Plugin() {
         activity.runOnUiThread {
             activity.window.setFlags(if (call.getBoolean("hidden", true)!!) FLAG_SECURE else 0, FLAG_SECURE)
             (bridge.webView as PrivateWebView).guarded = call.getBoolean("guarded", false)!!
+            call.resolve()
+        }
+    }
+
+    /** Older web views stop short of the clock and the home bar. What shows there should look like the same sky. */
+    @PluginMethod
+    fun sky(call: PluginCall) {
+        val colours = intArrayOf(call.getInt("top")!!, call.getInt("low")!!)
+        activity.runOnUiThread {
+            activity.window.decorView.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colours)
             call.resolve()
         }
     }

@@ -8,7 +8,7 @@ import WebKit
 final class ShellPlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "ShellPlugin"
     let jsName = "Shell"
-    let pluginMethods: [CAPPluginMethod] = ["open", "save", "erase", "screen", "textSize", "copy", "hand"].map {
+    let pluginMethods: [CAPPluginMethod] = ["open", "save", "erase", "screen", "sky", "textSize", "copy", "hand"].map {
         CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)
     }
     private var handing: Handing?
@@ -34,6 +34,16 @@ final class ShellPlugin: CAPPlugin, CAPBridgedPlugin {
 
     /// Android needs telling which screens are private. Here, SceneDelegate covers all of them.
     @objc func screen(_ call: CAPPluginCall) { call.resolve() }
+
+    /// Shows behind the rounded corners of the keyboard.
+    @objc func sky(_ call: CAPPluginCall) {
+        let low = call.getInt("low") ?? 0
+        let part = { (shift: Int) in CGFloat((low >> shift) & 255) / 255 }
+        DispatchQueue.main.async {
+            self.bridge?.viewController?.parent?.view.backgroundColor = UIColor(red: part(16), green: part(8), blue: part(0), alpha: 1)
+            call.resolve()
+        }
+    }
 
     @objc func textSize(_ call: CAPPluginCall) {
         DispatchQueue.main.async {

@@ -1,5 +1,7 @@
 package io.github.juicycodejs.strings
 
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import android.view.inputmethod.EditorInfo
 import androidx.lifecycle.Lifecycle
@@ -146,6 +148,31 @@ class AppTest {
             it.getBridge().webView.onCreateInputConnection(info)
             assertTrue(info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0)
         }
+    }
+
+    /** Get help has to stay on the screen while someone types, and the tabs shouldn't take the room that's left. */
+    @Test
+    fun thePageMakesRoomForTheKeyboard() {
+        val device = InstrumentationRegistry.getInstrumentation()
+        device.uiAutomation.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1").close()
+        setUp()
+        page("location.hash = 'write'")
+        waitFor("Get it out of your head.")
+        var spot = floatArrayOf()
+        val at = page("(() => { const r = document.getElementById('page').getBoundingClientRect(); return (r.left + 40) + ' ' + (r.top + 40); })()").trim('"').split(' ').map { it.toFloat() }
+        app.onActivity {
+            val web = it.getBridge().webView
+            val corner = IntArray(2).also(web::getLocationOnScreen)
+            val density = it.resources.displayMetrics.density
+            spot = floatArrayOf(corner[0] + at[0] * density, corner[1] + at[1] * density)
+        }
+        val now = SystemClock.uptimeMillis()
+        for ((wait, action) in listOf(0L to MotionEvent.ACTION_DOWN, 60L to MotionEvent.ACTION_UP)) {
+            device.sendPointerSync(MotionEvent.obtain(now, now + wait, action, spot[0], spot[1], 0))
+        }
+        waitUntil("the page never noticed the keyboard") { page("document.documentElement.hasAttribute('data-typing')") == "true" }
+        assertEquals("the tabs are in the way", "\"none\"", page("getComputedStyle(document.querySelector('header nav')).display"))
+        assertEquals("Get help went off the screen", "true", page("(() => { const r = document.querySelector('header a[href=\"#help\"]').getBoundingClientRect(); return r.top >= 0 && r.bottom < innerHeight; })()"))
     }
 
     @Test

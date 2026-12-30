@@ -38,6 +38,11 @@ final class JourneyTests: XCTestCase {
         XCTAssertTrue(page.waitForExistence(timeout: 10))
         page.tap()
         page.typeText("The kettle still makes me think of you.")
+        // Get help has to stay where it is while someone types, clear of the clock and the keyboard.
+        let help = find("Get help")
+        XCTAssertTrue(help.isHittable, "the keyboard pushed Get help away")
+        XCTAssertGreaterThan(help.frame.minY, 40, "the header slid under the clock")
+        XCTAssertGreaterThan(app.keyboards.firstMatch.frame.minY, page.frame.minY + 60, "the keyboard covers what they're writing")
         picture("4-writing")
         app.webViews.staticTexts["Get it out of your head."].tap() // Puts the keyboard away.
         find("Keep it").tap()

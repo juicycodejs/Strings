@@ -20,6 +20,7 @@ export const standIn: ShellPlugin = {
   save: ({ text }) => did("save", text, () => sessionStorage.setItem(KEY, text)),
   erase: () => did("erase", null, () => sessionStorage.removeItem(KEY)),
   screen: (o) => did("screen", o, () => undefined),
+  sky: (o) => did("sky", o, () => undefined),
   textSize: () => did("textSize", null, () => ({ scale: window.shell.text ?? 1 })),
   copy: ({ text }) => did("copy", text, () => undefined),
   hand: (o) => did("hand", o, () => window.shell.answer),

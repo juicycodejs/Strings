@@ -22,6 +22,7 @@ The screens are the web app's own, from `/src`, carried inside each app. Around 
 - Their words are locked on the phone, and private screens can't be seen in the app switcher
 - On Android, private screens can't be screenshotted. The landing page and Get help can
 - Back gestures work the way they do in other apps, and text follows the size set on the phone
+- "Get help" stays on the screen while they type
 - "Save a backup" lets them choose where the file goes
 
 ## Going through the security guide

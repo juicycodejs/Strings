@@ -10,12 +10,22 @@ export function careFor(hash: string): { hidden: boolean; guarded: boolean } {
   return { hidden: !OPEN.includes(screen), guarded: GUARDED.includes(screen) };
 }
 
+/** The clock and battery have to be readable against whichever sky is behind them. */
+export const barsFor = (sky: string | undefined): SystemBarsStyle => (sky === "morning" || sky === "day" ? SystemBarsStyle.Light : SystemBarsStyle.Dark);
+
+const numbers = (css: string): number[] => (css.match(/[\d.]+/g) ?? []).map(Number);
+
 /**
- * The clock and battery have to be readable against whichever sky is behind
- * them. On older versions of Android they sit on a night-blue strip instead.
+ * The colour of the sky in the middle of an edge, as the single number both
+ * phones understand. It's worked out the way styles.css draws it: one colour,
+ * with a glow over it that fades out 56rem to the side and 40rem up and down.
  */
-export const barsFor = (sky: string | undefined, onSky: boolean): SystemBarsStyle =>
-  (onSky && (sky === "morning" || sky === "day") ? SystemBarsStyle.Light : SystemBarsStyle.Dark);
+export function skyAt(edge: string, glow: string, across: number, down: number): number {
+  const [r = 0, g = 0, b = 0, a = 1] = numbers(glow);
+  const strength = a * Math.max(0, 1 - Math.hypot(across / 56, down / 40));
+  const [red, green, blue] = numbers(edge).map((c, i) => Math.round(c + ([r, g, b][i]! - c) * strength)) as [number, number, number];
+  return (255 << 24) | (red << 16) | (green << 8) | blue;
+}
 
 /** The keyboard is up when the page has lost a good part of its height. */
 export const isTyping = (tallest: number, now: number): boolean => tallest - now > 140;
@@ -52,19 +62,34 @@ export function followThePhone(): void {
   addEventListener("hashchange", care);
   care();
 
-  const notch = Object.assign(document.createElement("i"), { className: "phone-notch", ariaHidden: "true" });
-  document.body.append(notch);
-  const bars = () => void SystemBars.setStyle({ style: barsFor(html.dataset.sky, notch.offsetHeight > 0) }).catch(() => {});
-  new MutationObserver(bars).observe(html, { attributeFilter: ["data-sky"] });
-  new ResizeObserver(bars).observe(notch);
-  bars();
+  // The page eases from one sky to the next. This has the new colours straight away.
+  const sample = Object.assign(document.createElement("i"), { className: "phone-sky", ariaHidden: "true" });
+  document.body.append(sample);
+  const paint = async () => {
+    sample.dataset.sky = html.dataset.sky ?? "night";
+    const css = getComputedStyle(sample);
+    const get = (name: string) => css.getPropertyValue(name);
+    const rem = parseFloat(getComputedStyle(html).fontSize);
+    const [sunX, sunY] = ["--sun-x", "--sun-y"].map((name) => parseFloat(get(name)) / 100) as [number, number];
+    const edge = (colour: string, y: number) => skyAt(get(colour), get("--glow"), ((0.5 - sunX) * innerWidth) / rem, ((y - sunY) * innerHeight) / rem);
+    const top = edge("--sky-top", 0);
+    const low = edge("--sky-low", 1);
+    // Capacitor paints its own colour when it sets the style, so ours goes on afterwards.
+    await SystemBars.setStyle({ style: barsFor(html.dataset.sky) }).catch(() => {});
+    await Shell.sky({ top, low }).catch(() => {});
+  };
+  new MutationObserver(() => void paint()).observe(html, { attributeFilter: ["data-sky"] });
+  addEventListener("resize", () => void paint());
+  void paint();
 
   const view = window.visualViewport!;
   const tallest = new Map<number, number>(); // One for each way of holding it.
   const typing = () => {
     const width = Math.round(view.width);
     tallest.set(width, Math.max(tallest.get(width) ?? 0, view.height));
-    html.toggleAttribute("data-typing", isTyping(tallest.get(width)!, view.height));
+    const before = html.hasAttribute("data-typing");
+    const now = html.toggleAttribute("data-typing", isTyping(tallest.get(width)!, view.height));
+    if (now && !before) document.activeElement?.scrollIntoView({ block: "nearest" });
   };
   view.addEventListener("resize", typing);
   typing();

@@ -40,7 +40,7 @@ header > .sky:first-child { height: calc(5.5rem * var(--cap) + var(--notch)); }
 }
 
 /* While someone's typing, the tabs would sit on the keyboard and take up half of what's left. */
-html[data-typing] { --spacing-dock: 0rem; }
+html[data-typing] { --spacing-dock: 0rem; scroll-padding-bottom: 1rem; }
 html[data-typing] header nav, html[data-typing] header nav + *, html[data-typing] header > .sky:not(:first-child) { display: none; }
 
 /* An app's buttons don't get selected or previewed when a finger rests on them. */
@@ -89,7 +89,7 @@ html[data-big] [data-testid="breath"] { height: 240px; }
   html[data-big] [data-testid="breath"] { height: calc(100svh - 250px); min-height: 64px; }
 }
 
-.phone-notch { position: fixed; top: 0; width: 1px; height: var(--notch); pointer-events: none; visibility: hidden; }
+.phone-sky { display: none; }
 .phone-trouble { padding: calc(2rem + var(--notch)) 0 calc(2rem + env(safe-area-inset-bottom)); }
 
 #phone-notice {

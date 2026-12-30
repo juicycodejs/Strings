@@ -44,5 +44,9 @@ for name in ("1-landing", "2-help", "3-survey-is-black"):
 print({name: f"{share:.0%} black" for name, share in black.items()})
 assert black["1-landing"] < 0.5 and black["2-help"] < 0.5, "a page that may be seen is hidden"
 assert black["3-survey-is-black"] > 0.9, "a private page can be seen in a screenshot"
+for name in ("1-landing", "2-help"): # Behind the clock, and just below it.
+    picture = Image.open(f"pictures/{name}.png").convert("RGB")
+    behind, below = (picture.getpixel((picture.width // 2, round(picture.height * y))) for y in (0.015, 0.065))
+    assert all(abs(a - b) < 10 for a, b in zip(behind, below)), f"{name}: the strip behind the clock is {behind} and the sky is {below}"
 P
 echo "The hardened app opens, works by touch, and hides what's private."

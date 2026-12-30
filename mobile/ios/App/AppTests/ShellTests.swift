@@ -31,9 +31,9 @@ final class ShellTests: XCTestCase {
     /// Without this, the web view would keep its own unlocked copy of things.
     @MainActor func testTheWebViewKeepsNothing() throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
-        let screen = try XCTUnwrap((scene.delegate as? SceneDelegate)?.window?.rootViewController as? StringsViewController)
-        XCTAssertFalse(try XCTUnwrap(screen.webView).configuration.websiteDataStore.isPersistent)
-        XCTAssertTrue(try XCTUnwrap(screen.webView).allowsBackForwardNavigationGestures)
+        let main = try XCTUnwrap((scene.delegate as? SceneDelegate)?.window?.rootViewController as? MainViewController)
+        XCTAssertFalse(try XCTUnwrap(main.pages.webView).configuration.websiteDataStore.isPersistent)
+        XCTAssertTrue(try XCTUnwrap(main.pages.webView).allowsBackForwardNavigationGestures)
     }
 
     /// One version number for the web app and both phone apps.
