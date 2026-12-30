@@ -1,5 +1,6 @@
 package io.github.juicycodejs.strings
 
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
@@ -154,7 +155,10 @@ class AppTest {
     @Test
     fun thePageMakesRoomForTheKeyboard() {
         val device = InstrumentationRegistry.getInstrumentation()
-        device.uiAutomation.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1").close()
+        // An emulator thinks it has a real keyboard, and hides this one. Reading to the end waits for the command to finish.
+        val setting = device.uiAutomation.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
+        ParcelFileDescriptor.AutoCloseInputStream(setting).use { it.readBytes() }
+        Thread.sleep(1000)
         setUp()
         page("location.hash = 'write'")
         waitFor("Get it out of your head.")
@@ -171,6 +175,8 @@ class AppTest {
             device.sendPointerSync(MotionEvent.obtain(now, now + wait, action, spot[0], spot[1], 0))
         }
         waitUntil("the page never noticed the keyboard") { page("document.documentElement.hasAttribute('data-typing')") == "true" }
+        Thread.sleep(1000) // The keyboard slides in. Look at where things come to rest.
+        assertEquals("the page forgot about the keyboard", "true", page("document.documentElement.hasAttribute('data-typing')"))
         assertEquals("the tabs are in the way", "\"none\"", page("getComputedStyle(document.querySelector('header nav')).display"))
         assertEquals("Get help went off the screen", "true", page("(() => { const r = document.querySelector('header a[href=\"#help\"]').getBoundingClientRect(); return r.height > 40 && r.top >= 0 && r.bottom < innerHeight; })()"))
     }

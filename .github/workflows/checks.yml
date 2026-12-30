@@ -117,9 +117,7 @@ jobs:
           profile: pixel_7
           disable-animations: true
           working-directory: mobile/android
-          script: |
-            ./gradlew --no-daemon connectedDebugAndroidTest
-            bash ../scripts/pictures-android.sh
+          script: bash ../scripts/on-emulator.sh
       - name: Name any test that failed
         if: failure()
         run: python3 mobile/scripts/name-failures.py mobile/android/app/build
