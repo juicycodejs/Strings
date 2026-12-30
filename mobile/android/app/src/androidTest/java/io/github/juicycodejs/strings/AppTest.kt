@@ -172,7 +172,7 @@ class AppTest {
         }
         waitUntil("the page never noticed the keyboard") { page("document.documentElement.hasAttribute('data-typing')") == "true" }
         assertEquals("the tabs are in the way", "\"none\"", page("getComputedStyle(document.querySelector('header nav')).display"))
-        assertEquals("Get help went off the screen", "true", page("(() => { const r = document.querySelector('header a[href=\"#help\"]').getBoundingClientRect(); return r.top >= 0 && r.bottom < innerHeight; })()"))
+        assertEquals("Get help went off the screen", "true", page("(() => { const r = document.querySelector('header a[href=\"#help\"]').getBoundingClientRect(); return r.height > 40 && r.top >= 0 && r.bottom < innerHeight; })()"))
     }
 
     @Test

@@ -219,6 +219,7 @@ const api = createServer(async (req, res) => {
     ok("the tabs are there", await tabs.waitFor({ state: "visible" }).then(() => true, () => false));
     await p.setViewportSize({ width: 393, height: 520 });
     ok("they make room for the keyboard", await tabs.waitFor({ state: "hidden" }).then(() => true, () => false));
+    ok("and Get help stays where it is", await p.getByRole("link", { name: "Get help" }).isVisible());
     await p.setViewportSize({ width: 393, height: 852 });
     ok("and come back after it", await tabs.waitFor({ state: "visible" }).then(() => true, () => false));
   };
