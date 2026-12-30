@@ -106,7 +106,7 @@ jobs:
           pip install --quiet mobsfscan==1.2.0 semgrep==1.190.0
           mkdir "$RUNNER_TEMP/code"
           cp -r mobile/android/app/src/main/java mobile/android/app/src/main/res/xml/network.xml mobile/ios/App/App/*.swift mobile/ios/App/App/Info.plist "$RUNNER_TEMP/code"
-          cp "$(find mobile/android/app/build/intermediates/merged_manifests/release -name AndroidManifest.xml | head -1)" "$RUNNER_TEMP/code"
+          cp "$(find mobile/android/app/build/intermediates -path "*merged_manifest*/release/*" -name AndroidManifest.xml | head -1)" "$RUNNER_TEMP/code"
           mobsfscan --exit-warning --json --output found.json "$RUNNER_TEMP/code" || { jq . found.json; exit 1; }
           jq --exit-status '.errors == []' found.json # Without its helper it reads nothing, and says nothing's wrong.
       - name: Let the emulator run at full speed
