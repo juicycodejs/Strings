@@ -161,7 +161,8 @@ jobs:
           exit "${PIPESTATUS[0]}"
       - name: Name any test that failed
         if: failure()
-        run: xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/iphone.xcresult" | jq -r '.testFailures[]? | "::error::\(.testName): \(.failureText)"' || true
+        run: |
+          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/iphone.xcresult" | jq -r '.testFailures[]? | "::error::\(.testName): \(.failureText)"' || true
       - name: Keep the pictures
         if: always()
         run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/iphone.xcresult" --output-path pictures || true
