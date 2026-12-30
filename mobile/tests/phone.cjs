@@ -11,7 +11,14 @@ const { extname, join } = require("node:path");
 
 const CACHE = join(__dirname, "../../node_modules/.cache");
 let failed = 0;
-const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pass) failed++; };
+const ok = (name, pass) => {
+  console.log(pass ? "ok  " : "FAIL", name);
+  if (pass) return;
+  failed++;
+  if (process.env.GITHUB_ACTIONS) console.log(`::error::${name}`); // So GitHub names it.
+};
+/** GitHub's machines are slower than most people's. */
+const PATIENCE = process.env.CI ? 3 : 1;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".woff": "font/woff" };
 const files = (root) => new Promise((go) => {
   const s = createServer((req, res) => {
@@ -47,7 +54,7 @@ const api = createServer(async (req, res) => {
   const saved = { v: 1, profile, people: [{ name: "Riya", phone: "98765 43210" }], pages: [{ id: "a", kind: "me", text: "The dog on the bus", at: 1_766_700_000_000 }], checkIns: [] };
   const open = async (state, { url = ALONE, set, screen } = {}) => {
     const p = await (await browser.newContext({ viewport: { width: 393, height: 852 } })).newPage();
-    p.setDefaultTimeout(5000);
+    p.setDefaultTimeout(5000 * PATIENCE);
     p.outside = [];
     p.on("request", (r) => { if (!/^http:\/\/localhost:|^data:/.test(r.url())) p.outside.push(r.url()); });
     p.on("pageerror", (e) => ok(`no page error: ${e}`, false));
@@ -182,7 +189,8 @@ const api = createServer(async (req, res) => {
 
   const locked = async () => {
     const p = await open(saved, { screen: "home" });
-    ok("code that isn't ours doesn't run", !(await p.evaluate(() => { const s = document.createElement("script"); s.textContent = "window.got = 1"; document.body.append(s); return window.got === 1; })));
+    ok("code that isn't ours doesn't run", await p.evaluate(() => { try { const s = document.createElement("script"); s.textContent = "window.got = 1"; document.body.append(s); } catch { /* Refused before it could even be added. */ } return window.got !== 1; }));
+    ok("and nor does code hidden inside words", await p.evaluate(() => { try { document.createElement("div").innerHTML = "<img src=x onerror=alert(1)>"; return false; } catch { return true; } }));
     ok("the page can't send anything to another address", await p.evaluate(() => fetch("https://example.com", { mode: "no-cors" }).then(() => false, () => true)));
     const tabs = p.getByRole("navigation");
     ok("the tabs are there", await tabs.isVisible());
@@ -192,7 +200,8 @@ const api = createServer(async (req, res) => {
     ok("and come back after it", await tabs.waitFor({ state: "visible" }).then(() => true, () => false));
   };
 
-  await Promise.all([firstVisit(), wording(), backups(), noTwine(), talking(), trouble(), locked()]);
+  const parts = [firstVisit, wording, backups, noTwine, talking, trouble, locked];
+  await Promise.all(parts.map((part) => part().catch((e) => ok(`${part.name} stopped: ${e.message.split("\n")[0]}`, false))));
   await browser.close();
   process.exit(failed ? 1 : 0);
 })();

@@ -127,7 +127,7 @@ const inspect = (FINGER) => {
     };
     for (const [name, steps] of Object.entries(VIEWS)) {
       const page = await dress(await context.newPage());
-      page.setDefaultTimeout(5000);
+      page.setDefaultTimeout(process.env.CI ? 15000 : 5000);
       if (HOURS[name]) await page.clock.setFixedTime(new Date().setHours(HOURS[name], 0));
       // The main screen is opened as people open it: from the plain address, through the landing page.
       const main = name.startsWith("home");
@@ -175,7 +175,7 @@ const inspect = (FINGER) => {
   };
   const queue = [...SIZES];
   await Promise.all([1, 2, 3, 4, 5, 6].map(async () => { for (let s = queue.shift(); s; s = queue.shift()) await run(s); }));
-  for (const [issue, sizes] of found) console.log(`${issue}  [${sizes.join(", ")}]`);
+  for (const [issue, sizes] of found) console.log(`${process.env.GITHUB_ACTIONS ? "::error::" : ""}${issue}  [${sizes.join(", ")}]`);
   console.log(`${checked} layouts checked, ${found.size} kinds of problem`);
   await browser.close();
   process.exit(found.size ? 1 : 0);

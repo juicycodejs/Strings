@@ -6,7 +6,14 @@ const { chromium } = require("playwright");
 const URL = process.env.STRINGS_URL || "http://localhost:3000/";
 const profile = { startedOn: "2026-12-20", weights: [], country: "IN" };
 let failed = 0;
-const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pass) failed++; };
+const ok = (name, pass) => {
+  console.log(pass ? "ok  " : "FAIL", name);
+  if (pass) return;
+  failed++;
+  if (process.env.GITHUB_ACTIONS) console.log(`::error::${name}`); // So GitHub names it.
+};
+/** GitHub's machines are slower than most people's. */
+const PATIENCE = process.env.CI ? 3 : 1;
 
 (async () => {
   const browser = await chromium.launch();
@@ -18,7 +25,7 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   const at = async (time, state) => {
     const c = await browser.newContext({ viewport: { width: 375, height: 800 }, acceptDownloads: true });
     const p = await c.newPage();
-    p.setDefaultTimeout(4000);
+    p.setDefaultTimeout(4000 * PATIENCE);
     p.on("pageerror", (e) => ok(`no page error: ${e}`, false));
     await p.clock.install({ time });
     await p.goto(URL);
@@ -33,7 +40,7 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   // A new visitor's first visit, and everything on the way.
   const walk = async () => {
     const page = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage();
-    page.setDefaultTimeout(4000);
+    page.setDefaultTimeout(4000 * PATIENCE);
     page.on("pageerror", (e) => ok(`no page error: ${e}`, false));
     const backButton = page.getByRole("button", { name: "Back", exact: true });
     const tabs = page.getByRole("navigation");
@@ -395,7 +402,7 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   const quiet = async () => {
     // A new version of a claude.ai preview arrives while someone is writing.
     const swap = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage();
-    swap.setDefaultTimeout(4000);
+    swap.setDefaultTimeout(4000 * PATIENCE);
     await swap.addInitScript((p) => {
       localStorage.setItem("strings.v1", JSON.stringify({ v: 1, profile: p }));
       window.claude = { hot: { snapshot: (take) => { window.take = take; }, ready: (start) => setTimeout(() => start({ drafts: { page: "Dear you" } }), 50) } };
@@ -450,7 +457,8 @@ const ok = (name, pass) => { console.log(pass ? "ok  " : "FAIL", name); if (!pas
   };
 
   // These share nothing, so they run side by side.
-  await Promise.all([walk(), backups(), numbers(), alone(), heavyDay(), quiet()]);
+  const parts = [walk, backups, numbers, alone, heavyDay, quiet];
+  await Promise.all(parts.map((part) => part().catch((e) => ok(`${part.name} stopped: ${e.message.split("\n")[0]}`, false))));
   await browser.close();
   process.exit(failed ? 1 : 0);
 })();

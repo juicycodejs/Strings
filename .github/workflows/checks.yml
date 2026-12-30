@@ -106,8 +106,8 @@ jobs:
           pip install --quiet mobsfscan==1.2.0 semgrep==1.190.0
           mkdir "$RUNNER_TEMP/code"
           cp -r mobile/android/app/src/main/java mobile/android/app/src/main/res/xml/network.xml mobile/ios/App/App/*.swift mobile/ios/App/App/Info.plist "$RUNNER_TEMP/code"
-          cp "$(find mobile/android/app/build/intermediates -path "*merged_manifest*/release/*" -name AndroidManifest.xml | head -1)" "$RUNNER_TEMP/code"
-          mobsfscan --exit-warning --json --output found.json "$RUNNER_TEMP/code" || { jq . found.json; exit 1; }
+          cp mobile/android/app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml "$RUNNER_TEMP/code"
+          mobsfscan --exit-warning --json --output found.json "$RUNNER_TEMP/code" || { jq -r '.results | to_entries[] | select(.value.metadata.severity != "INFO") | "::error::\(.key): \(.value.metadata.description)"' found.json; exit 1; }
           jq --exit-status '.errors == []' found.json # Without its helper it reads nothing, and says nothing's wrong.
       - name: Let the emulator run at full speed
         run: |
@@ -125,6 +125,9 @@ jobs:
           script: |
             ./gradlew --no-daemon connectedDebugAndroidTest
             bash ../scripts/pictures-android.sh
+      - name: Name any test that failed
+        if: failure()
+        run: python3 mobile/scripts/name-failures.py mobile/android/app/build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -156,6 +159,9 @@ jobs:
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           xcodebuild test -project App.xcodeproj -scheme App -destination "platform=iOS Simulator,id=$phone" -derivedDataPath "$RUNNER_TEMP/debug" -resultBundlePath "$RUNNER_TEMP/iphone.xcresult" | grep -E "error:|warning: .*App/|Test (Case|Suite)|passed|failed|\*\*" 
           exit "${PIPESTATUS[0]}"
+      - name: Name any test that failed
+        if: failure()
+        run: xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/iphone.xcresult" | jq -r '.testFailures[]? | "::error::\(.testName): \(.failureText)"' || true
       - name: Keep the pictures
         if: always()
         run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/iphone.xcresult" --output-path pictures || true
