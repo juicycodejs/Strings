@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
 import { Stars } from "../components/Stars.tsx";
 import { Button, ButtonLink, Row } from "../components/ui.tsx";
 import { cx } from "../lib/cx.ts";
+import { here } from "../lib/native.ts";
 import { slotAt, type Slot } from "../lib/personal.ts";
 import { setSky, skyFor } from "../lib/sky.ts";
 import { useStore } from "../lib/store.ts";
@@ -178,7 +179,7 @@ export function Landing() {
                       {profile && <ButtonLink look="quiet" href="#home">Open Strings</ButtonLink>}
                     </div>
                     {!profile && <p className="text-sm text-soft">Six quick questions. Used Strings before? <a href="#backup">Bring your words back</a></p>}
-                    <p className="max-w-[56ch] text-xs text-soft [@media(max-height:640px)]:hidden">For adults. Strings isn’t therapy or an emergency service. What you write stays in this browser, except your survey answers and anything you say to the AI.</p>
+                    <p className="max-w-[56ch] text-xs text-soft [@media(max-height:640px)]:hidden">For adults. Strings isn’t therapy or an emergency service. What you write stays {here()}, except your survey answers and anything you say to the AI.</p>
                   </>
                 )}
               </div>

@@ -4,6 +4,7 @@ import { Felt } from "../components/Felt.tsx";
 import { Lines } from "../components/Support.tsx";
 import { Button, ButtonLink, ChipButton, Column, Disclosure, Field, Input, Row, TextArea, TextButton } from "../components/ui.tsx";
 import { linesFor } from "../lib/helplines.ts";
+import { copy, here, native } from "../lib/native.ts";
 import { isNight } from "../lib/night.ts";
 import { MOST, NOBODY, addPerson, cannotThink, removePerson, setPhone } from "../lib/people.ts";
 import { dial, whatsapp } from "../lib/phone.ts";
@@ -54,7 +55,7 @@ export function People() {
   );
 }
 
-const Small = () => <p className="text-sm text-soft">Names and numbers stay in this browser. Strings never contacts anyone for you, and Twine never sees them.</p>;
+const Small = () => <p className="text-sm text-soft">Names and numbers stay {here()}. Strings never contacts anyone for you, and Twine never sees them.</p>;
 
 function Reach() {
   const { people, checkIns, profile } = useStore();
@@ -89,11 +90,11 @@ function Reach() {
         <ButtonLink href={`https://wa.me/${direct ?? ""}?text=${body}`} target="_blank" rel="noreferrer" onClick={() => setSent(true)}>{direct ? `WhatsApp ${to.name}` : "Open WhatsApp"}</ButtonLink>
         <ButtonLink look="quiet" href={`sms:${tel?.slice(4) ?? ""}?&body=${body}`} onClick={() => setSent(true)}>{tel ? `Text ${to.name}` : "Text message"}</ButtonLink>
         {tel && <ButtonLink look="quiet" href={tel} onClick={() => setSent(true)}>Call {to.name}</ButtonLink>}
-        <Button look="quiet" onClick={() => navigator.clipboard.writeText(text).then(() => { setCopied("yes"); setSent(true); }, () => setCopied("no"))}>Copy</Button>
+        <Button look="quiet" onClick={() => copy(text).then(() => { setCopied("yes"); setSent(true); }, () => setCopied("no"))}>Copy</Button>
       </Row>
       <p className="text-sm text-soft" role="status">
         {copied === "yes" ? "Copied. Paste it wherever you talk to them."
-          : copied === "no" ? "This browser didn’t allow copying. Select the text above instead."
+          : copied === "no" ? `${native ? "Copying didn’t work" : "This browser didn’t allow copying"}. Select the text above instead.`
           : tel ? `These open with ${to.name} already picked. You press send yourself.`
           : "You choose who gets it and press send yourself. Strings never messages anyone for you."}
       </p>

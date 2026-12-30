@@ -1,0 +1,74 @@
+apply plugin: 'com.android.application'
+
+// One version for the web app and both phone apps. 0.10.0 becomes build 10000, and it only ever goes up.
+def version = new groovy.json.JsonSlurper().parse(file('../../../package.json')).version
+def (major, minor, patch) = version.tokenize('.')*.toInteger()
+
+// The real signing key is never in this repository. See docs/MOBILE.md.
+def keystore = System.getenv('STRINGS_KEYSTORE')
+
+android {
+    namespace = 'io.github.juicycodejs.strings'
+    compileSdk = rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        applicationId = 'io.github.juicycodejs.strings'
+        minSdk = rootProject.ext.minSdkVersion
+        targetSdk = rootProject.ext.targetSdkVersion
+        versionCode = major * 1_000_000 + minor * 1_000 + patch
+        versionName = version
+        testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
+    }
+
+    signingConfigs {
+        if (keystore) {
+            release {
+                storeFile = file(keystore)
+                storePassword = System.getenv('STRINGS_KEYSTORE_PASSWORD')
+                keyAlias = System.getenv('STRINGS_KEY_ALIAS')
+                keyPassword = System.getenv('STRINGS_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        // For developing. Installs beside the real app.
+        debug {
+            applicationIdSuffix = '.dev'
+            versionNameSuffix = '-dev'
+        }
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystore) signingConfig = signingConfigs.release
+        }
+        // For trying out. Hardened exactly like the real app, but signed with a throwaway key.
+        staging {
+            initWith release
+            applicationIdSuffix = '.staging'
+            versionNameSuffix = '-test'
+            signingConfig = signingConfigs.debug
+            matchingFallbacks = ['release']
+        }
+    }
+
+    lint {
+        abortOnError = true
+        warningsAsErrors = true
+        checkReleaseBuilds = true
+        // Newer versions of libraries are a job for the weekly scan, not a reason to fail a build.
+        disable 'GradleDependency', 'AndroidGradlePluginVersion', 'NewerVersionAvailable', 'OldTargetApi'
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
+    implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$rootProject.ext.junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$rootProject.ext.androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$rootProject.ext.androidxEspressoCoreVersion"
+}
+
+apply from: 'capacitor.build.gradle'

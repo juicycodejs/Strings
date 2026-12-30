@@ -6,6 +6,7 @@ import { Button, Field, Nudge, Row, Select, TextButton } from "../components/ui.
 import { HELP, guessCountry, type Country } from "../lib/helplines.ts";
 import { inWords } from "../lib/backup.ts";
 import { lived, stepFor } from "../lib/journey.ts";
+import { here } from "../lib/native.ts";
 import { useStep } from "../lib/nav.ts";
 import { MOST, NOBODY, join, withPeople } from "../lib/people.ts";
 import { NO_ANSWERS, answersOf, rankNeeds, slotAt, type Answers, type Help, type Since, type Slot, type Trigger } from "../lib/personal.ts";
@@ -73,7 +74,7 @@ export function Survey() {
             </span>
             I’m 18 or older, and I understand Strings isn’t therapy or an emergency service.
           </label>
-          <p className="text-sm text-soft">Your answers stay in this browser. If you talk to Twine, the AI, they’re sent along so it knows what helps.</p>
+          <p className="text-sm text-soft">Your answers stay {here()}. If you talk to Twine, the AI, they’re sent along so it knows what helps.</p>
           <Row>
             <Button type="submit">Start</Button>
             {!profile && <TextButton type="button" disabled={!d.adult} onClick={() => setStep("done")}>I need it now, skip the questions</TextButton>}
@@ -157,7 +158,7 @@ export function Survey() {
       {d.people.length < MOST && <AddPerson who={d.who} onWho={(who) => set({ who })} onAdd={(who) => set({ people: join(d.people, who), nobody: false, who: NOBODY })} />}
       {!some && <Button look="choice" size="answer" aria-pressed={d.nobody} onClick={() => set({ nobody: !d.nobody })}>I can’t think of anyone right now</Button>}
       {!some && d.nobody && <Nudge>That’s okay. It’s hard to think of people on a bad day, and you can add someone later. Until then, Strings will show you people who’ll pick up.</Nudge>}
-      <p className="text-sm text-soft">With a number, reaching them takes one tap. Names and numbers stay in this browser. Strings never contacts anyone for you, and Twine never sees them.</p>
+      <p className="text-sm text-soft">With a number, reaching them takes one tap. Names and numbers stay {here()}. Strings never contacts anyone for you, and Twine never sees them.</p>
       {/* A name that was typed and never added still counts. */}
       <Button look={some || d.nobody ? "solid" : "quiet"} onClick={() => { if (typed) set({ people: join(d.people, d.who), nobody: false, who: NOBODY }); next(); }}>{some || d.nobody ? "Next" : "Skip this one"}</Button>
     </Shell>

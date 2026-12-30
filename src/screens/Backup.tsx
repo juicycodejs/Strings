@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Button, ButtonLink, Card, Column, Field, Nudge, Row, TextArea, TextButton } from "../components/ui.tsx";
 import { contents, fileName, hand, inWords, makeBackup, merge, onApplePhone, onHomeScreen, previewDownloads, readBackup, type Backup as Found, type Saved } from "../lib/backup.ts";
 import { inPreview } from "../lib/companion.ts";
+import { copy as copyText, native } from "../lib/native.ts";
 import { useArrival } from "../lib/nav.ts";
 import { update, useStore } from "../lib/store.ts";
 
@@ -21,7 +22,7 @@ export function Backup() {
     if (result === "saved") update((x) => ({ ...x, savedAt: Date.now() }));
     setSaved(result);
   };
-  const copy = () => navigator.clipboard.writeText(makeBackup(s)).then(
+  const copy = () => copyText(makeBackup(s)).then(
     () => { setCopied("yes"); update((x) => ({ ...x, savedAt: Date.now() })); },
     () => setCopied("no"),
   );
@@ -38,7 +39,11 @@ export function Backup() {
   return (
     <Column className="gap-8">
       <h1>{s.profile ? "Keep your words safe." : "Bring your words back."}</h1>
-      <p>Your letters, check-ins and plan are saved in this browser and nowhere else. If the browser clears them, they’re gone. On an iPhone, that can happen after a week without opening Strings.</p>
+      <p>
+        {native
+          ? "Your letters, check-ins and plan are locked on this phone and nowhere else. They’re left out of the phone’s own backups, so if you lose the phone or delete the app, they’re gone."
+          : "Your letters, check-ins and plan are saved in this browser and nowhere else. If the browser clears them, they’re gone. On an iPhone, that can happen after a week without opening Strings."}
+      </p>
 
       {s.profile && (
         <Card className="w-full">
@@ -49,8 +54,8 @@ export function Backup() {
             {has.length > 0 && <TextButton onClick={copy}>Copy it instead</TextButton>}
           </Row>
           <p className="text-sm text-soft" role="status">
-            {saved === "blocked" ? "This browser didn’t allow a file. Copy it instead, and paste it into a note or an email to yourself."
-              : copied === "no" ? "This browser didn’t allow copying."
+            {saved === "blocked" ? `${native ? "The file couldn’t be saved" : "This browser didn’t allow a file"}. Copy it instead, and paste it into a note or an email to yourself.`
+              : copied === "no" ? (native ? "Copying didn’t work." : "This browser didn’t allow copying.")
               : copied === "yes" ? "Copied. Paste it into a private note or an email to yourself."
               : s.savedAt ? `Last saved on ${dated(s.savedAt)}.` : "Not saved yet."}
           </p>
@@ -60,7 +65,7 @@ export function Backup() {
 
       <BringBack onDone={() => setBack(true)} />
 
-      {onApplePhone() && !onHomeScreen() && !inPreview() && (
+      {!native && onApplePhone() && !onHomeScreen() && !inPreview() && (
         <div className="grid gap-4">
           <h2>Or keep Strings on your Home Screen</h2>
           <p>Opened from there, it isn’t cleared after a week. That copy starts empty, so save a backup first.</p>
@@ -109,7 +114,7 @@ function BringBack({ onDone }: { onDone: () => void }) {
   return (
     <Card className="w-full">
       <h2>{profile ? "Bring one back" : "Choose your backup"}</h2>
-      <p>{profile ? "After a new phone, a cleared browser, or moving to your Home Screen." : "It’s a file called strings-backup, with the date you saved it."}</p>
+      <p>{profile ? (native ? "After a new phone, or if you’ve used Strings in a browser." : "After a new phone, a cleared browser, or moving to your Home Screen.") : "It’s a file called strings-backup, with the date you saved it."}</p>
       <input ref={file} id="backup-file" type="file" accept=".json,application/json,text/plain" className="sr-only" tabIndex={-1} aria-label="Backup file" onChange={open} />
       <Row>
         <Button look={profile ? "quiet" : "solid"} onClick={() => file.current!.click()}>Choose the file</Button>

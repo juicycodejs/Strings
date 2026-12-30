@@ -1,0 +1,24 @@
+{
+  "name": "strings-mobile",
+  "private": true,
+  "type": "module",
+  "description": "Strings for Android and iPhone. The screens come from ../src.",
+  "scripts": {
+    "check": "tsc --noEmit -p .",
+    "build": "npm run check && vite build",
+    "sync": "npm run build && cap sync",
+    "build:check": "vite build --mode check",
+    "test:pages": "node tests/phone.cjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

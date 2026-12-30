@@ -1,4 +1,5 @@
 import type { ChatEvent } from "../../server/chat.ts";
+import { native } from "./native.ts";
 import { COMPANION_PROMPT, contextFor, type Context } from "./prompt.ts";
 import type { ChatTurn } from "./store.ts";
 
@@ -51,19 +52,31 @@ async function viaPreview(ask: Ask, emit: Emit): Promise<void> {
   }
 }
 
+/**
+ * Phones lose their signal for a moment all the time, so there it tries three
+ * times. The waits double, with some chance mixed in, so that phones coming
+ * back from the same dead spot don't all knock at once.
+ */
+async function reach(body: string, signal: AbortSignal): Promise<Response> {
+  const tries = native ? 3 : 1;
+  for (let i = 1; ; i++) {
+    try {
+      return await fetch(native ? `${native.server}/api/v1/chat` : "/api/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body,
+        signal,
+      });
+    } catch {
+      if (i === tries || signal.aborted) throw new CompanionError("offline");
+      await new Promise((done) => setTimeout(done, 400 * 2 ** i * (0.5 + Math.random())));
+    }
+  }
+}
+
 async function viaServer(ask: Ask, emit: Emit): Promise<void> {
   const { signal, ...body } = ask;
-  let res: Response;
-  try {
-    res = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-      signal,
-    });
-  } catch {
-    throw new CompanionError("offline");
-  }
+  const res = await reach(JSON.stringify(body), signal);
   if (res.status === 503) throw new CompanionError("not_configured");
   if (res.status === 429) throw new CompanionError("busy");
   if (!res.ok || !res.body) throw new CompanionError("unavailable");

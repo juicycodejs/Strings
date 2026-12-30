@@ -2,7 +2,8 @@ import { useState, type ReactNode } from "react";
 import { Button, ButtonLink, Column, Row } from "../components/ui.tsx";
 import { PreviewTools } from "../components/PreviewTools.tsx";
 import { inWords } from "../lib/backup.ts";
-import { useStore, wipe, type Tool } from "../lib/store.ts";
+import { here, native, place } from "../lib/native.ts";
+import { update, useStore, wipe, type Tool } from "../lib/store.ts";
 import { dated } from "./Backup.tsx";
 
 const NAMES: Record<Tool, string> = { pause: "Pausing", talk: "Talking to Twine", calm: "Calming down", untangle: "Untangling", write: "Writing", people: "Reaching out to someone", setoff: "Getting past a reminder" };
@@ -20,7 +21,7 @@ export function Yours() {
   return (
     <Column>
       <h1>Yours, and only here.</h1>
-      <p>Check-ins, letters, chats, and the names and numbers of your people are stored in this browser. There’s no account and no tracking. Only messages to Twine leave your device, along with your survey answers so it knows what helps.</p>
+      <p>Check-ins, letters, chats, and the names and numbers of your people are stored {here()}{native && ", locked with a key that never leaves it"}. There’s no account and no tracking. Only messages to Twine leave your device, along with your survey answers so it knows what helps.</p>
       {rows.length > 0 && (
         <>
           <h2>What’s been helping</h2>
@@ -33,19 +34,24 @@ export function Yours() {
         <Setting title="Your answers" body="They decide what comes first, which small thing you get each day, and how Twine talks to you.">
           <ButtonLink look="quiet" href="#survey">Change my answers</ButtonLink>
         </Setting>
-        <Setting title="Your people" body={s.people.length ? `${inWords(s.people.map((p) => p.name))}. Their numbers are only in this browser.` : "Nobody added yet. You can add someone whenever they come to mind."}>
+        <Setting title="Your people" body={s.people.length ? `${inWords(s.people.map((p) => p.name))}. Their numbers are only ${here()}.` : "Nobody added yet. You can add someone whenever they come to mind."}>
           <ButtonLink look="quiet" href="#people">{s.people.length ? "See or change" : "Add someone"}</ButtonLink>
         </Setting>
-        <Setting title="Backup" body={s.savedAt ? `Last saved on ${dated(s.savedAt)}.` : "Your words are only in this browser. Save a copy, or bring one back."}>
+        <Setting title="Backup" body={s.savedAt ? `Last saved on ${dated(s.savedAt)}.` : `Your words are only ${here()}. Save a copy, or bring one back.`}>
           <ButtonLink look="quiet" href="#backup">Save or bring back</ButtonLink>
         </Setting>
         <Setting title="Your plan for bad nights" body={s.plan ? "Open it to see it or change it." : "What helps, who to call and what to keep out of reach."}>
           <ButtonLink look="quiet" href="#plan">{s.plan ? "Open my plan" : "Make a plan"}</ButtonLink>
         </Setting>
+        {s.agreed && (
+          <Setting title="Twine" body="You’ve said yes to sending what you type to Twine, and your survey answers, to an AI.">
+            <Button look="quiet" onClick={() => update((x) => ({ ...x, agreed: false, chat: [] }))}>Stop, and delete the chat</Button>
+          </Setting>
+        )}
         <PreviewTools>
           {(tools) => <Setting title="This preview" body="Whoever you share it with starts fresh. They can’t see anything you’ve written.">{tools}</Setting>}
         </PreviewTools>
-        <Setting title="Start over" body={sure ? "This deletes everything you’ve written, and your plan. Only a backup could bring it back." : "Clears Strings from this browser."}>
+        <Setting title="Start over" body={sure ? "This deletes everything you’ve written, and your plan. Only a backup could bring it back." : `Clears Strings from ${place()}.`}>
           {sure ? (
             <Row>
               <Button onClick={() => { wipe(); location.hash = "home"; }}>Delete everything</Button>

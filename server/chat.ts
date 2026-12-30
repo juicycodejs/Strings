@@ -58,7 +58,7 @@ const json = (status: number, body: unknown) => Response.json(body, { status });
 
 export async function handleChat(req: Request, client?: Anthropic): Promise<Response> {
   if (req.method !== "POST") return json(405, { error: "method" });
-  if (!client && !process.env.ANTHROPIC_API_KEY) return json(503, { error: "not_configured" });
+  if ((!client && !process.env.ANTHROPIC_API_KEY) || process.env.STRINGS_TWINE === "off") return json(503, { error: "not_configured" });
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   if (!allow(ip)) return json(429, { error: "busy" });

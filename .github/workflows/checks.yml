@@ -1,0 +1,164 @@
+name: Checks
+
+# Runs on every change, and once a week to catch newly found problems in the
+# packages Strings uses. Every outside tool is pinned to an exact version.
+on:
+  push:
+    branches: [main, phone-apps]
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    name: Web app and phone pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm, cache-dependency-path: "**/package-lock.json" }
+      - run: npm ci && npm --prefix mobile ci
+      - run: npm test && npm run build && npm --prefix mobile run build
+      - run: npm install --global playwright@1.63.0 && playwright install --with-deps chromium && echo "NODE_PATH=$(npm root --global)" >> "$GITHUB_ENV"
+      - name: Use both the way people would
+        run: |
+          npm start & npx --yes wait-on@9.0.3 http://localhost:3000
+          node tests/browser.cjs
+          npm --prefix mobile run test:pages
+      - name: Every web screen, at 14 sizes
+        run: seq 3 | xargs -P3 -I{} env PART={}/3 node tests/responsive.cjs
+      - name: Every phone screen, at 9 sizes, with normal and double-size text
+        run: |
+          (cd mobile && STRINGS_SERVER=http://localhost:3399 OUT="$RUNNER_TEMP/pages" npx vite build --mode check)
+          python3 -m http.server 3340 --directory "$RUNNER_TEMP/pages" > /dev/null 2>&1 &
+          sleep 1
+          export STRINGS_URL=http://localhost:3340/ PHONE=1
+          for text in 1 2; do seq 3 | xargs -P3 -I{} env TEXT=$text PART={}/3 node tests/responsive.cjs; done
+
+  scans:
+    name: Secrets, weak code and unsafe packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm, cache-dependency-path: "**/package-lock.json" }
+      - name: No keys or passwords anywhere in the project's history
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz" | tar -xz -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner
+      - run: npm ci --ignore-scripts && npm --prefix mobile ci --ignore-scripts
+      - name: No package with a known serious hole
+        run: npm audit --audit-level=high && npm --prefix mobile audit --audit-level=high
+      - name: List everything the apps are made of
+        run: |
+          npm sbom --sbom-format=cyclonedx > sbom-screens.json
+          npm --prefix mobile sbom --sbom-format=cyclonedx > sbom-phones.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: parts-list, path: "sbom-*.json" }
+
+  code:
+    name: Weak spots in the web code
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      matrix: { language: [javascript-typescript, actions] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with: { languages: "${{ matrix.language }}", build-mode: none }
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+
+  android:
+    name: Android app
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm, cache-dependency-path: "**/package-lock.json" }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci && npm --prefix mobile ci && npm --prefix mobile run sync
+      - name: Build it, and check the code
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon lintRelease testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleStaging assembleRelease
+      - name: Look inside the finished app for every protection
+        run: mobile/scripts/inspect-apk.sh mobile/android/app/build/outputs/apk/staging/app-staging.apk
+      - name: No weak spots in the Android and iPhone code
+        run: |
+          pip install --quiet mobsfscan==1.2.0 semgrep==1.190.0
+          mkdir "$RUNNER_TEMP/code"
+          cp -r mobile/android/app/src/main/java mobile/android/app/src/main/res/xml/network.xml mobile/ios/App/App/*.swift mobile/ios/App/App/Info.plist "$RUNNER_TEMP/code"
+          cp "$(find mobile/android/app/build/intermediates/merged_manifests/release -name AndroidManifest.xml | head -1)" "$RUNNER_TEMP/code"
+          mobsfscan --exit-warning --json --output found.json "$RUNNER_TEMP/code" || { jq . found.json; exit 1; }
+          jq --exit-status '.errors == []' found.json # Without its helper it reads nothing, and says nothing's wrong.
+      - name: Let the emulator run at full speed
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Use it on an Android phone
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          working-directory: mobile/android
+          script: |
+            ./gradlew --no-daemon connectedDebugAndroidTest
+            bash ../scripts/pictures-android.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: android
+          path: |
+            mobile/android/pictures
+            mobile/android/app/build/reports
+            mobile/android/app/build/outputs/mapping/release/mapping.txt
+
+  iphone:
+    name: iPhone app
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm, cache-dependency-path: "**/package-lock.json" }
+      - run: npm ci && npm --prefix mobile ci && npm --prefix mobile run sync
+      - name: Build what would go to the App Store, without signing it
+        working-directory: mobile/ios/App
+        run: xcodebuild build -quiet -project App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS" -derivedDataPath "$RUNNER_TEMP/release" CODE_SIGNING_ALLOWED=NO
+      - name: Use it on an iPhone
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -version
+          phone=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | test("^iPhone [0-9]+( Pro)?$"))] | last | .udid')
+          xcrun simctl list devices available | grep "$phone"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          xcodebuild test -project App.xcodeproj -scheme App -destination "platform=iOS Simulator,id=$phone" -derivedDataPath "$RUNNER_TEMP/debug" -resultBundlePath "$RUNNER_TEMP/iphone.xcresult" | grep -E "error:|warning: .*App/|Test (Case|Suite)|passed|failed|\*\*" 
+          exit "${PIPESTATUS[0]}"
+      - name: Keep the pictures
+        if: always()
+        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/iphone.xcresult" --output-path pictures || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: iphone, path: pictures }

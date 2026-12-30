@@ -1,7 +1,7 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
-import { nodeChat } from "./node.ts";
+import { handlerFor, nodeApi } from "./node.ts";
 
 const root = join(import.meta.dirname, "..", "dist");
 const TYPES: Record<string, string> = {
@@ -18,8 +18,9 @@ if (!existsSync(join(root, "index.html"))) {
 const port = Number(process.env.PORT) || 3000;
 createServer((req, res) => {
   const path = (req.url ?? "/").split("?")[0]!;
-  if (path === "/api/chat") {
-    nodeChat(req, res).catch(() => {
+  const api = handlerFor(path, req.method);
+  if (api) {
+    nodeApi(req, res, api).catch(() => {
       if (!res.headersSent) res.writeHead(500);
       res.end();
     });

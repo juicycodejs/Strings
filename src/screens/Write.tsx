@@ -3,6 +3,7 @@ import { Felt } from "../components/Felt.tsx";
 import { Support } from "../components/Support.tsx";
 import { AfterUnsaid, Unsaid, UNSAID } from "../components/Unsaid.tsx";
 import { Button, Column, Disclosure, Field, Nudge, Row, TextArea, TextButton } from "../components/ui.tsx";
+import { here, place } from "../lib/native.ts";
 import { useDraft, useStep } from "../lib/nav.ts";
 import { checkRisk, type Risk } from "../lib/safety.ts";
 import { shouldSuggestFacts, update, useStore, type Page } from "../lib/store.ts";
@@ -69,7 +70,7 @@ export function Write({ start = "them" }: { start?: Kind }) {
           ? <AfterUnsaid angry={feeling === 0} asks={gone.own} found={gone.risk} />
           : <>{step === "gone" && <Support risk={gone.risk} />}<Felt tool="write" /></>}
         {step === "kept" && (savedAt ?? 0) < Date.now() - 7 * 86_400_000 && (
-          <p className="text-sm text-soft">It’s only in this browser. <a href="#backup">Save a backup</a>, so it can’t get lost.</p>
+          <p className="text-sm text-soft">It’s only {here()}. <a href="#backup">Save a backup</a>, so it can’t get lost.</p>
         )}
         <TextButton onClick={() => history.back()}>Write something else</TextButton>
       </Column>
@@ -100,7 +101,7 @@ export function Write({ start = "them" }: { start?: Kind }) {
           <Button disabled={!text.trim()} onClick={keep}>Keep it</Button>
           <Button look="quiet" disabled={!text.trim()} onClick={release}>Let it unravel</Button>
         </Row>
-        <p className="text-sm text-soft">Kept pages stay in this browser. Anyone who can open this browser can read them. Unravelled pages are never saved.</p>
+        <p className="text-sm text-soft">Kept pages stay {here()}. Anyone who can open {place()} can read them. Unravelled pages are never saved.</p>
         {pages.length > 0 && (
           <>
             <h2>Kept</h2>

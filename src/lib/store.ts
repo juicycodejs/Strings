@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from "react";
 import type { Country } from "./helplines.ts";
+import { native } from "./native.ts";
 import type { Answers } from "./personal.ts";
 import { clearDrafts } from "./nav.ts";
 
-/** Everything here lives in this browser only. Nothing is uploaded. */
+/** Everything here lives in this browser, or on this phone. Nothing is uploaded. */
 export type Weight = "job" | "home" | "friends" | "afraid" | "family";
 export type Felt = "lighter" | "same" | "heavier";
 export type Tool = "pause" | "talk" | "calm" | "untangle" | "write" | "people" | "setoff";
@@ -51,6 +52,8 @@ export interface State {
   muted: string[];
   /** When they last saved a backup. */
   savedAt: number | null;
+  /** In the phone apps, they've said yes to sending what they type to an AI. */
+  agreed?: boolean;
 }
 
 export const EMPTY: State = {
@@ -69,7 +72,7 @@ export const upgrade = (old: State): State => {
 
 function load(): State {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = native ? native.saved : localStorage.getItem(KEY);
     if (raw) return upgrade(JSON.parse(raw) as State);
   } catch {
     // Storage blocked or damaged: carry on in memory.
@@ -83,7 +86,9 @@ const listeners = new Set<() => void>();
 export function update(fn: (s: State) => State): void {
   state = fn(state);
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    const text = JSON.stringify(state);
+    if (native) native.save(text);
+    else localStorage.setItem(KEY, text);
   } catch {
     // Private mode or full storage: the session still works.
   }
@@ -94,7 +99,8 @@ export function wipe(): void {
   clearDrafts();
   state = EMPTY;
   try {
-    localStorage.removeItem(KEY);
+    if (native) native.erase();
+    else localStorage.removeItem(KEY);
   } catch {
     // Nothing was stored.
   }

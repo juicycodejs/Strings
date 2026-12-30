@@ -1,0 +1,14 @@
+node_modules
+www
+pictures
+
+# Signing keys and store passwords. These never go in the project.
+*.jks
+*.keystore
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+keystore.properties
+.env
+.env.*

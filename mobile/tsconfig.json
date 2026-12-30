@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["node", "vite/client"], "noUncheckedIndexedAccess": true },
+  "include": ["src", "tests", "vite.config.ts", "capacitor.config.ts"]
+}

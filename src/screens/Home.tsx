@@ -7,6 +7,7 @@ import { Stars } from "../components/Stars.tsx";
 import { Thread } from "../components/Thread.tsx";
 import { Button, ButtonLink, Card, Chip, Column, Row } from "../components/ui.tsx";
 import { stepFor } from "../lib/journey.ts";
+import { native } from "../lib/native.ts";
 import { answered, answersOf, headline, rankNeeds, slotAt, type Need } from "../lib/personal.ts";
 import { dial } from "../lib/phone.ts";
 import { wantsPlan } from "../lib/plan.ts";
@@ -111,7 +112,7 @@ export function Home() {
               ...(people.length || profile!.nobody ? [] : [{ icon: "people" as const, href: "#people", title: "Someone to talk to", body: "Add a name and a number, ready for when you need them." }]),
               { icon: "plan", href: "#plan", title: "A plan for bad nights", body: plan ? "It’s made. Strings puts it first when night comes." : "What helps and who to call, ready before you need it." },
               { icon: "mute", href: "#mute", title: "Make it harder to look", body: muted.length ? `Done in ${muted.length} ${muted.length === 1 ? "app" : "apps"}. They can’t surprise you there.` : "Mute them in the apps you use. They aren’t told." },
-              { icon: "keep", href: "#backup", title: "Keep your words safe", body: savedAt ? `Last saved on ${dated(savedAt)}.` : "Save a copy, in case this browser clears them." },
+              { icon: "keep", href: "#backup", title: "Keep your words safe", body: savedAt ? `Last saved on ${dated(savedAt)}.` : `Save a copy, in case ${native ? "you lose this phone" : "this browser clears them"}.` },
             ]}
           />
         </Column>

@@ -2,17 +2,26 @@
  * Opens every screen at many sizes and looks for anything that doesn't fit.
  * Start the app first, then run `node tests/responsive.cjs`.
  * Set SHOTS to a folder to save pictures.
+ *
+ * PHONE=1 checks the pages the phone apps carry instead, with room for the
+ * camera and the home bar, and bigger targets for fingers. With it, TEXT=1.5
+ * makes the text half as big again, as someone might in their phone's settings.
  */
 const { chromium } = require("playwright");
 const URL = process.env.STRINGS_URL || "http://localhost:3000/";
-const ALL = [[320, 568], [360, 740], [375, 812], [430, 932], [568, 320], [600, 960], [641, 900], [768, 1024], [844, 390], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440]];
+const PHONE = Boolean(process.env.PHONE);
+const TEXT = Number(process.env.TEXT || 1);
+const FINGER = PHONE ? 48 : 44;
+// Width and height, then what the phone covers at the top, the bottom and each side.
+const PHONES = [[320, 640, 24, 24], [360, 780, 32, 48], [375, 667, 20, 0], [393, 852, 59, 34], [412, 915, 36, 24], [440, 956, 62, 34], [667, 375], [852, 393, 0, 21, 59], [780, 360, 24, 24]];
+const ALL = PHONE ? PHONES : [[320, 568], [360, 740], [375, 812], [430, 932], [568, 320], [600, 960], [641, 900], [768, 1024], [844, 390], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440]];
 // PART=1/2 and PART=2/2 share the sizes out between two runs at the same time.
 const [part, of] = (process.env.PART || "1/1").split("/").map(Number);
 const SIZES = ALL.filter((_, i) => i % of === part - 1);
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const now = Date.now();
 const STATE = {
-  v: 1, profile: { answers: { since: "weeks", hard: ["night"], triggers: ["profile"], helps: ["people"] }, startedOn: day(11), weights: ["job"], country: "GB" },
+  v: 1, agreed: true, profile: { answers: { since: "weeks", hard: ["night"], triggers: ["profile"], helps: ["people"] }, startedOn: day(11), weights: ["job"], country: "GB" },
   checkIns: [[11, 1], [9, 2], [6, 3], [2, 4]].map(([n, mood]) => ({ date: day(n), mood, note: "Walked to the lake with an old friend from work" })),
   pages: [{ id: "a", kind: "them", text: "word ".repeat(80), at: now }, { id: "b", kind: "me", text: "W".repeat(90), at: now }],
   outcomes: [{ tool: "calm", felt: "lighter", at: now }], waves: [{ kind: "text", rode: true, at: now }], stepsDone: [1, 2],
@@ -23,11 +32,14 @@ const STATE = {
 /** The main screen differs by hour, so look at both. */
 const HOURS = { "home+day": 13, "home+heavy": 13, "home+none": 13, "home+nobody": 13, "home+night": 23, "plan+night": 23 };
 const click = (t) => async (p) => p.click(t);
+/** The phone apps unlock what was saved before they show anything. */
+const shown = (p) => p.waitForSelector("main h1", { state: "attached" });
 /** The same person before they've added anyone, or after saying they can't think of anyone. */
 const without = (nobody, main) => async (p) => {
-  await p.evaluate((n) => { const s = JSON.parse(localStorage.getItem("strings.v1")); s.people = []; s.profile.nobody = n; localStorage.setItem("strings.v1", JSON.stringify(s)); }, nobody);
-  if (!main) return p.reload();
+  await p.evaluate(([n, phone]) => { const [at, key] = phone ? [sessionStorage, "stand-in"] : [localStorage, "strings.v1"]; const s = JSON.parse(at.getItem(key)); s.people = []; s.profile.nobody = n; at.setItem(key, JSON.stringify(s)); }, [nobody, PHONE]);
+  if (!main) { await p.reload(); return shown(p); }
   await p.goto(`${URL}?${Math.random()}`);
+  await shown(p);
   await p.getByTestId("enter").click();
 };
 const VIEWS = {
@@ -39,7 +51,7 @@ const VIEWS = {
   unsaid: [click("text=I still want them back")], "unsaid+asks": [async (p) => p.fill("#unsaid", "I hate how happy they look"), click("text=Let it unravel"), async (p) => p.waitForSelector("text=was any of it about")], "setoff+all": [click("text=Something online"), click("text=Will I always")],
 };
 
-const inspect = () => {
+const inspect = (FINGER) => {
   const out = [];
   const w = document.documentElement.clientWidth;
   if (document.documentElement.scrollWidth > w) out.push(`scrolls sideways by ${document.documentElement.scrollWidth - w}`);
@@ -48,7 +60,7 @@ const inspect = () => {
     if (!r.width || !r.height || !el.checkVisibility() || el.closest(".sr-only, svg, input[type=radio]")) continue;
     const name = `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 20)} "${(el.textContent || "").trim().slice(0, 24)}"`;
     if (r.right > w + 1 || r.left < -1) out.push(`off the edge: ${name}`);
-    if (el.matches("button, select, nav a, [data-tap]") && r.height < 43.5) out.push(`small target ${Math.round(r.height)}px: ${name}`);
+    if (el.matches("button, select, nav a, [data-tap]") && r.height < FINGER - 0.5) out.push(`small target ${Math.round(r.height)}px: ${name}`);
     if (el.matches("button, h1, h2, nav a, [data-tap]") && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline") out.push(`text spills: ${name}`);
   }
   const box = (e) => e.getBoundingClientRect();
@@ -98,23 +110,29 @@ const inspect = () => {
   const browser = await chromium.launch();
   const found = new Map();
   let checked = 0;
-  const run = async ([width, height]) => {
+  const run = async ([width, height, top = 0, bottom = 0, side = 0]) => {
     const context = await browser.newContext({ viewport: { width, height } });
-    await context.addInitScript((s) => { if (!sessionStorage.seen) { sessionStorage.seen = 1; if (s) localStorage.setItem("strings.v1", JSON.stringify(s)); } }, STATE);
+    await context.addInitScript(([s, phone]) => { if (!sessionStorage.seen) { sessionStorage.seen = 1; (phone ? sessionStorage : localStorage).setItem(phone ? "stand-in" : "strings.v1", JSON.stringify(s)); } }, [STATE, PHONE]);
+    const dress = async (page) => {
+      if (PHONE) await (await page.context().newCDPSession(page)).send("Emulation.setSafeAreaInsetsOverride", { insets: { top, bottom, left: side, right: side } });
+      if (PHONE) await page.addInitScript((text) => { window.shell = { calls: [], fail: {}, answer: { saved: true }, text }; }, TEXT);
+      return page;
+    };
     const check = async (page, name) => {
       checked++;
       // Look at where things come to rest, not at how they get there.
       await page.evaluate(() => document.getAnimations().forEach((a) => a.effect.getComputedTiming().endTime !== Infinity && a.finish()));
-      for (const issue of await page.evaluate(inspect)) found.set(`${name}: ${issue}`, [...(found.get(`${name}: ${issue}`) || []), `${width}x${height}`]);
+      for (const issue of await page.evaluate(inspect, FINGER)) found.set(`${name}: ${issue}`, [...(found.get(`${name}: ${issue}`) || []), `${width}x${height}`]);
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name.replace("+", "-")}-${width}x${height}.png` });
     };
     for (const [name, steps] of Object.entries(VIEWS)) {
-      const page = await context.newPage();
+      const page = await dress(await context.newPage());
       page.setDefaultTimeout(5000);
       if (HOURS[name]) await page.clock.setFixedTime(new Date().setHours(HOURS[name], 0));
       // The main screen is opened as people open it: from the plain address, through the landing page.
       const main = name.startsWith("home");
       await page.goto(main ? URL : `${URL}#${name.split("+")[0]}`);
+      await shown(page);
       const early = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (early > 0) found.set(`${name}: jumps sideways while loading`, [...(found.get(`${name}: jumps sideways while loading`) || []), `${width}x${height}`]);
       if (main) await page.getByTestId("enter").click();
@@ -124,8 +142,9 @@ const inspect = () => {
       await page.close();
     }
     await context.close();
-    const plain = await (await browser.newContext({ viewport: { width, height } })).newPage();
+    const plain = await dress(await (await browser.newContext({ viewport: { width, height } })).newPage());
     await plain.goto(URL);
+    await shown(plain);
     for (let i = 0; i < 6; i++) {
       await plain.evaluate((k) => scrollTo(0, k * innerHeight), i);
       await plain.waitForFunction((k) => [...document.querySelectorAll("[data-scene]")].findIndex((x) => x.hasAttribute("data-on")) === k, i);
@@ -133,6 +152,7 @@ const inspect = () => {
       await check(plain, `landing+${i}`);
     }
     await plain.goto(URL + "#backup");
+    await shown(plain);
     await check(plain, "backup+new");
     await plain.goto(URL + "#survey");
     await check(plain, "survey");

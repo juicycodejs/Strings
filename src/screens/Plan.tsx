@@ -3,6 +3,7 @@ import { Glyph } from "../components/Glyph.tsx";
 import { Lines, Support } from "../components/Support.tsx";
 import { Button, ButtonLink, ChipButton, Column, Field, Input, Row, TextArea } from "../components/ui.tsx";
 import { linesFor } from "../lib/helplines.ts";
+import { here } from "../lib/native.ts";
 import { useStep } from "../lib/nav.ts";
 import { isNight } from "../lib/night.ts";
 import { addPerson, setPhone } from "../lib/people.ts";
@@ -71,7 +72,7 @@ export function Plan() {
             <Input id={`phone-${i}`} type="tel" autoComplete="off" maxLength={24} value={a.phone} onChange={(e) => setPhone(a.name, e.target.value)} />
           </Field>
         ))}
-        <p className="text-sm text-soft">Names and numbers stay in this browser.</p>
+        <p className="text-sm text-soft">Names and numbers stay {here()}.</p>
       </>
     ));
   }
@@ -130,7 +131,7 @@ function Intro({ onStart }: { onStart: () => void }) {
       <p>Thinking is hard at 2am. So decide now what helps, who to call and what to keep out of reach, and Strings will put it first when the night comes.</p>
       <p>Four short questions. Skip any you like.</p>
       <Button onClick={onStart}>Make my plan</Button>
-      <p className="text-sm text-soft">It stays in this browser. If a professional has already made a safety plan with you, keep using that one.</p>
+      <p className="text-sm text-soft">It stays {here()}. If a professional has already made a safety plan with you, keep using that one.</p>
     </Column>
   );
 }

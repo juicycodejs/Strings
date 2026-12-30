@@ -1,4 +1,5 @@
 import { HELP, type Country } from "./helplines.ts";
+import { native } from "./native.ts";
 import { withPeople } from "./people.ts";
 import type { Help, Since, Slot, Trigger } from "./personal.ts";
 import {
@@ -13,9 +14,9 @@ import {
 
 export const fileName = (now = new Date()): string => `strings-backup-${localDate(now)}.json`;
 
-/** Everything except a pause that's running right now. */
+/** Everything except a pause that's running right now, and a yes that was given on this phone. */
 export function makeBackup(s: State, now = new Date()): string {
-  const { pause: _, ...state } = s;
+  const { pause: _, agreed: __, ...state } = s;
   return JSON.stringify({ app: "Strings", savedAt: now.toISOString(), state }, null, 1);
 }
 
@@ -204,6 +205,7 @@ export const previewDownloads = (): Promise<Downloads | null> =>
   window.claude?.use?.("downloads").then((d) => d as Downloads | null, () => null) ?? Promise.resolve(null);
 
 export async function hand(name: string, data: string): Promise<Saved> {
+  if (native) return native.hand(name, data);
   if (window.claude?.use) {
     const downloads = await previewDownloads();
     if (!downloads) return "blocked";

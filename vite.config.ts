@@ -3,15 +3,17 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 
-/** Serves /api/chat during `npm run dev`, so there is only one thing to start. */
+/** Serves /api during `npm run dev`, so there is only one thing to start. */
 function api(): Plugin {
   return {
     name: "strings-api",
     async configureServer(server) {
       Object.assign(process.env, loadEnv("development", process.cwd(), ["ANTHROPIC_", "STRINGS_"]));
-      const { nodeChat } = await import("./server/node.ts");
-      server.middlewares.use("/api/chat", (req, res, next) => {
-        nodeChat(req, res).catch(next);
+      const { handlerFor, nodeApi } = await import("./server/node.ts");
+      server.middlewares.use((req, res, next) => {
+        const api = handlerFor((req.url ?? "/").split("?")[0]!, req.method);
+        if (api) nodeApi(req, res, api).catch(next);
+        else next();
       });
     },
   };
