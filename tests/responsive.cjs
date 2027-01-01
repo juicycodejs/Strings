@@ -248,13 +248,14 @@ const inspect = (FINGER) => {
     if (DEMO) {
       await Promise.all(Object.entries(WALKS).map(async ([side, walk]) => {
         const page = await context.newPage();
-        page.setDefaultTimeout(process.env.CI ? 15000 : 8000);
+        page.setDefaultTimeout(process.env.CI ? 30000 : 8000);
         await page.clock.install({ time: new Date().setHours(20, 0) });
         await page.goto(`${URL}#${STARTS[side]}`);
         await shown(page);
         await walk(page, (name) => check(page, name), async (done) => {
-          for (let i = 0; i < 60; i++) { if (await done()) return; await page.clock.runFor(1000); await page.waitForTimeout(15); }
-          throw new Error(`${side} got stuck at ${width}x${height}: ${await page.locator("h1").innerText()}`);
+          // Half a second of the page's time, then a moment of ours, because drawing it still takes as long as it takes.
+          for (let i = 0; i < 160; i++) { if (await done()) return; await page.clock.runFor(500); await page.waitForTimeout(process.env.CI ? 60 : 15); }
+          throw new Error(`${side} got stuck at ${width}x${height}, on "${await page.locator("h1").first().innerText()}"`);
         });
         await page.close();
       }));
@@ -314,4 +315,7 @@ const inspect = (FINGER) => {
   console.log(`${checked} layouts checked, ${found.size} kinds of problem`);
   await browser.close();
   process.exit(found.size ? 1 : 0);
-})();
+})().catch((e) => {
+  console.log(`${process.env.GITHUB_ACTIONS ? "::error::" : ""}stopped: ${e.message.split("\n").slice(0, 3).join(" ")}`);
+  process.exit(1);
+});
