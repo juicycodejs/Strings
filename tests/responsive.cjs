@@ -231,8 +231,11 @@ const inspect = (FINGER) => {
   const found = new Map();
   let checked = 0;
   const run = async ([width, height, top = 0, bottom = 0, side = 0]) => {
-    const context = await browser.newContext({ viewport: { width, height } });
-    await context.addInitScript(([s, phone]) => { if (!sessionStorage.seen) { sessionStorage.seen = 1; (phone ? sessionStorage : localStorage).setItem(phone ? "stand-in" : "strings.v1", JSON.stringify(s)); } }, [STATE, PHONE]);
+    const fresh = async () => {
+      const made = await browser.newContext({ viewport: { width, height } });
+      await made.addInitScript(([s, phone]) => { if (!sessionStorage.seen) { sessionStorage.seen = 1; (phone ? sessionStorage : localStorage).setItem(phone ? "stand-in" : "strings.v1", JSON.stringify(s)); } }, [STATE, PHONE]);
+      return made;
+    };
     const dress = async (page) => {
       if (PHONE) await (await page.context().newCDPSession(page)).send("Emulation.setSafeAreaInsetsOverride", { insets: { top, bottom, left: side, right: side } });
       if (PHONE) await page.addInitScript((text) => { window.shell = { calls: [], fail: {}, answer: { saved: true }, text }; }, TEXT);
@@ -246,21 +249,23 @@ const inspect = (FINGER) => {
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name.replace("+", "-")}-${width}x${height}.png` });
     };
     if (DEMO) {
-      await Promise.all(Object.entries(WALKS).map(async ([side, walk]) => {
-        const page = await context.newPage();
+      return Promise.all(Object.entries(WALKS).map(async ([side, walk]) => {
+        // A context has one clock for all its pages, so each walk needs its own.
+        const page = await (await fresh()).newPage();
         page.setDefaultTimeout(process.env.CI ? 30000 : 8000);
         await page.clock.install({ time: new Date().setHours(20, 0) });
         await page.goto(`${URL}#${STARTS[side]}`);
         await shown(page);
-        await walk(page, (name) => check(page, name), async (done) => {
+        let at = "the start";
+        await walk(page, (name) => { at = name; return check(page, name); }, async (done) => {
           // Half a second of the page's time, then a moment of ours, because drawing it still takes as long as it takes.
           for (let i = 0; i < 160; i++) { if (await done()) return; await page.clock.runFor(500); await page.waitForTimeout(process.env.CI ? 60 : 15); }
           throw new Error(`${side} got stuck at ${width}x${height}, on "${await page.locator("h1").first().innerText()}"`);
-        });
-        await page.close();
+        }).catch((e) => { throw new Error(`${side} at ${width}x${height}, after ${at}: ${e.message}`); });
+        await page.context().close();
       }));
-      return context.close();
     }
+    const context = await fresh();
     for (const [name, steps] of Object.entries(VIEWS)) {
       const page = await dress(await context.newPage());
       page.setDefaultTimeout(process.env.CI ? 15000 : 5000);
