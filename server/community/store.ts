@@ -89,6 +89,8 @@ export interface Store {
   read<T>(work: (t: Tables) => Promise<T>): Promise<T>;
   /** Counts a try, and says how many there have been in this stretch of time. */
   hit(key: string, now: number, ms: number): Promise<number>;
+  /** Forgets every count that has run out. */
+  clear(now: number): Promise<void>;
 }
 
 export const DESK: Desk = { id: "desk", openUntil: 0, nextOpen: null, tidiedAt: 0, sweptAt: 0 };
@@ -144,5 +146,6 @@ export function memory(): Store {
       hits.set(key, next);
       return next.n;
     },
+    clear: async (now) => { for (const [k, h] of hits) if (h.until <= now) hits.delete(k); },
   };
 }

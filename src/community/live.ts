@@ -67,10 +67,9 @@ const watch = (w: () => void) => { watching.add(w); return () => { watching.dele
 
 export async function askStatus(): Promise<void> {
   if (native) return; // Not in the phone apps yet: see docs/MOBILE.md.
-  const now = await ask("status").catch(() => null);
-  const on = (now as { on?: boolean } | null)?.on === true;
-  // Losing the connection for a moment shouldn't make it vanish.
-  if (on || status === null) status = on ? now : null;
+  // Losing the connection for a moment shouldn't make it vanish. Being switched off should.
+  const now = await ask("status").catch(() => undefined) as Status | { on: false } | undefined;
+  if (now !== undefined) status = now.on ? now : null;
   tell();
 }
 /** Null when there's no community here, and then nothing about it shows anywhere. */

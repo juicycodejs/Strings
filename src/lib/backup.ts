@@ -211,7 +211,7 @@ export async function hand(name: string, data: string): Promise<Saved> {
     if (!downloads) return "blocked";
     return downloads.save({ filename: name, data }).then(() => "saved" as const, (e: { code?: string }) => (e?.code === "declined" ? "stopped" as const : "blocked" as const));
   }
-  const file = new File([data], name, { type: "application/json" });
+  const file = new File([data], name, { type: name.endsWith(".txt") ? "text/plain" : "application/json" });
   // Phones do this best through the share sheet: Files, email, a message to yourself.
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
     try {

@@ -10,8 +10,13 @@ import { No, type Kit, type Rules } from "./rules.ts";
 import type { Account, Admin, Store, Tables } from "./store.ts";
 
 const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
-export const SIGNED_IN = { person: 30 * DAY, admin: 12 * HOUR, idle: 15 * MIN };
-const CODE = { lasts: 10 * MIN, tries: 5, perHour: 4, perAddress: 30 };
+/**
+ * Only a day for someone who needs to talk. What they say here may be about
+ * someone who can pick up their phone. Volunteers come back over weeks.
+ */
+export const SIGNED_IN = { person: DAY, volunteer: 14 * DAY, admin: 12 * HOUR, idle: 15 * MIN };
+/** `mine` is how many codes one place can ask for, for one email. Nobody can use up someone else's. */
+const CODE = { lasts: 10 * MIN, tries: 5, mine: 4, anyone: 20, perAddress: 30 };
 const ADMIN = { tries: 5, wait: 15 * MIN, link: DAY };
 
 export type Send = (to: string, subject: string, text: string) => Promise<void>;
@@ -58,6 +63,8 @@ export function signIn({ store, lock, now }: Kit & { store: Store; lock: Lock },
     await t.sessions.add({ id: await hash(token), kind, owner, usedAt: now(), until: now() + ms });
     return token;
   };
+  /** Where a request came from, scrambled. We only need to tell places apart, not know them. */
+  const place = (from: string) => lock.find(`place:${from}`);
   const admin = async (t: Tables, id: string) => (await t.admins.get(id))!;
   const emailOf = (a: Admin) => lock.open(a.emailBox, `email:${a.id}`);
   async function confirm(me: Admin, code: string): Promise<void> {
@@ -75,7 +82,8 @@ export function signIn({ store, lock, now }: Kit & { store: Store; lock: Lock },
     async send(email, from) {
       const to = tidyEmail(email);
       const id = await lock.find(to);
-      if ((await store.hit(`code:${id}`, now(), HOUR)) > CODE.perHour || (await store.hit(`code:${from}`, now(), 10 * MIN)) > CODE.perAddress) throw new No("too_many");
+      const where = await place(from);
+      if ((await store.hit(`code:${id}:${where}`, now(), HOUR)) > CODE.mine || (await store.hit(`code:${id}`, now(), HOUR)) > CODE.anyone || (await store.hit(`code:${where}`, now(), 10 * MIN)) > CODE.perAddress) throw new No("too_many");
       const code = newCode();
       await store.run(async (t) => {
         await t.codes.drop({ id });
@@ -101,7 +109,7 @@ export function signIn({ store, lock, now }: Kit & { store: Store; lock: Lock },
           const id = newId();
           who = await t.accounts.add({ id, emailKey: key, emailBox: await lock.seal(tidyEmail(email), `email:${id}`), madeAt: now(), seenAt: now(), agreedAt: null, blockedAt: null });
         } else if (!who.emailBox) await t.accounts.set(who.id, { emailBox: await lock.seal(tidyEmail(email), `email:${who.id}`) });
-        return { who, token: await open(t, "person", who.id, SIGNED_IN.person) };
+        return { who, token: await open(t, "person", who.id, (await t.volunteers.get(who.id)) ? SIGNED_IN.volunteer : SIGNED_IN.person) };
       });
     },
     async person(token) {
@@ -109,20 +117,25 @@ export function signIn({ store, lock, now }: Kit & { store: Store; lock: Lock },
       const found = await store.read(async (t) => {
         const s = await t.sessions.get(id);
         const who = s?.kind === "person" && s.until > now() ? await t.accounts.get(s.owner) : null;
-        return who && !who.blockedAt ? { who, late: who.seenAt < now() - DAY } : null;
+        return who && !who.blockedAt ? { who, late: s!.usedAt < now() - HOUR } : null;
       });
-      if (found?.late) await store.run(async (t) => { await t.accounts.set(found.who.id, { seenAt: now() }); await t.sessions.set(id, { usedAt: now(), until: now() + SIGNED_IN.person }); });
+      if (found?.late) {
+        await store.run(async (t) => {
+          await t.accounts.set(found.who.id, { seenAt: now() });
+          await t.sessions.set(id, { usedAt: now(), until: now() + ((await t.volunteers.get(found.who.id)) ? SIGNED_IN.volunteer : SIGNED_IN.person) });
+        });
+      }
       return found?.who ?? null;
     },
     leave: async (token) => { const id = await hash(token); await store.run((t) => t.sessions.drop({ id })); },
 
     admin: {
       async enter(email, password, code, from) {
-        if ((await store.hit(`admin:${from}`, now(), ADMIN.wait)) > 20) throw new No("too_many");
+        if ((await store.hit(`admin:${await place(from)}`, now(), ADMIN.wait)) > 20) throw new No("too_many");
         const key = await lock.find(tidyEmail(email));
         const found = await store.read(async (t) => (await t.admins.find({ emailKey: key }))[0] ?? null);
         const knows = await checkPassword(password, found?.password ?? null);
-        if (!found) throw new No("wrong");
+        if (!found) { await store.run(async () => {}); throw new No("wrong"); } // As long as it takes for a real one.
         const token = await store.run(async (t) => {
           const a = await admin(t, found.id);
           if (a.lockedUntil > now()) return null;

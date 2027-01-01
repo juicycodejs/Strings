@@ -22,7 +22,8 @@ function api(): Plugin {
 /** The preview is a single page, so drop links to files that won't be there. */
 const oneFile: Plugin = {
   name: "strings-one-file",
-  transformIndexHtml: (html) => html.replace(/\s*<link rel="(icon|manifest)"[^>]*>/g, ""),
+  transformIndexHtml: (html) => html.replace(/\s*<link rel="(icon|manifest)"[^>]*>/g, "")
+    .replace("one thread that slowly comes undone.", "one thread that slowly comes undone. Also a demo of a community of volunteers who listen, with a dashboard for its admins and made-up people."),
 };
 
 // `--mode preview` makes one self-contained page with no server.

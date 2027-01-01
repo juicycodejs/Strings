@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { allow } from "../rate-limit.ts";
 import { lockFrom, newId } from "./crypt.ts";
 import { postgres, type PostgresStore } from "./postgres.ts";
 import { rules, type Kit } from "./rules.ts";
@@ -35,5 +36,7 @@ export async function handleCommunity(req: Request, from: string): Promise<Respo
   // Deleting what's had its time. A host's daily job asks with GET, and busy days don't need it. It can't run more than once an hour.
   if (req.method === "GET" || Math.random() < 0.02) await c.rules.sweep().catch(() => console.error("community: sweep failed"));
   if (req.method === "GET") return new Response(null, { status: 204 });
+  // Room for thirty people on one shared mobile address, and not for a flood.
+  if (!allow(`community ${from}`, Date.now(), 1200, 60_000)) return Response.json({ no: "busy" }, { status: 429, headers: { "cache-control": "no-store" } });
   return answer(c, req, from);
 }

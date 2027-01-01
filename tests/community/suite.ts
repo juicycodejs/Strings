@@ -45,8 +45,23 @@ export function suite(name: string, fresh: () => Promise<Store>) {
       expect(await p.no("enter", { email: p.email, code: right })).toBe("wrong");
       for (let i = 0; i < 3; i++) await p.ask("code", { email: p.email });
       expect(await p.no("code", { email: p.email })).toBe("too_many");
+      // Someone else asking in their name can't use up their tries.
+      const elsewhere = new Someone(w, p.email, "another place");
+      expect(await elsewhere.no("code", { email: p.email })).toBe("YES");
       w.time += HOUR + 1;
       await p.signIn();
+    });
+
+    test("a person is signed out after a day away, and a volunteer after two weeks", async () => {
+      const { meera, sam } = await talking();
+      for (let i = 0; i < 3; i++) { w.time += 20 * HOUR; expect(await sam.ask("me"), "each visit counts").not.toBeNull(); }
+      w.time += 25 * HOUR;
+      expect(await sam.ask("me")).toBeNull();
+      await meera.signIn();
+      w.time += 13 * DAY;
+      expect(await meera.ask("me")).not.toBeNull();
+      w.time += 15 * DAY;
+      expect(await meera.ask("me")).toBeNull();
     });
 
     test("nothing opens without signing in first, whatever it is", async () => {
@@ -461,6 +476,7 @@ export function suite(name: string, fresh: () => Promise<Store>) {
       await sam.ask("stop", { id });
       w.time += 29 * DAY;
       await w.c.rules.sweep();
+      await sam.signIn();
       expect((await sam.ask("chat", { id })).lines).toHaveLength(2);
       w.time += 2 * DAY;
       await w.c.rules.sweep();

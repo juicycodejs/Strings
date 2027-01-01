@@ -253,6 +253,9 @@ const authenticator = (secret) => {
     await sam.getByRole("button", { name: "Read" }).first().click();
     ok("they can read what was said, or delete it", (await sam.getByRole("button", { name: "Delete", exact: true }).count()) === 2 && (await see(sam, "Meera is here.")));
     await shot(sam, "past");
+    const [file] = await Promise.all([sam.waitForEvent("download"), press(sam, "Save a copy of everything")]);
+    const copy = require("node:fs").readFileSync(await file.path(), "utf8");
+    ok("and take a copy with them", file.suggestedFilename().endsWith(".txt") && copy.includes("You: honestly i want to die") && copy.includes("Ravi is taking over."));
     await press(sam, "Delete my account");
     await sam.getByRole("button", { name: "Delete my account" }).click();
     ok("deleting the account takes them back to the start", await see(sam, "Talk to someone"));
@@ -276,6 +279,9 @@ const authenticator = (secret) => {
     const words = JSON.stringify((await db.query("select box from community.messages")).rows) + JSON.stringify((await db.query('select "emailBox", "emailKey" from community.accounts')).rows);
     ok("the database holds no readable words or emails", !/point of next week|meera@people/.test(words));
     ok("no script can see who's signed in", (await meera.evaluate(() => document.cookie)) === "");
+    await sam.route("**/api/community", (r) => r.fulfill({ json: { on: false } }));
+    await sam.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    ok("switching it off takes it away, even from a page that's already open", await see(sam, "Volunteers aren’t part of this copy of Strings."));
     const head = (await (await fetch(URL)).headers.get("content-security-policy")) ?? "";
     ok("no other site can show Strings inside one of theirs", head.includes("frame-ancestors 'none'"));
   } catch (e) {

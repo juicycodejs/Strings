@@ -91,14 +91,16 @@ export interface PostgresStore extends Store { setUp(): Promise<void>; close(): 
 
 export function postgres(url: string): PostgresStore {
   const types = { getTypeParser: ((id: number, format: "text") => (id === pg.types.builtins.INT8 ? Number : pg.types.getTypeParser(id, format))) as typeof pg.types.getTypeParser };
-  const pool = new pg.Pool({ connectionString: url, max: 8, types, statement_timeout: 10_000, connectionTimeoutMillis: 10_000, idle_in_transaction_session_timeout: 15_000 });
+  const pool = new pg.Pool({ connectionString: url, max: 8, types, connectionTimeoutMillis: 10_000 });
   pool.on("error", (e) => console.error("database connection lost:", e.name)); // The next piece of work gets a new one.
 
-  async function within<T>(start: string[], work: (c: pg.PoolClient) => Promise<T>): Promise<T> {
+  // Set inside each piece of work, because the connection poolers that hosts use refuse them anywhere else.
+  const LIMITS = "set local statement_timeout = '10s'; set local idle_in_transaction_session_timeout = '15s'";
+  async function within<T>(start: string, work: (c: pg.PoolClient) => Promise<T>): Promise<T> {
     const c = await pool.connect();
     let broken = false;
     try {
-      for (const s of start) await c.query(s);
+      await c.query(start);
       const out = await work(c);
       await c.query("commit");
       return out;
@@ -112,18 +114,18 @@ export function postgres(url: string): PostgresStore {
   const tables = (c: pg.PoolClient) => { const query = inTurn(c); return Object.fromEntries(NAMES.map((n) => [n, table(query, n)])) as unknown as Tables; };
 
   return {
-    run: (work) => within(["begin", `select pg_advisory_xact_lock(${TURN})`], (c) => work(tables(c))),
-    read: (work) => within(["begin isolation level repeatable read read only"], (c) => work(tables(c))),
+    run: (work) => within(`begin; ${LIMITS}; select pg_advisory_xact_lock(${TURN})`, (c) => work(tables(c))),
+    read: (work) => within(`begin isolation level repeatable read read only; ${LIMITS}`, (c) => work(tables(c))),
     hit: async (key, now, ms) => {
       const { rows } = await pool.query<{ n: number }>(
         `insert into community.limits as l values ($1, 1, $2) on conflict (id) do update
          set n = case when l.until <= $3 then 1 else l.n + 1 end, until = case when l.until <= $3 then $2 else l.until end returning n`,
         [key, now + ms, now],
       );
-      if (Math.random() < 0.01) await pool.query("delete from community.limits where until < $1", [now]);
       return rows[0]!.n;
     },
-    setUp: () => within(["begin", `select pg_advisory_xact_lock(${TURN})`], async (c) => { await c.query(readFileSync(new URL("schema.sql", import.meta.url), "utf8")); }),
+    clear: async (now) => { await pool.query("delete from community.limits where until <= $1", [now]); },
+    setUp: () => within(`begin; select pg_advisory_xact_lock(${TURN})`, async (c) => { await c.query(readFileSync(new URL("schema.sql", import.meta.url), "utf8")); }),
     close: () => pool.end(),
   };
 }

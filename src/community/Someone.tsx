@@ -6,6 +6,8 @@ import { Mark } from "../components/Glyph.tsx";
 import { Lines as Helplines, Support } from "../components/Support.tsx";
 import { Button, ButtonLink, Card, Column, Disclosure, Field, Input, LinkRow, Nudge, Row, TextButton } from "../components/ui.tsx";
 import { guessCountry, linesFor } from "../lib/helplines.ts";
+import { hand, type Saved } from "../lib/backup.ts";
+import { native } from "../lib/native.ts";
 import { goBack, placeNow, returnTo, useArrival, useStep } from "../lib/nav.ts";
 import { checkRisk, moreSerious, type Risk } from "../lib/safety.ts";
 import { useStore, type Weight } from "../lib/store.ts";
@@ -132,7 +134,8 @@ function Small({ contact }: { contact: string }) {
       <div className="grid gap-3 text-sm text-soft">
         <p>We keep your email, the name you choose, what it’s about, what you both write, and when. We use them to run these conversations and keep people safe, and for nothing else. We don’t sell them, show ads or train AI with them.</p>
         <p>If a conversation is reported, it’s kept until an admin has dealt with the report. If you’re blocked, we keep a scrambled fingerprint of your email so you can’t sign up again, and nothing else.</p>
-        <p>You can read or delete your conversations, or delete your whole account, whenever you like. To ask about your data, take back your permission or complain, write to <a href={`mailto:${contact}`}>{contact}</a>.</p>
+        <p>Volunteers promise not to copy or share what you write. We can’t stop someone photographing a screen, so leave out full names and addresses. Locked backups of our server may take a little longer to clear.</p>
+        <p>You can read, save or delete your conversations, or delete your whole account, whenever you like. To ask about your data, take back your permission or complain, write to <a href={`mailto:${contact}`}>{contact}</a>.</p>
       </div>
     </Disclosure>
   );
@@ -254,11 +257,22 @@ function Past() {
   const { now, failed, again } = useLive(() => ask("past"), 60_000);
   const [open, setOpen] = useState<{ id: string; lines: Get<"chat">["lines"]; name: string } | null>(null);
   const [sure, setSure] = useState(false);
+  const [kept, setKept] = useState<Saved | null>(null);
   const { busy, said, run } = useDo();
+  /** Theirs to keep, in plain text anyone can open. */
+  const save = async () => {
+    const all = [];
+    for (const c of now ?? []) {
+      const { lines } = await ask("chat", { id: c.id });
+      all.push(`${new Date(c.at).toLocaleString("en-GB")}, with ${c.name}\n\n${lines.map((l) => `${l.by === "person" ? "You" : l.by === "note" ? "Strings" : l.by === "admin" ? "Admin" : c.name}: ${l.text}`).join("\n")}`);
+    }
+    setKept(await hand("strings-conversations.txt", all.join("\n\n----------\n\n")));
+  };
   const read = (id: string, name: string) => run(async () => setOpen({ id, name, lines: (await ask("chat", { id })).lines }));
   return (
     <Column>
       <h1>Your past conversations</h1>
+      <Nudge>Can someone else open this {native ? "phone" : "phone or computer"}? Delete these and sign out. You’re signed out after a day anyway.</Nudge>
       {(failed || said) && <Trouble said={failed ?? said} />}
       {now?.length === 0 && <p>There’s nothing here. Conversations are deleted after 30 days, or when you delete them.</p>}
       <ul className="w-full border-t border-hair empty:hidden">
@@ -276,6 +290,7 @@ function Past() {
         ))}
       </ul>
       <h2>Your account</h2>
+      <p className="empty:hidden" role="status">{kept === "saved" ? "Saved. Anyone who can open that file can read it." : kept === "blocked" ? "This browser didn’t allow saving a file. You can still read them here." : null}</p>
       {sure ? (
         <>
           <Nudge>This deletes your email, your conversations and{" "}your volunteer page, if you have one. It can’t be undone.</Nudge>
@@ -287,6 +302,7 @@ function Past() {
       ) : (
         <LinkRow>
           <TextButton disabled={busy} onClick={() => void run(async () => { await ask("leave"); setMe(null); goBack(); })}>Sign out</TextButton>
+          {Boolean(now?.length) && <TextButton disabled={busy} onClick={() => void run(save)}>Save a copy of everything</TextButton>}
           <TextButton onClick={() => setSure(true)}>Delete my account</TextButton>
         </LinkRow>
       )}

@@ -1,6 +1,6 @@
 # Strings: product brief
 
-Version 0.10.0, December 2026
+Version 0.11.0, January 2027
 
 ## Problem
 
@@ -60,13 +60,22 @@ Get through the next ten minutes, then the next thirty days.
 | On phones, nothing goes to an AI until someone says yes, and they can take it back | They should know before they pour it all out. Apple also requires it |
 | Twine can be switched off everywhere within minutes | An app store can take days, and this is the riskiest part of Strings |
 | An old version loses Twine, and never Get help | Someone might open it for the first time in months on a very bad night |
-| Entries stay on the device | People won't write honestly if they don't trust where it goes |
+| Volunteers, before group rooms | One kind person is worth more on a bad night than a busy room, and a room needs someone checking every post |
+| Volunteers are only there while an admin is | If it turns serious, someone has to be able to step in. Outside those hours it shows who will pick up |
+| "Is any of this about hurting yourself, or not being safe?" comes before the first word | A volunteer shouldn't be the first person to hear it. Trained people are there day and night |
+| Nobody can choose a volunteer, or see their picture | It could turn into a dating app, and women who volunteer would pay for it |
+| An admin needs a reason before reading anything, and the reason has to be true | "We don't look" is only worth saying if we can't |
+| Volunteers are asked how they are, every time | Listening costs something. A break after a hard one isn't optional |
+| Someone who needs to talk is signed out after a day | What they say may be about someone who can pick up their phone |
+| Everything else stays on the device | People won't write honestly if they don't trust where it goes |
 
 ## What's out, and why
 
-- **Volunteer listeners.** Potentially the strongest feature, and the riskiest. It needs vetting, training and round-the-clock cover.
-- **Anonymous channels, group chats and voice rooms.** An empty community feels worse than none, and live voice is very hard to moderate.
-- **Accounts and sync.** Later, if people ask for them.
+- **Group rooms and public posts.** They come next, if the trial of volunteers goes well. Someone has to check every post.
+- **Voice calls.** An admin can't catch up on a call that's going wrong the way they can with a chat.
+- **Keeping the same volunteer.** It could help, and it could turn into depending on one person. A professional should decide.
+- **The community in the phone apps.** Their server isn't online, and they'd need a way to tell a volunteer they're needed.
+- **Accounts for everyone.** Only people who talk to a volunteer have one.
 - **A fingerprint or face lock on the phone apps.** Worth asking people about. It has to open with the phone's PIN too, or a new fingerprint could cost someone their letters, and Get help has to stay outside it.
 - **Reminders.** The phone apps ask for no permissions at all, and that's worth something.
 - **Personality types, archetypes and dream meanings.** A label given on a bad day can stick, and someone missing their ex can read a "sign" as a reason to text.

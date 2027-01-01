@@ -73,7 +73,9 @@ We aim for **OWASP MASVS-L1 and MASVS-P** (standard security, and privacy), with
 
 ### Not needed while Strings has no accounts
 
-Sign-in standards, tokens, permission checks on the server, fingerprint login, passkeys, protection against password guessing, notification masking (there are no notifications), and SQL injection (there's no database). If Strings ever adds accounts, come back to Part 2, sections 1 and 3 of the guide first.
+Sign-in standards, tokens, permission checks on the server, fingerprint login, passkeys, protection against password guessing, notification masking (there are no notifications), and SQL injection (there's no database). The community in the web app does have accounts, and [COMMUNITY.md](COMMUNITY.md) checks it against Part 2, sections 1, 3 and 6.
+
+**The phone apps don't show the community yet.** Before they can, they need their sign-in kept in `Vault`, proof that requests come from the real app, and a way to tell a volunteer they're needed when the app is closed.
 
 ### Still to do, and what each needs
 

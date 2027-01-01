@@ -52,14 +52,14 @@ export function Yours() {
           </Setting>
         )}
         {volunteers && (
-          <Setting title="Volunteers" body={me ? "You’re signed in. Your conversations are kept for 30 days, and you can delete them sooner." : "People who listen, on some evenings. You only need an account if you talk to one."}>
+          <Setting title="Volunteers" body={me ? "You’re signed in, for a day at a time. Your conversations are kept for 30 days, and you can delete them sooner." : "People who listen, on some evenings. You only need an account if you talk to one."}>
             <ButtonLink look="quiet" href="#someone">{me ? "See or delete them" : "See who’s here"}</ButtonLink>
           </Setting>
         )}
         <PreviewTools>
           {(tools) => <Setting title="This preview" body="Whoever you share it with starts fresh. They can’t see anything you’ve written.">{tools}</Setting>}
         </PreviewTools>
-        <Setting title="Start over" body={sure ? "This deletes everything you’ve written, and your plan. Only a backup could bring it back." : `Clears Strings from ${place()}.`}>
+        <Setting title="Start over" body={sure ? `This deletes everything you’ve written, and your plan. Only a backup could bring it back.${me ? " Your conversations with volunteers are kept separately: delete them above." : ""}` : `Clears Strings from ${place()}.`}>
           {sure ? (
             <Row>
               <Button onClick={() => { wipe(); location.hash = "home"; }}>Delete everything</Button>

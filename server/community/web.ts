@@ -156,7 +156,7 @@ export async function answer(c: Community, req: Request, from: string): Promise<
   const headers = new Headers(HEADERS);
   const visit: Visit = {
     from, person: jar.get(COOKIES.person) ?? null, admin: jar.get(COOKIES.admin) ?? null, active: req.headers.get("x-active") === "1",
-    keep: (kind, token) => headers.append("set-cookie", `${COOKIES[kind]}=${token ?? ""}; Path=/; Secure; HttpOnly; SameSite=Strict${token === null ? "; Max-Age=0" : kind === "person" ? "; Max-Age=2592000" : ""}`),
+    keep: (kind, token) => headers.append("set-cookie", `${COOKIES[kind]}=${token ?? ""}; Path=/; Secure; HttpOnly; SameSite=Strict${token === null ? "; Max-Age=0" : kind === "person" ? "; Max-Age=1209600" : ""}`),
   };
   try {
     const body = await req.text();

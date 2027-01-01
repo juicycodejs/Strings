@@ -7,9 +7,9 @@ const WINDOW_MS = 10 * 60_000;
 const MAX = 40;
 const seen = new Map<string, number[]>();
 
-export function allow(who: string, now = Date.now()): boolean {
-  const recent = (seen.get(who) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= MAX) {
+export function allow(who: string, now = Date.now(), max = MAX, ms = WINDOW_MS): boolean {
+  const recent = (seen.get(who) ?? []).filter((t) => now - t < ms);
+  if (recent.length >= max) {
     seen.set(who, recent);
     return false;
   }

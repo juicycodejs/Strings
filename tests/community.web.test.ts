@@ -17,7 +17,7 @@ test("signing in leaves a cookie that no script and no other site can use", asyn
   await ask({ do: "code", email: "sam@person.test" });
   const res = await ask({ do: "enter", email: "sam@person.test", code: w.codeFor("sam@person.test") });
   const [cookie] = res.headers.getSetCookie();
-  expect(cookie).toMatch(/^__Host-strings=[\w-]{43}; Path=\/; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000$/);
+  expect(cookie).toMatch(/^__Host-strings=[\w-]{43}; Path=\/; Secure; HttpOnly; SameSite=Strict; Max-Age=1209600$/);
   expect(await res.text(), "it isn't in the answer too").not.toContain(cookie!.slice(15, 58));
   const mine = { ...HOME, cookie: cookie!.split(";")[0]! };
   expect(await (await ask({ do: "me" }, mine)).json()).toMatchObject({ agreed: false });
@@ -69,4 +69,24 @@ test("Vercel sends the same safety headers as our own server", () => {
   const { headers } = JSON.parse(readFileSync("vercel.json", "utf8")) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
   expect(headers[0]!.source).toBe("/(.*)");
   expect(Object.fromEntries(headers[0]!.headers.map((h) => [h.key, h.value]))).toEqual(SAFE);
+});
+
+test("no nonsense, however strange, ever breaks it", async () => {
+  const { OPS } = await import("../server/community/web.ts");
+  const admin = await w.admin();
+  await w.open(admin);
+  const v = await w.volunteer("Meera", admin);
+  const cookie = `__Host-strings=${v.person}; __Host-strings-admin=${admin.admin}`;
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const odd = [null, undefined, true, -1, 1e308, 0.5, "", " ", "x", "\u0000", "💔".repeat(50), "'; drop table accounts; --", "../../etc/passwd", "__proto__", [], [[]], {}, { in: ["x"] }, { above: 0 }, { not: null }];
+  const keys = ["id", "chat", "after", "text", "nick", "topics", "email", "code", "name", "why", "until", "next", "report", "verdict", "mood", "on", "block", "before", "token", "password", "well", "ready", "adult", "healed"];
+  for (const what of Object.keys(OPS).filter((o) => !/leave|delete|quit|admin set up|admin enter/.test(o))) {
+    for (let i = 0; i < 25; i++) {
+      const body = Object.fromEntries(keys.map((k, j) => [k, odd[(i * 7 + j * 3) % odd.length]]));
+      const res = await ask({ ...body, do: what }, { ...HOME, cookie });
+      expect(res.status, `${what} ${i}`).not.toBe(500);
+    }
+  }
+  expect(log).not.toHaveBeenCalled();
+  log.mockRestore();
 });

@@ -621,7 +621,11 @@ export function rules({ store, lock, now, newId }: Kit) {
   });
 
   /** Deletes what has had its time. Runs at most once an hour, whenever someone looks. */
-  const sweep = () => store.run(async (t) => {
+  const sweep = async () => {
+    await store.clear(now());
+    await store.run(outOfTime);
+  };
+  const outOfTime = async (t: Tables) => {
     if ((await desk(t)).sweptAt > now() - 60 * MIN) return;
     for (const c of await t.chats.find({ state: "ended", endedAt: { below: now() - TIMES.keep } })) if (!(await reported(t, c.id))) await erase(t, c);
     for (const c of await t.chats.find({ state: "ended", startedAt: null, endedAt: { below: now() - 60 * MIN } })) await erase(t, c);
@@ -633,7 +637,7 @@ export function rules({ store, lock, now, newId }: Kit) {
       await t.accounts.drop({ id: a.id });
     }
     await t.desk.set("desk", { sweptAt: now() });
-  });
+  };
 
   return { status, sweep, person, volunteer, admin, note };
 }

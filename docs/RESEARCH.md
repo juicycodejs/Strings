@@ -51,7 +51,7 @@ A second round, for version 0.6. The first three were built in version 0.7, and 
 | Streaks | Leave out | People whose streak breaks are less likely to carry on ([INSEAD](https://knowledge.insead.edu/marketing/consumer-streaks-are-motivating-key-keeping-them-alive)) |
 | An always-on AI companion | Leave out | In a four-week trial of 981 people, those who used a chatbot most fared worst, including on loneliness ([Fang et al., 2025](https://arxiv.org/html/2503.17473v2)) |
 | An AI that plays the ex | Leave out | It works against letting go, and no study testing it was found |
-| Volunteers, channels and voice rooms | Leave out for now | They need trained moderators at all hours. A 2024 Mashable investigation found safety problems on a large peer support service ([summary](https://healthjournalism.org/blog/2024/06/how-a-mashable-senior-reporter-exposed-hidden-dangers-of-online-teen-peer-support-forums/)) |
+| Volunteers, channels and voice rooms | Volunteers were built in 0.11 and are switched off. Leave out the rest for now | They need trained moderators at all hours. A 2024 Mashable investigation found safety problems on a large peer support service ([summary](https://healthjournalism.org/blog/2024/06/how-a-mashable-senior-reporter-exposed-hidden-dangers-of-online-teen-peer-support-forums/)) |
 
 ### What building them turned up
 
@@ -87,6 +87,20 @@ Carl Jung's theory of personality was read for version 0.8. Most of his own writ
 **Letting go beats keeping.** In two experiments, people wrote down why they were angry. Those who threw the page away or shredded it [calmed right down, and those who kept it stayed angrier](https://doi.org/10.1038/s41598-024-57916-z). That was on paper, so a screen may work less well. *In Strings: there's no way to keep what's said there.*
 
 **Venting doesn't calm anger. Slowing down does.** A review of 154 studies found that [breathing and relaxation lowered anger, while activities that get the heart going didn't](https://doi.org/10.1016/j.cpr.2024.102414). *In Strings: one line is enough, and after anger it offers slow breathing.*
+
+## What shaped the community
+
+| Finding | What we did with it |
+|---|---|
+| In a survey of 504 people on three UK mental health forums, 59% felt safe to post because they were anonymous, and safety came from careful moderation as much as from rules ([2025](https://doi.org/10.2196/75320)) | A volunteer only sees the name someone chose. An admin is always there |
+| A review of 102 sources found moderators vital to these spaces ([2024](https://doi.org/10.2196/55750)) | No group rooms until there are people to look after them |
+| Across 13 studies, crisis line volunteers were at higher risk of poorer wellbeing ([2020](https://doi.org/10.3390/ijerph17051641)) | One conversation at a time, a break after a hard one, and "How are you?" every time |
+| In a trial of 94 beginners, practising on an AI without feedback made their empathy worse. With feedback, they got better at reflecting and asking questions ([2025](https://arxiv.org/abs/2505.02428)) | The practice chat is with a person, who then says what went well and what to try |
+| A review found no study where asking about suicide made such thoughts more likely ([2014](https://doi.org/10.1017/S0033291714001299)) | The lessons and the admin's guide say to ask straight out |
+| People who'd used volunteer listeners on 7 Cups rated them highly, in a survey of people who chose to answer ([2015](https://doi.org/10.3109/09638237.2015.1079308)) | Encouraging, and weak evidence. We found no controlled trial |
+| Apple can remove apps used mainly for "random or anonymous chat" without notice, and asks for a filter, reports, blocking and contact details ([guideline 1.2](https://developer.apple.com/app-store/review/guidelines/#user-generated-content)) | One side is always a checked volunteer, and all four are built |
+
+We read summaries, most of them on PubMed, not the full papers.
 
 ## Other apps
 

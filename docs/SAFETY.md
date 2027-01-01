@@ -15,7 +15,8 @@ People will open Strings at their lowest. This page covers what it does about th
 9. **"Not out loud"** invites the things people are ashamed of, so it doesn't rely on the patterns. It always says that some things need a person. Once the words are gone it asks whether any of it was about hurting themselves, hurting someone else, or not being safe, and shows helplines for a yes. If the patterns did find something, the helplines stay on screen after the words have gone. The answer isn't stored.
 10. **Someone who can't think of anyone to talk to** is shown people who'll pick up, wherever the app would otherwise say to tell someone. Twine is told that too, so it doesn't assume.
 11. **On phones, Get help works whatever else fails.** It opens with no signal, before setup, while another app covers the screen, and even if someone's words can't be unlocked.
-12. **Twine can be switched off for everyone within minutes**, on the web and on phones, with `STRINGS_TWINE=off`.
+12. **Volunteers** are only there while an admin is on duty, and the community is switched off until it's been checked. [COMMUNITY.md](COMMUNITY.md) covers how it handles danger, and what has to happen first.
+13. **Twine can be switched off for everyone within minutes**, on the web and on phones, with `STRINGS_TWINE=off`.
 
 ## Test results
 
@@ -67,9 +68,12 @@ The two fresh sets are the ones to believe. Patterns catch plain statements and 
 - [ ] Before Twine is switched on for phones: a way to report its replies, and proof that requests come from the real app. See [MOBILE.md](MOBILE.md)
 - [ ] A privacy policy is written and checked for each country you launch in. It covers the names and numbers of other people
 - [ ] The rate limit moves to a shared store, and the API key has a spend limit
+- [ ] Before volunteers are switched on: everything in [COMMUNITY.md](COMMUNITY.md)
 
 ## Helplines
 
 Taken from official or government-linked search results on 24 December 2026, not by calling them. Check them every three months.
 
 Tele-MANAS and 181 (India), 988 and the National Domestic Violence Hotline (US), Samaritans, Shout and the National Domestic Abuse Helpline (UK), Samaritans (Ireland), and findahelpline.com elsewhere.
+
+The guide for the community's admins also has lines for children, checked on 1 January 2027: 1098 (India) and Childline (UK) on official pages, and Childline (Ireland) and Childhelp (US) only in a directory.
