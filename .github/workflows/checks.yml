@@ -20,12 +20,19 @@ jobs:
   pages:
     name: Web app and phone pages
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      TEST_DATABASE_URL: postgres://runner@localhost/strings_test?host=/var/run/postgresql
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24, cache: npm, cache-dependency-path: "**/package-lock.json" }
+      - name: Start an empty database for the community's tests
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres createuser --superuser runner
+          createdb strings_test
       - run: npm ci && npm --prefix mobile ci
       - run: npm test && npm run build && npm --prefix mobile run build
       - run: npm install --global playwright@1.63.0 && playwright install --with-deps chromium && echo "NODE_PATH=$(npm root --global)" >> "$GITHUB_ENV"
@@ -34,6 +41,14 @@ jobs:
           npm start & npx --yes wait-on@9.0.3 http://localhost:3000
           node tests/browser.cjs
           npm --prefix mobile run test:pages
+      - name: The community for real, with a browser for each side
+        run: node tests/community.cjs
+      - name: Every community screen, at 14 sizes
+        run: |
+          npm run build:preview
+          python3 -m http.server 3341 --directory dist-preview > /dev/null 2>&1 &
+          sleep 1
+          seq 5 | xargs -P2 -I{} env DEMO=1 STRINGS_URL=http://localhost:3341/ PART={}/5 node tests/responsive.cjs
       - name: Every web screen, at 14 sizes
         run: seq 3 | xargs -P3 -I{} env PART={}/3 node tests/responsive.cjs
       - name: Every phone screen, at 9 sizes, with normal and double-size text

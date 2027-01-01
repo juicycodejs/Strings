@@ -15,5 +15,7 @@ const start = (kept?: { drafts?: unknown }) => {
 // In a claude.ai preview, a new version reloads the page, even mid-letter.
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ drafts: takeDrafts() }));
-if (hot?.ready) hot.ready(start);
-else start(hot?.data);
+const go = () => { if (hot?.ready) hot.ready(start); else start(hot?.data); };
+// The preview has no server, so it brings made-up people along.
+if (import.meta.env.MODE === "preview") void import("./community/demo.tsx").then((d) => d.startDemo()).then(go, go);
+else go();

@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
 import { Stars } from "../components/Stars.tsx";
 import { Button, ButtonLink, Row } from "../components/ui.tsx";
+import { useStatus } from "../community/live.ts";
 import { cx } from "../lib/cx.ts";
 import { here } from "../lib/native.ts";
 import { slotAt, type Slot } from "../lib/personal.ts";
@@ -83,6 +84,7 @@ function Vignette({ i }: { i: number }) {
 
 export function Landing() {
   const { profile } = useStore();
+  const volunteers = useStatus();
   const [at, setAt] = useState(0);
   const story = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -179,7 +181,7 @@ export function Landing() {
                       {profile && <ButtonLink look="quiet" href="#home">Open Strings</ButtonLink>}
                     </div>
                     {!profile && <p className="text-sm text-soft">Six quick questions. Used Strings before? <a href="#backup">Bring your words back</a></p>}
-                    <p className="max-w-[56ch] text-xs text-soft [@media(max-height:640px)]:hidden">For adults. Strings isn’t therapy or an emergency service. What you write stays {here()}, except your survey answers and anything you say to the AI.</p>
+                    <p className="max-w-[56ch] text-xs text-soft [@media(max-height:640px)]:hidden">For adults. Strings isn’t therapy or an emergency service. What you write stays {here()}, except your survey answers and anything you say to the AI{volunteers && " or a volunteer"}.</p>
                   </>
                 )}
               </div>

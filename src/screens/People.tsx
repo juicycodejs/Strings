@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AddPerson } from "../components/AddPerson.tsx";
 import { Felt } from "../components/Felt.tsx";
 import { Lines } from "../components/Support.tsx";
+import { useStatus } from "../community/live.ts";
 import { Button, ButtonLink, ChipButton, Column, Disclosure, Field, Input, Row, TextArea, TextButton } from "../components/ui.tsx";
 import { linesFor } from "../lib/helplines.ts";
 import { copy, here, native } from "../lib/native.ts";
@@ -26,6 +27,7 @@ const HEAVY_LATE = "Tonight’s heavier than I’ve been letting on. If you’re
 
 export function People() {
   const { people, profile } = useStore();
+  const volunteers = useStatus();
   const [who, setWho] = useState(NOBODY);
   if (people.length) return <Reach />;
   const add = <AddPerson who={who} onWho={setWho} onAdd={addPerson} />;
@@ -36,6 +38,7 @@ export function People() {
         <h1>There are people who’ll pick up.</h1>
         <p>It’s hard to think of anyone on a bad day. These people are there to listen, and you don’t need an emergency to call.</p>
         <Lines lines={linesFor(profile!.country, "self_harm")} />
+        {volunteers?.open && <p>There are volunteers here tonight too, by text. <a href="#someone">Talk to one of them</a>.</p>}
         <p>Or <a href="#talk">talk to Twine</a>, an AI, for now.</p>
         <h2 className="mt-4">Has someone come to mind?</h2>
         <p>Maybe a cousin, someone at work who asks how you are, or a friend you’ve lost touch with. People tend to be gladder to hear from you than you’d expect.</p>
@@ -59,6 +62,7 @@ const Small = () => <p className="text-sm text-soft">Names and numbers stay {her
 
 function Reach() {
   const { people, checkIns, profile } = useStore();
+  const volunteers = useStatus();
   const late = isNight();
   const lines = [...(heavyAlone(checkIns) ? [late ? HEAVY_LATE : HEAVY] : []), ...(late ? LATE : DAY)];
   const [chosen, setChosen] = useState<string | null>(null);
@@ -106,7 +110,7 @@ function Reach() {
         )}
       </div>
       <Small />
-      <p className="text-sm text-soft">Not up to messaging anyone tonight? <a href="#help">There are people who’ll pick up</a>.</p>
+      <p className="text-sm text-soft">Not up to messaging anyone tonight? <a href="#help">There are people who’ll pick up</a>{volunteers?.open && <>, and <a href="#someone">volunteers here tonight</a></>}.</p>
     </Column>
   );
 }

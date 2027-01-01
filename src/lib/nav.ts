@@ -49,6 +49,14 @@ export function restart(): void {
   if (entry().step !== undefined) history.back();
 }
 
+/** Where they are now, to come back to. */
+export const placeNow = (): number => entry().depth ?? 0;
+/** Back to an earlier place in one go, once the steps since then are finished with. */
+export function returnTo(place: number): void {
+  const steps = placeNow() - place;
+  if (steps > 0) history.go(-steps);
+}
+
 /** Starts a new view at the top, and takes a screen reader there too. */
 function arrive(): void {
   scrollTo(0, 0);

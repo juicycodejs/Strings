@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Readable } from "node:stream";
 import { handleChat } from "./chat.ts";
+import { handleCommunity } from "./community/index.ts";
 import { phoneChat, phoneOptions, phoneStatus } from "./phones.ts";
 
 const LIMIT = 500_000;
@@ -13,6 +14,7 @@ const PHONES: Record<string, Record<string, Handler>> = {
 /** Null if it isn't one of ours. On Vercel, the files in /api do this. */
 export function handlerFor(path: string, method = "GET"): Handler | null {
   if (path === "/api/chat") return (r) => handleChat(r);
+  if (path === "/api/community") return (r) => handleCommunity(r, r.headers.get("x-forwarded-for")!);
   const phone = PHONES[path];
   return phone ? (phone[method] ?? (async () => Response.json({ error: "method" }, { status: 405 }))) : null;
 }
@@ -30,9 +32,13 @@ export async function nodeApi(req: IncomingMessage, res: ServerResponse, handle:
     chunks.push(c as Buffer);
   }
   const headers = new Headers();
-  const fwd = req.headers["x-forwarded-for"];
-  headers.set("x-forwarded-for", (Array.isArray(fwd) ? fwd[0] : fwd) ?? req.socket.remoteAddress ?? "local");
-  if (req.headers.origin) headers.set("origin", req.headers.origin);
+  // Anyone can claim to come from anywhere, so this header only counts when a proxy of ours wrote it.
+  const fwd = process.env.STRINGS_PROXY === "on" ? String(req.headers["x-forwarded-for"] ?? "").split(",").at(-1)!.trim() : "";
+  headers.set("x-forwarded-for", fwd || req.socket.remoteAddress || "local");
+  for (const name of ["origin", "host", "cookie", "content-type", "x-active"]) {
+    const value = req.headers[name];
+    if (typeof value === "string") headers.set(name, value);
+  }
   const method = req.method ?? "GET";
   const out = await handle(
     new Request("http://strings.local/api", {
@@ -41,7 +47,10 @@ export async function nodeApi(req: IncomingMessage, res: ServerResponse, handle:
       body: method === "POST" ? Buffer.concat(chunks) : undefined,
     }),
   );
-  res.writeHead(out.status, Object.fromEntries(out.headers));
+  for (const [name, value] of out.headers) if (name !== "set-cookie") res.setHeader(name, value);
+  const cookies = out.headers.getSetCookie();
+  if (cookies.length) res.setHeader("set-cookie", cookies);
+  res.writeHead(out.status);
   if (!out.body) {
     res.end();
     return;

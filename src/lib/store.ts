@@ -7,7 +7,7 @@ import { clearDrafts } from "./nav.ts";
 /** Everything here lives in this browser, or on this phone. Nothing is uploaded. */
 export type Weight = "job" | "home" | "friends" | "afraid" | "family";
 export type Felt = "lighter" | "same" | "heavier";
-export type Tool = "pause" | "talk" | "calm" | "untangle" | "write" | "people" | "setoff";
+export type Tool = "pause" | "talk" | "calm" | "untangle" | "write" | "people" | "setoff" | "someone";
 
 export interface Profile {
   /** Missing for people who started before there was a survey. */

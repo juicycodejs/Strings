@@ -4,7 +4,7 @@ export type Slot = "morning" | "day" | "evening" | "night";
 export type Since = "days" | "weeks" | "months" | "longer";
 export type Trigger = "couples" | "songs" | "profile" | "alone" | "work";
 export type Help = "people" | "writing" | "busy" | "quiet" | "laughing";
-export type Need = "night" | "people" | "setoff" | "pause" | "talk" | "calm" | "untangle" | "write";
+export type Need = "night" | "people" | "setoff" | "pause" | "talk" | "calm" | "untangle" | "write" | "someone";
 
 export interface Answers { since: Since | null; hard: Slot[]; triggers: Trigger[]; helps: Help[] }
 export const NO_ANSWERS: Answers = { since: null, hard: [], triggers: [], helps: [] };
@@ -37,8 +37,9 @@ const BY_TRIGGER: Record<Trigger, Partial<Record<Need, number>>> = {
  * Puts what someone needs first. Starts from the time of day, moves things up
  * for each answer, then adjusts to what has left them lighter or heavier.
  * Everything stays reachable: an answer changes the order, never what's there.
+ * `someone` says whether volunteers are in right now. Without a community it's null.
  */
-export function rankNeeds(a: Answers, slot: Slot, outcomes: Pick<Outcome, "tool" | "felt">[] = []): { first: Need[]; more: Need[] } {
+export function rankNeeds(a: Answers, slot: Slot, outcomes: Pick<Outcome, "tool" | "felt">[] = [], someone: "in" | "out" | null = null): { first: Need[]; more: Need[] } {
   const base = slot === "night" ? NIGHT : DAY;
   const score = new Map(base.map((n, i) => [n, base.length - i]));
   const add = (n: Need, by: number) => score.set(n, score.get(n)! + by);
@@ -50,10 +51,12 @@ export function rankNeeds(a: Answers, slot: Slot, outcomes: Pick<Outcome, "tool"
 
   const learned = new Map<Need, number>();
   for (const o of outcomes) learned.set(o.tool, (learned.get(o.tool) ?? 0) + (o.felt === "lighter" ? 1 : o.felt === "heavier" ? -1.5 : 0));
-  for (const [n, by] of learned) add(n, Math.max(-6, Math.min(4, by)));
+  for (const [n, by] of learned) if (score.has(n)) add(n, Math.max(-6, Math.min(4, by)));
 
   if (slot === "night") add("night", 20); // At night, sleep always comes first.
   const order = [...base].sort((x, y) => score.get(y)! - score.get(x)!);
+  // Beside their own people while volunteers are in, and out of the way when they aren't.
+  if (someone) order.splice(someone === "in" ? order.indexOf("people") + 1 : order.length, 0, "someone");
   return { first: order.slice(0, 4), more: order.slice(4) };
 }
 

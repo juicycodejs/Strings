@@ -1,15 +1,18 @@
 import { useState, type ReactNode } from "react";
 import { Button, ButtonLink, Column, Row } from "../components/ui.tsx";
 import { PreviewTools } from "../components/PreviewTools.tsx";
+import { useMe, useStatus } from "../community/live.ts";
 import { inWords } from "../lib/backup.ts";
 import { here, native, place } from "../lib/native.ts";
 import { update, useStore, wipe, type Tool } from "../lib/store.ts";
 import { dated } from "./Backup.tsx";
 
-const NAMES: Record<Tool, string> = { pause: "Pausing", talk: "Talking to Twine", calm: "Calming down", untangle: "Untangling", write: "Writing", people: "Reaching out to someone", setoff: "Getting past a reminder" };
+const NAMES: Record<Tool, string> = { pause: "Pausing", talk: "Talking to Twine", calm: "Calming down", untangle: "Untangling", write: "Writing", people: "Reaching out to someone", setoff: "Getting past a reminder", someone: "Talking to a volunteer" };
 
 export function Yours() {
   const s = useStore();
+  const volunteers = useStatus();
+  const me = useMe();
   const [sure, setSure] = useState(false);
   const rows = (Object.keys(NAMES) as Tool[])
     .map((t) => {
@@ -21,7 +24,7 @@ export function Yours() {
   return (
     <Column>
       <h1>Yours, and only here.</h1>
-      <p>Check-ins, letters, chats, and the names and numbers of your people are stored {here()}{native && ", locked with a key that never leaves it"}. There’s no account and no tracking. Only messages to Twine leave your device, along with your survey answers so it knows what helps.</p>
+      <p>Check-ins, letters, chats, and the names and numbers of your people are stored {here()}{native && ", locked with a key that never leaves it"}. {volunteers ? "There’s no tracking, and no account unless you talk to a volunteer. Apart from those conversations, only" : "There’s no account and no tracking. Only"} messages to Twine leave your device, along with your survey answers so it knows what helps.</p>
       {rows.length > 0 && (
         <>
           <h2>What’s been helping</h2>
@@ -46,6 +49,11 @@ export function Yours() {
         {s.agreed && (
           <Setting title="Twine" body="You’ve said yes to sending what you type to Twine, and your survey answers, to an AI.">
             <Button look="quiet" onClick={() => update((x) => ({ ...x, agreed: false, chat: [] }))}>Stop, and delete the chat</Button>
+          </Setting>
+        )}
+        {volunteers && (
+          <Setting title="Volunteers" body={me ? "You’re signed in. Your conversations are kept for 30 days, and you can delete them sooner." : "People who listen, on some evenings. You only need an account if you talk to one."}>
+            <ButtonLink look="quiet" href="#someone">{me ? "See or delete them" : "See who’s here"}</ButtonLink>
           </Setting>
         )}
         <PreviewTools>

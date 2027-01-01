@@ -6,10 +6,14 @@
  * PHONE=1 checks the pages the phone apps carry instead, with room for the
  * camera and the home bar, and bigger targets for fingers. With it, TEXT=1.5
  * makes the text half as big again, as someone might in their phone's settings.
+ *
+ * DEMO=1 checks the community instead, on the preview (`npm run build:preview`),
+ * where made-up people answer. It hurries the clock along so nobody waits.
  */
 const { chromium } = require("playwright");
 const URL = process.env.STRINGS_URL || "http://localhost:3000/";
 const PHONE = Boolean(process.env.PHONE);
+const DEMO = Boolean(process.env.DEMO);
 const TEXT = Number(process.env.TEXT || 1);
 const FINGER = PHONE ? 48 : 44;
 // Width and height, then what the phone covers at the top, the bottom and each side.
@@ -51,6 +55,121 @@ const VIEWS = {
   unsaid: [click("text=I still want them back")], "unsaid+asks": [async (p) => p.fill("#unsaid", "I hate how happy they look"), click("text=Let it unravel"), async (p) => p.waitForSelector("text=was any of it about")], "setoff+all": [click("text=Something online"), click("text=Will I always")],
 };
 
+/** Each of these goes through one side of the community, stopping to look at every screen on the way. */
+const button = (p, name) => p.getByRole("button", { name, exact: true }).click();
+const signIn = async (p, stop, name) => {
+  await stop(`${name}+email`);
+  await button(p, "Send me a code");
+  await p.waitForSelector("#code");
+  await stop(`${name}+code`);
+  await p.fill("#code", "246810");
+};
+const WALKS = {
+  async someone(p, stop, pass) {
+    await stop("someone");
+    await button(p, "Talk to someone");
+    await stop("someone+safe");
+    await button(p, "Yes");
+    await stop("someone+trained");
+    await button(p, "Back");
+    await button(p, "No");
+    await p.click("text=The details");
+    await stop("someone+words");
+    await button(p, "That’s OK with me, and I’m 18 or older");
+    await signIn(p, stop, "someone");
+    await p.waitForSelector("#nick");
+    await stop("someone+name");
+    await button(p, "Find someone");
+    await p.waitForSelector("text=Finding someone for you");
+    await stop("someone+waiting");
+    await pass(async () => p.locator("text=glad you’re here").count());
+    await p.fill("#say-someone", "Averylongwordwithoutanyspaces".repeat(4));
+    await p.keyboard.press("Enter");
+    await pass(async () => p.locator("text=That sounds heavy").count());
+    await stop("someone+talking");
+    await p.fill("#say-someone", "i want to die");
+    await p.keyboard.press("Enter");
+    await p.waitForSelector("#support");
+    await stop("someone+danger");
+    await p.getByRole("link", { name: "Get help" }).click();
+    await pass(async () => p.locator("text=Back to Meera").count());
+    await stop("help+talking");
+    await p.click("text=Back to Meera");
+    await button(p, "Report");
+    await stop("someone+reporting");
+    await button(p, "Never mind");
+    await button(p, "Stop");
+    await pass(async () => p.locator("text=You ended it").count());
+    await stop("someone+ended");
+    await button(p, "Done");
+    await button(p, "Your past conversations");
+    await button(p, "Read");
+    await button(p, "Delete my account");
+    await stop("someone+past");
+  },
+  async volunteer(p, stop, pass) {
+    await stop("volunteer");
+    await button(p, "I’d like to");
+    await signIn(p, stop, "volunteer");
+    await p.waitForSelector("#name");
+    await p.fill("#name", "Alexandria-Josephine");
+    await p.fill("#why", "word ".repeat(40));
+    for (const box of await p.locator("input[type=checkbox]").all()) await box.check();
+    await stop("volunteer+form");
+    await button(p, "Apply");
+    await p.waitForSelector("text=Thank you, Alexandria");
+    await stop("volunteer+steps");
+    await p.getByRole("button", { name: /Start, about/ }).first().click();
+    await p.click("button:has-text('You should delete')");
+    await stop("volunteer+lesson");
+  },
+  async tara(p, stop, pass) {
+    await button(p, "Volunteering");
+    await p.waitForSelector("text=Hello, Tara");
+    await stop("volunteer+off");
+    await button(p, "I’m here");
+    await pass(async () => p.locator("text=You’re here, Tara").count());
+    await stop("volunteer+on");
+    await pass(async () => p.locator("text=would like to talk").count());
+    await stop("volunteer+offer");
+    await button(p, "I’m here");
+    await pass(async () => p.locator("text=really know why").count());
+    await stop("volunteer+talking");
+    await button(p, "Hand it over");
+    await stop("volunteer+handing");
+    await button(p, "Hand it over");
+    await pass(async () => p.locator("text=And how are you?").count());
+    await p.click("text=Something they did");
+    await stop("volunteer+after");
+  },
+  async admin(p, stop, pass) {
+    await stop("admin+enter");
+    await button(p, "Sign in");
+    await p.waitForSelector("text=Arjun needs you");
+    await button(p, "Close for tonight");
+    await stop("admin+now");
+    await button(p, "Never mind");
+    await button(p, "Open it");
+    await stop("admin+why");
+    await button(p, "Open the conversation");
+    await p.waitForSelector("text=Take over from");
+    await p.click("text=Numbers to give them");
+    await stop("admin+reading");
+    await button(p, "Take over from Arjun");
+    await p.waitForSelector("#answer");
+    await stop("admin+taken");
+    await p.goBack();
+    for (const [name, sign] of [["Applications", "Kabir"], ["Reports", "Someone reported Dev"], ["Volunteers", "Meera"], ["Record", "Opened Arjun"], ["Admins", "Add an admin"]]) {
+      await p.getByRole("tab", { name: new RegExp(name) }).click();
+      await p.waitForSelector(`text=${sign}`);
+      if (name === "Applications") await p.getByRole("button", { name: "We’ve met on a call" }).click();
+      if (name === "Admins") await button(p, "Remove");
+      await stop(`admin+${name.toLowerCase()}`);
+    }
+  },
+};
+const STARTS = { someone: "someone", volunteer: "volunteer", tara: "volunteer", admin: "admin" };
+
 const inspect = (FINGER) => {
   const out = [];
   const w = document.documentElement.clientWidth;
@@ -59,7 +178,8 @@ const inspect = (FINGER) => {
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height || !el.checkVisibility() || el.closest(".sr-only, svg, input[type=radio]")) continue;
     const name = `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 20)} "${(el.textContent || "").trim().slice(0, 24)}"`;
-    if (r.right > w + 1 || r.left < -1) out.push(`off the edge: ${name}`);
+    // A row that's meant to scroll sideways has to fit, but what's in it doesn't.
+    if ((r.right > w + 1 || r.left < -1) && !el.parentElement.closest("[data-sideways]")) out.push(`off the edge: ${name}`);
     if (el.matches("button, select, nav a, [data-tap]") && r.height < FINGER - 0.5) out.push(`small target ${Math.round(r.height)}px: ${name}`);
     if (el.matches("button, h1, h2, nav a, [data-tap]") && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline") out.push(`text spills: ${name}`);
   }
@@ -125,6 +245,21 @@ const inspect = (FINGER) => {
       for (const issue of await page.evaluate(inspect, FINGER)) found.set(`${name}: ${issue}`, [...(found.get(`${name}: ${issue}`) || []), `${width}x${height}`]);
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name.replace("+", "-")}-${width}x${height}.png` });
     };
+    if (DEMO) {
+      await Promise.all(Object.entries(WALKS).map(async ([side, walk]) => {
+        const page = await context.newPage();
+        page.setDefaultTimeout(process.env.CI ? 15000 : 8000);
+        await page.clock.install({ time: new Date().setHours(20, 0) });
+        await page.goto(`${URL}#${STARTS[side]}`);
+        await shown(page);
+        await walk(page, (name) => check(page, name), async (done) => {
+          for (let i = 0; i < 60; i++) { if (await done()) return; await page.clock.runFor(1000); await page.waitForTimeout(15); }
+          throw new Error(`${side} got stuck at ${width}x${height}: ${await page.locator("h1").innerText()}`);
+        });
+        await page.close();
+      }));
+      return context.close();
+    }
     for (const [name, steps] of Object.entries(VIEWS)) {
       const page = await dress(await context.newPage());
       page.setDefaultTimeout(process.env.CI ? 15000 : 5000);

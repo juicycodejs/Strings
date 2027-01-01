@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Composer, Mine, Theirs } from "../components/Chat.tsx";
 import { Felt } from "../components/Felt.tsx";
 import { Support } from "../components/Support.tsx";
-import { Glyph, Mark } from "../components/Glyph.tsx";
+import { Mark } from "../components/Glyph.tsx";
 import { Button, ButtonLink, Card, Column, LinkRow, Nudge, Row, TextButton } from "../components/ui.tsx";
 import { askTwine, CompanionError, inPreview, type Failure } from "../lib/companion.ts";
 import { native, useTwine } from "../lib/native.ts";
@@ -21,16 +22,7 @@ const FAILED: Record<Failure, string> = {
   offline: "The connection dropped. Check your internet, then send again.",
 };
 
-/** Twine speaks beside its mark. What the person says sits on the right. */
-function Said({ by, children }: { by: "you" | "twine"; children: ReactNode }) {
-  if (by === "you") return <p className="max-w-[min(85%,46ch)] animate-arrive justify-self-end rounded-3xl rounded-br-lg bg-washed px-5 py-3 wrap-anywhere whitespace-pre-wrap">{children}</p>;
-  return (
-    <div className="grid animate-arrive grid-cols-[2.25rem_1fr] gap-3.5 justify-self-start">
-      <span className="grid size-9 place-items-center rounded-full border border-hair bg-raw/60" aria-hidden="true"><Mark className="w-5 stroke-[2.6]" /></span>
-      <p className="pt-1 wrap-anywhere whitespace-pre-wrap">{children}</p>
-    </div>
-  );
-}
+const TWINE = <Mark className="w-5 stroke-[2.6]" />;
 
 /** Long chats are trimmed for the AI, never on screen. It must start with the person. */
 export function recent(chat: ChatTurn[], max = 40): ChatTurn[] {
@@ -65,8 +57,7 @@ export function Talk() {
     if (!holding.current && (chat.length || reply)) end.current?.scrollIntoView({ block: "end" });
   }, [chat.length, reply, failed]);
 
-  const send = async (e?: FormEvent) => {
-    e?.preventDefault();
+  const send = async () => {
     const text = draft.trim();
     if (!text || reply !== null) return;
     const turns: ChatTurn[] = [...chat, { role: "user", content: text }];
@@ -103,13 +94,6 @@ export function Talk() {
     }
   };
 
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-      e.preventDefault();
-      void send();
-    }
-  };
-
   return (
     <Column>
       <h1>Talk to Twine</h1>
@@ -124,9 +108,9 @@ export function Talk() {
         ))}
       </Row>}
       <div className="grid w-full gap-5 py-2" role="log" aria-label="Conversation">
-        {open && chat.length === 0 && reply === null && <Said by="twine">{MODES[mode].opener}</Said>}
-        {chat.map((t, i) => <Said key={i} by={t.role === "user" ? "you" : "twine"}>{t.content}</Said>)}
-        {reply !== null && <Said by="twine">{reply || <span className="animate-wait text-soft">Twine is thinking</span>}</Said>}
+        {open && chat.length === 0 && reply === null && <Theirs mark={TWINE}>{MODES[mode].opener}</Theirs>}
+        {chat.map((t, i) => (t.role === "user" ? <Mine key={i}>{t.content}</Mine> : <Theirs key={i} mark={TWINE}>{t.content}</Theirs>))}
+        {reply !== null && <Theirs mark={TWINE}>{reply || <span className="animate-wait text-soft">Twine is thinking</span>}</Theirs>}
       </div>
       <Support risk={risk} />
       {failed && (
@@ -136,16 +120,7 @@ export function Talk() {
         </div>
       )}
       {closing && <Felt tool="talk" />}
-      {open && <form
-        className="sticky bottom-5 z-30 dock:bottom-[calc(var(--spacing-dock)+0.75rem)] flex w-full items-end gap-2 rounded-[1.75rem] border border-edge bg-raw/85 p-1.5 pl-5 shadow-float backdrop-blur-xl transition-colors focus-within:border-weft has-[textarea:focus-visible]:outline-3 has-[textarea:focus-visible]:outline-offset-3 has-[textarea:focus-visible]:outline-loose short:bottom-2"
-        onSubmit={send}
-      >
-        <label htmlFor="say" className="sr-only">Your message</label>
-        <textarea className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none py-2.5 leading-[1.4] outline-none placeholder:text-soft short:max-h-11" id="say" rows={1} maxLength={4000} placeholder="Say it however it comes out" value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={onKey} />
-        <button type="submit" aria-label="Send" title="Send" className="grid size-11 flex-none cursor-pointer place-items-center rounded-full bg-weft text-raw transition-opacity disabled:cursor-default disabled:opacity-35" disabled={reply !== null || !draft.trim()}>
-          <Glyph of="send" className="size-5 stroke-2" />
-        </button>
-      </form>}
+      {open && <Composer id="say" placeholder="Say it however it comes out" value={draft} onChange={setDraft} onSend={() => void send()} busy={reply !== null} />}
       {chat.length > 0 && reply === null && (
         <LinkRow>
           {!closing && <TextButton onClick={() => setClosing(true)}>I’m done for now</TextButton>}

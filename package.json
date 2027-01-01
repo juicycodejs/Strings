@@ -1,6 +1,6 @@
 {
   "name": "strings",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
   "description": "Get through the next ten minutes, then the next thirty days.",
@@ -10,6 +10,7 @@
     "start": "node --env-file-if-exists=.env --import tsx server/serve.ts",
     "test": "vitest run",
     "test:browser": "node tests/browser.cjs && node tests/responsive.cjs",
+    "community": "node --env-file-if-exists=.env --import tsx server/community/cli.ts",
     "build:preview": "vite build --mode preview",
     "eval:safety": "node --env-file-if-exists=.env --import tsx tests/evals/run-safety-eval.ts"
   },
@@ -20,14 +21,19 @@
     "@anthropic-ai/sdk": "^1.25.0",
     "@fontsource/marcellus": "^5.3.1",
     "@fontsource/overlock": "^5.3.1",
+    "nodemailer": "10.6.6",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsx": "^4.23.16",
+    "uqr": "^0.1.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",

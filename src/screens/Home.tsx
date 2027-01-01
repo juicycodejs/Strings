@@ -6,6 +6,8 @@ import { Needs } from "../components/Needs.tsx";
 import { Stars } from "../components/Stars.tsx";
 import { Thread } from "../components/Thread.tsx";
 import { Button, ButtonLink, Card, Chip, Column, Row } from "../components/ui.tsx";
+import { demo } from "../community/demo-info.ts";
+import { hour, useStatus } from "../community/live.ts";
 import { stepFor } from "../lib/journey.ts";
 import { native } from "../lib/native.ts";
 import { answered, answersOf, headline, rankNeeds, slotAt, type Need } from "../lib/personal.ts";
@@ -18,6 +20,7 @@ import { dated } from "./Backup.tsx";
 export const NEEDS: Record<Need, { to: string; title: string; body: string }> = {
   night: { to: "night", title: "I can’t sleep", body: "For a loud head, a bad dream, or lying there for ages." },
   people: { to: "people", title: "I need my people", body: "Message a friend or family. The words are already written." },
+  someone: { to: "someone", title: "I need someone to listen", body: "A trained volunteer, by text." },
   setoff: { to: "setoff", title: "Something set me off", body: "A couple, a film, a song, and now it’s “why me?”" },
   pause: { to: "pause", title: "I’m about to text my ex", body: "Or look at their profile. Wait ten minutes with me first." },
   talk: { to: "talk", title: "I need to talk", body: "Twine is an AI that listens, helps you think, or makes you laugh." },
@@ -41,7 +44,8 @@ export function Home() {
   const now = useNow(pause !== null);
   const answers = answersOf(profile!);
   const slot = slotAt();
-  const { first, more } = rankNeeds(answers, slot, outcomes);
+  const volunteers = useStatus();
+  const { first, more } = rankNeeds(answers, slot, outcomes, volunteers && (volunteers.open ? "in" : "out"));
   const need = (n: Need) => needFor(n, profile!.nobody);
   const day = journeyDay(profile!);
   const step = stepFor(day, profile!);
@@ -69,6 +73,7 @@ export function Home() {
             title: need(k).title,
             body: k === "pause" && pause
               ? pause.until > now ? `${clock(pause.until - now)} left on your pause.` : "Your ten minutes are up. See how you feel."
+              : k === "someone" && volunteers?.open ? `${need(k).body} ${volunteers.free ? "They’re" : "They’re all talking, but you can wait. They’re"} here until ${hour(volunteers.until!)}.${demo ? " This is a demo." : ""}`
               : need(k).body,
             icon: k,
             href: `#${NEEDS[k].to}`,
