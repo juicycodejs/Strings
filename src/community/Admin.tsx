@@ -135,6 +135,7 @@ function Dashboard({ onOut }: { onOut: () => void }) {
       {idle && <Card className="w-full" role="alert"><p><b>Are you still there?</b> You’ll be signed out at {hour(idle)} unless you touch something{d.open && ", and Strings will close to new people"}.</p><Button onClick={() => void again()}>I’m here</Button></Card>}
       {failed && <Trouble said={failed} />}
       <Trouble said={said} />
+      <div {...(!chat && { role: "tabpanel", "aria-label": TABS[tab] })}>
       {chat ? <Reading key={chat} id={chat} act={act} back={() => history.back()} go={go} />
         : tab === "now" ? <RightNow d={d} act={act} go={go} />
         : tab === "apply" ? <Applications d={d} act={act} go={go} />
@@ -142,6 +143,7 @@ function Dashboard({ onOut }: { onOut: () => void }) {
         : tab === "people" ? <People d={d} act={act} />
         : tab === "record" ? <Record />
         : <Admins />}
+      </div>
     </div>
   );
 }

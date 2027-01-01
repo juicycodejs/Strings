@@ -12,8 +12,8 @@ A promise only counts if the server keeps it. Nothing here depends on a button b
 
 | We promise | What the server does |
 |---|---|
-| It's only open while an admin is there | With no admin for two and a half minutes, nobody new can start. Signing out closes it at once |
-| Every volunteer has been checked | Nobody can be approved without a video call with ID, four lessons, five promises and a practice chat. The database refuses too |
+| It's only open while an admin is there | With no admin for two and a half minutes, nobody new can start. When the last one signs out, it closes at once |
+| Every volunteer has been checked | Nobody can be approved without a video call with ID, four lessons, five promises and a practice chat. The database itself refuses if the call, the promises or the practice is missing |
 | Volunteers never learn who someone is | They see the name that person chose. Phone numbers, links, emails and usernames are taken out of messages |
 | Admins can't browse conversations | Opening one needs an alert or a report about that conversation. It lasts half an hour, and it's written in the record |
 | Nobody can edit the record | The database refuses to change or delete a line. Each line is signed together with the one before it, so a forced change shows |
@@ -50,7 +50,7 @@ Copy `.env.example` to `.env` and fill in the community part. `npm run community
 npm run community -- owner you@example.com "Your first name"
 ```
 
-That makes the tables and prints a link. Start Strings with `npm start`, open the link, and set up your sign-in.
+That makes the tables and prints a link. Start Strings with `npm start`, open the link in Chrome or Firefox, and set up your sign-in. Safari only keeps sign-ins on `https` sites, so it won't work there until Strings is online.
 
 ## Putting it online
 

@@ -16,7 +16,7 @@ const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
  */
 export const SIGNED_IN = { person: DAY, volunteer: 14 * DAY, admin: 12 * HOUR, idle: 15 * MIN };
 /** `mine` is how many codes one place can ask for, for one email. Nobody can use up someone else's. */
-const CODE = { lasts: 10 * MIN, tries: 5, mine: 4, anyone: 20, perAddress: 30 };
+const CODE = { lasts: 10 * MIN, tries: 5, mine: 4, anyone: 12, perAddress: 30 };
 const ADMIN = { tries: 5, wait: 15 * MIN, link: DAY };
 
 export type Send = (to: string, subject: string, text: string) => Promise<void>;
