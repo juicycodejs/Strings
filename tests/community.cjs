@@ -80,7 +80,8 @@ const authenticator = (secret) => {
   const browser = await chromium.launch();
   const PROFILE = { v: 1, profile: { startedOn: "2026-12-20", weights: [], country: "GB", answers: { since: "weeks", hard: [], triggers: [], helps: ["people"] } }, checkIns: [], pages: [], outcomes: [], waves: [], stepsDone: [], chat: [], people: [], parked: [], pause: null, plan: null, muted: [], savedAt: null };
   const open = async (who, hash, { size = { width: 390, height: 844 }, profile } = {}) => {
-    const p = await (await browser.newContext({ viewport: size })).newPage();
+    // India is half an hour off from everyone who counts in whole hours from UTC, this machine included.
+    const p = await (await browser.newContext({ viewport: size, timezoneId: "Asia/Kolkata" })).newPage();
     p.setDefaultTimeout(9000 * PATIENCE);
     p.on("pageerror", (e) => ok(`${who}: no page error: ${e}`, false));
     // Being told no is fine. Anything the page's own safety rules blocked isn't.
@@ -161,6 +162,7 @@ const authenticator = (secret) => {
     const sam = await open("person", "someone", { profile: PROFILE });
     ok("closed: it says so, and who'll pick up", (await see(sam, "Nobody’s here right now.")) && (await sam.locator("text=116 123").count()) > 0);
     await ravi.getByRole("tab", { name: "Right now" }).click();
+    ok("the hours to choose from are whole ones on the admin's own clock", await ravi.locator("#until option").evaluateAll((o) => o.length === 10 && o.every((x) => !x.textContent.includes(":"))));
     await press(ravi, "Open for tonight");
     ok("the admin opens it", await see(ravi, "You’re on duty."));
     await sam.goto(`${URL}/?later#home`);

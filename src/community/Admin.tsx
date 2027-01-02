@@ -15,7 +15,7 @@ import { Form, Lines, Trouble, useDo } from "./bits.tsx";
 import { useChime } from "./chime.ts";
 import { demo } from "./demo-info.ts";
 import { GUIDE, LINES } from "./guide.tsx";
-import { hour, useLines, useLive, useStatus, when } from "./live.ts";
+import { hour, hoursAhead, useLines, useLive, useStatus, when } from "./live.ts";
 import { weak } from "./password.ts";
 import { named } from "./topics.ts";
 
@@ -223,8 +223,7 @@ const local = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000
 
 /** Opening and closing. */
 function Door({ d, act }: { d: Now; act: Act }) {
-  const first = Math.ceil((Date.now() + 15 * 60_000) / 3_600_000) * 3_600_000;
-  const hours = Array.from({ length: 10 }, (_, i) => first + i * 3_600_000);
+  const hours = hoursAhead(10);
   const midnight = hours.find((h) => new Date(h).getHours() === 0);
   const [until, setUntil] = useState(midnight ?? hours[2]!);
   const [closing, setClosing] = useState(false);

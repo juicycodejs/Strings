@@ -100,6 +100,12 @@ export function hour(at: number): string {
   if (d.getHours() === 0 && d.getMinutes() === 0) return "midnight";
   return `${d.getHours() % 12 || 12}${d.getMinutes() ? `:${String(d.getMinutes()).padStart(2, "0")}` : ""}${d.getHours() < 12 ? "am" : "pm"}`;
 }
+/** The next whole hours, starting at least 15 minutes from now. Counted on their own clock: India is five and a half hours from UTC, so a whole hour there isn't one here. */
+export function hoursAhead(count: number, now = Date.now()): number[] {
+  const first = new Date(now + 15 * 60_000);
+  if (first.getMinutes() || first.getSeconds() || first.getMilliseconds()) first.setHours(first.getHours() + 1, 0, 0, 0);
+  return Array.from({ length: count }, (_, i) => first.getTime() + i * 3_600_000);
+}
 /** "today at 9pm", "on Friday 8 January at 9pm" */
 export function when(at: number, now = Date.now()): string {
   const d = new Date(at);
