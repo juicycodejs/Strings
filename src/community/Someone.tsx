@@ -68,7 +68,7 @@ export function Someone() {
     return (
       <Column>
         <h1>Where your words go</h1>
-        <p>Everything else you write in Strings stays with you. This is different, because someone has to be able to read it.</p>
+        <p>Your letters, notes and check-ins stay in this browser. This is different, because someone has to be able to read it.</p>
         <ul className="grid gap-3">
           <li><b>They’re kept on our server for 30 days,</b> locked, and then deleted. You can delete them sooner.</li>
           <li><b>Your volunteer sees the name you choose</b> and what you write. Never your email.</li>
